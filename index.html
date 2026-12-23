@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wicklings</title>
+<meta name="claude:search" content="Wicklings is a calm settlement game that crosses Lemmings and The Settlers, seen from above at an angle in an isometric, orthographic 3D view. You draw trails that bridge a river, climb cliffs with ladders and cut through rock, quarry stone, coal and ore, smelt and forge iron, grow and bake bread, trade with a river barge, place workshops, give people jobs, and relight an old lantern on a mountain. Natural look with woods, a river, a beach and a day and night cycle; mouse and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#24211deb;--ink:#efe6d4;--soft:#c3b8a3;--edge:#5a4c3a;--slot:#38322b;--sun:#d9a14a;--red:#ef8f74}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#b9c6c4;color:var(--ink);font:500 16px/1.35 "Alegreya Sans","Gill Sans",sans-serif;user-select:none;-webkit-user-select:none}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+canvas#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+canvas#view.aim{cursor:crosshair}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid #9fd0d8;outline-offset:2px}
+h1,h2,h3,#goal b{font-family:Alegreya,Georgia,serif;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--edge);border-radius:8px;box-shadow:0 6px 22px #0006}
+#top{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+#goods{display:flex;flex-wrap:wrap;gap:2px 11px;padding:6px 12px}
+#goods{max-width:calc(100% - 245px)}#goods>i{width:1px;background:var(--edge);margin:4px 0}#goods em{font-style:normal}#goods .low em{color:var(--red)}#goods button{border-radius:5px;padding:1px 3px;display:flex;align-items:center;gap:4px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+#goods button:hover{background:#ffffff1c}#goods img{width:26px;height:26px}
+#ctl{display:flex;flex:none;padding:0 2px}
+#ctl button{width:42px;height:44px;display:grid;place-items:center;font-weight:800;font-size:17px;border-radius:7px}
+#ctl button.on{background:var(--sun);color:#241c12}
+#ctl svg{width:20px;height:20px;fill:currentColor}
+#side{position:absolute;left:10px;top:var(--under,64px);width:min(310px,calc(100% - 20px));display:grid;gap:8px;pointer-events:none}#side>*{pointer-events:auto}#goal,#make{padding:9px 13px;text-align:left;width:100%}#make{width:max-content;max-width:100%}#make b{display:block;font:700 17px/1.2 Alegreya,Georgia,serif}#make small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}.mk{display:flex;gap:9px;align-items:center;margin-top:7px;font-weight:700}.ring{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative}.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#2c2721}.ring img{position:relative;width:26px;height:26px}.short small{color:var(--red)!important}
+.job{display:flex;gap:10px;align-items:center;background:#302b25;border-radius:6px;padding:6px 8px;margin:5px 0}.job>span{flex:1}.job b{display:block;line-height:1.15}.job small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}.job button{min-height:40px;padding:0 12px;border-radius:5px;background:var(--slot);font-weight:700}.fc{width:44px;height:44px;border-radius:50%;background:#4d463b;object-fit:cover}
+.jobcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:6px;margin:6px 0 8px}.jobc{display:flex;width:100%;gap:9px;align-items:center;text-align:left;background:#3a332b;border:2px solid transparent;border-radius:7px;padding:6px 9px;min-height:66px;margin:0}#panel .jobc{margin-bottom:5px}.jobc:hover{background:#4a4137}.jobc.on{border-color:var(--sun);background:#4a3d28}.jobc img{width:54px;height:54px;object-fit:contain;flex:none}.jobc b{display:block;line-height:1.15}.jobc small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}.jobc .who{color:#d8c79f}
+.man{background:#302b25;border-radius:8px;margin:6px 0;padding:0 9px}.man.open{padding-bottom:10px;background:#2c2721;box-shadow:inset 0 0 0 1px var(--edge)}.mh{display:flex;width:100%;gap:11px;align-items:center;text-align:left;min-height:66px;padding:6px 0}.mh>img{width:54px;height:54px;border-radius:50%;background:#4d463b;flex:none}.mh>span{flex:1}.mh b{display:block;font-size:18px;line-height:1.1}.mh small{display:block;font-size:14px;line-height:1.25;color:var(--soft)}.mh .jl{color:#e2c489;font-weight:700;font-size:15px}.mh em{font-style:normal;font-weight:700;background:var(--slot);border-radius:5px;padding:9px 12px;white-space:nowrap}.tally{display:flex;flex-wrap:wrap;gap:4px 16px;color:#d8c79f;font-weight:700}
+.who{display:flex;gap:11px;align-items:center}div.who{margin-right:36px}.who>img{width:74px;height:74px;border-radius:50%;background:#4d463b;flex:none}.who h2{margin:0}.who b{display:block;color:#e2c489}.who small{display:block;font-size:15px;color:var(--soft);line-height:1.2}
+.trio{display:flex;margin-bottom:2px}.trio img{width:40px!important;height:54px!important;margin:0 -7px!important}
+#goal b{display:block;font-size:19px;line-height:1.15;margin-bottom:2px}
+#goal small{display:block;font-size:15px;color:var(--soft)}
+#dots{display:flex;gap:4px;margin-top:8px}#dots i{height:4px;flex:1;border-radius:2px;background:#4b4338}#dots i.on{background:var(--sun)}
+#bar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 16px);padding:5px}
+#tabs{display:flex;gap:3px;justify-content:center;border-bottom:1px solid var(--edge);padding-bottom:4px;margin-bottom:4px}
+#tabs button{flex:1;min-height:34px;padding:0 10px;border-radius:5px;font-weight:700;color:var(--soft)}#tabs button.on{background:var(--slot);color:var(--ink)}
+#tools{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}#tools>i{flex:none;width:1px;background:var(--edge);margin:4px 3px}
+#tools button{flex:none;width:100px;height:98px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-weight:700;font-size:14px;line-height:1.05;padding-bottom:5px}
+#tools button:hover{background:#ffffff14}#tools button.poor{color:var(--soft)}#tools button.on{background:var(--sun);color:#241c12}#tools button.on .no{color:#9c2413}#tools button.poor>img{opacity:.6}
+#tools img{width:66px;height:54px;object-fit:contain;margin-bottom:2px}
+.cost{display:flex;gap:3px;font-size:14px;margin-top:2px;height:18px;align-items:center;white-space:nowrap}.cost span{display:flex;align-items:center;gap:1px}.cost .no{color:var(--red)}.cost img,#tools .cost img{width:17px;height:17px;margin:0;opacity:1}
+#tip{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);padding:8px 16px;font-weight:700;text-align:center;width:max-content;max-width:calc(100% - 24px);display:flex;gap:14px;align-items:center}
+#tip button{color:var(--red);font-weight:800;min-height:32px;padding:0 4px;text-decoration:underline}
+#panel{position:absolute;right:10px;top:var(--under,66px);width:min(320px,calc(100% - 20px));max-height:calc(100% - var(--under,66px) - 184px);overflow:auto;padding:12px 14px}
+h2{margin:0 40px 2px 0;font-size:22px;line-height:1.1}#panel p{margin:4px 0 8px;font-size:15px;color:var(--soft)}#panel p strong{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0 8px}.chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 9px 0 5px;border-radius:5px;background:var(--slot);font-weight:700;font-size:15px}.chip em{font-style:normal;font-weight:500;color:var(--red)}.chip img{width:22px;height:22px}.chip:hover,.row:is(button):hover,.vein:hover{background:#4a4137}
+.st{font-weight:700}#panel .st.ok{color:#b9cf93}#panel .st.bad{color:var(--red)}#panel .st.idle{color:#e2c489}
+.meter{display:flex;align-items:center;gap:8px;font-size:15px;margin:3px 0}.meter span{width:38px}.meter i{flex:1;height:8px;border-radius:4px;background:#15130f;overflow:hidden}.meter b{display:block;height:100%;background:#93ab66}.meter .bad{background:var(--red)}
+.skills{display:flex;flex-wrap:wrap;gap:0 12px}.skills b{color:var(--ink)}
+.vein{display:flex;width:100%;align-items:center;gap:7px;min-height:32px;text-align:left;border-radius:5px;padding:0 6px;font-size:15px}.vein img{width:22px;height:22px}.vein span{flex:1}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:5px}.row{display:flex;gap:9px;align-items:center;text-align:left;background:#302b25;border-radius:6px;padding:6px 9px;min-height:52px}.row img{width:42px;height:38px;object-fit:contain;flex:none}.row b{display:block;line-height:1.1}.row small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.two .rows{grid-template-columns:minmax(0,1fr)}
+.figs{display:flex;flex-wrap:wrap;gap:6px 26px;margin:8px 0 12px;color:var(--soft);font-size:15px}.figs b{display:block;font:700 26px/1.1 Alegreya,Georgia,serif;color:var(--ink)}
+#alm h2{display:flex;align-items:center;gap:10px;font-size:27px;margin-right:110px}#alm h2 img{width:46px;height:46px;object-fit:contain}#alm p{margin:6px 0;max-width:66ch}.back{position:absolute;right:52px;top:6px;min-height:36px;padding:0 12px;border-radius:5px;background:var(--slot);font-weight:700}
+.trade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:5px}.deal{display:grid;grid-template-columns:38px minmax(0,1fr) 48px 50px 48px;gap:6px;align-items:center;background:#302b25;border-radius:6px;padding:5px 7px}.deal img{width:34px;height:34px}.deal b{display:block;line-height:1.1}.deal small{font-size:14px;color:var(--soft);line-height:1.15;display:block}.deal button[data-sell],.deal button[data-buy]{min-height:42px;border-radius:5px;background:var(--slot);font-weight:700}.deal output{text-align:center;font-weight:700;font-size:15px}.deal em{font-style:normal;font-weight:700}.up{color:#b9cf93}.down{color:var(--red)}
+.rec .for{color:#d8c79f}
+.x{position:absolute;right:4px;top:2px;width:44px;height:44px;font-size:24px;font-weight:800}
+.hats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.hats button{border-radius:6px;background:var(--slot);font-size:14px;font-weight:700;padding:2px 2px 5px;min-height:68px}.hats button.on{background:var(--sun);color:#241c12}.hats img{display:block;width:46px;height:46px;margin:0 auto}
+.crew{display:flex;align-items:center;gap:10px;font-weight:700;margin:6px 0}.crew button,.btn{min-height:44px;min-width:44px;border-radius:6px;background:var(--slot);font-weight:800;padding:0 14px}.btn:disabled{opacity:.6}.btn.go{background:var(--sun);color:#241c12}
+.stock{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:700;margin:4px 0 8px}.stock span{display:flex;align-items:center;gap:3px}.stock img{width:26px;height:26px}
+.book{position:absolute;inset:0;margin:auto;width:min(760px,calc(100% - 20px));height:max-content;max-height:calc(100% - 40px);padding:14px 16px;overflow-y:auto;background:#24211d}
+h3{margin:12px 0 5px;font-size:18px;display:flex;gap:10px;align-items:baseline}h3 small{font:500 15px "Alegreya Sans",sans-serif;color:var(--red)}
+.rec{display:flex;flex-direction:column;background:#302b25;border-radius:7px;padding:9px}.rh{display:flex;gap:9px;align-items:flex-start}.rh img{width:38px;height:38px;flex:none}.rec b{font-size:17px;line-height:1.15;display:block}.rec small{display:block;font-size:14px;line-height:1.25;color:var(--soft)}.rec .chips{margin:7px 0 5px}.rec .acts{margin-top:auto;padding-top:8px}.rec .can{color:#b9cf93}.keep{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;margin-left:auto}.keep output{min-width:22px;text-align:center}#recipes .keep button{flex:none;width:40px;padding:0;font-size:18px}#recipes .go{flex:none;padding:0 18px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:6px}h3 .btn{min-height:36px;font:700 15px "Alegreya Sans",sans-serif}
+.acts{grid-column:1/-1;display:flex;gap:6px;align-items:center}.acts button{flex:1;min-height:40px;border-radius:5px;background:var(--slot);font-weight:700}.acts .go{background:var(--sun);color:#241c12}.acts button:disabled{opacity:.42;cursor:default}.acts .auto.on{background:#51653f}
+#wait{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:14px 22px;font:700 20px Alegreya,Georgia,serif}
+#win{position:absolute;inset:0;margin:auto;width:min(420px,calc(100% - 32px));height:max-content;padding:22px 24px;text-align:center}#win h1{margin:0 0 6px;font-size:36px;line-height:1.05}
+[hidden]{display:none!important}
+@media(max-width:640px){#panel:not([hidden])~#tip:not([hidden]){bottom:auto;top:var(--under,90px)}#goods{gap:0 8px;padding:4px 9px;max-height:82px;overflow:auto}#goods span{font-size:15px}#goods img{width:21px;height:21px}#goods{max-width:none}#ctl{display:grid;grid-template-columns:38px 38px 38px}#ctl button{width:38px;height:40px}#side{width:min(270px,calc(100% - 20px));gap:6px}#goal,#make{padding:7px 11px}#make .mk~.mk,#make .mk~small{display:none}#make.none{display:none}#goal b{font-size:17px}#goal small{font-size:14px}#bar{left:8px;right:8px;transform:none;max-width:none}#tabs button{padding:0 4px;font-size:15px}#tools button{width:90px}.two{grid-template-columns:minmax(0,1fr)}body.busy #side{display:none}#panel{top:auto;bottom:164px;left:10px;width:auto;max-height:50%}#panel.plan{top:var(--under,100px);bottom:auto;max-height:37%}}
+</style></head><body>
+<canvas id="view" aria-label="The valley"></canvas><canvas id="over" aria-hidden="true"></canvas><div id="top"><div id="goods" class="card"></div><div id="ctl" class="card">
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<button id="speed" aria-label="Change speed">1×</button>
+<button id="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8M18.500 5a9 9 0 0 1 0 14" stroke="currentColor" stroke-width="2" /></svg></button>
+<button id="turn" aria-label="Turn the view"><svg viewBox="0 0 24 24"><path d="M12 6C6.500 6 2 8.500 2 11.700c0 2.500 2.800 4.600 6.700 5.400V20l4.300-4-4.300-4v2.900C6 14.200 4.200 13 4.200 11.700 4.200 9.800 7.700 8.200 12 8.200s7.800 1.600 7.800 3.500c0 1.300-1.600 2.500-4 3.100v2.300c3.700-.8 6.200-2.900 6.200-5.400C22 8.500 17.500 6 12 6z"/></svg></button>
+<button id="again" aria-label="Start a new world"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5.500 5.500 0 1 1-5.500 5.500H4A8 8 0 1 0 12 5z"/></svg></button></div></div>
+<div id="side"><button id="goal" class="card"><b></b><small></small><div id="dots"></div></button><button id="make" class="card" title="Open Craft"></button></div>
+<div id="panel" class="card" hidden></div>
+<div id="tip" class="card" role="status" hidden></div>
+<div id="bar" class="card"><div id="tabs" aria-label="Kinds of buildings"></div><div id="tools"></div></div>
+<div id="book" class="card book" role="dialog" aria-label="Crafting" hidden><h2>Crafting</h2><button class="x" aria-label="Close">×</button><div id="recipes"></div></div>
+<div id="ppl" class="card book" role="dialog" aria-label="People and jobs" hidden><h2>People and jobs</h2><button class="x" aria-label="Close">×</button><div id="plist"></div></div>
+<div id="alm" class="card book" role="dialog" aria-label="Almanac" hidden></div>
+<div id="win" class="card" hidden><h1>The lantern is lit!</h1><p>For the first time in a hundred years, light falls on the whole valley. Your folk are dancing.</p><button class="btn go">Keep playing</button></div>
+<div id="wait" class="card">Raising the valley…</div>
+<script>
+// Show the first words, then load the game: building the world takes a moment
+requestAnimationFrame(() => setTimeout(() => { const files = ['three.min.js', 'world.js', 'sim.js', 'icons.js', 'land.js', 'build.js', 'people.js', 'view.js', 'ui.js'], next = () => { const f = files.shift(); if (!f) return document.getElementById('wait').remove(); const s = document.createElement('script'); s.src = f; s.onload = next; document.body.append(s); }; next(); }, 30));
+</script>
+</body></html>
