@@ -183,7 +183,7 @@ for (const [a, b] of treeSets)
 for (const p of treeSets)
   p[1].geometry.setAttribute(
     'aFade',
-    new p[1].instanceMatrix.constructor(new Float32Array(MAXTREE).fill(1), 1),
+    new THREE.InstancedBufferAttribute(new Float32Array(MAXTREE).fill(1), 1),
   );
 
 export const stumpSet = new THREE.InstancedMesh(

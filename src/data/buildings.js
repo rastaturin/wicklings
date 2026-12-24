@@ -1,3 +1,4 @@
+/** @type {Record<string, BuildingType>} */
 export const BUILDINGS = {
   hearth: {
     name: 'Hearth',
@@ -167,4 +168,5 @@ export const GROUPS = {
 
 export const BUILDABLE = Object.values(GROUPS).flat();
 
+/** @type {Record<string, number>} */
 export const openAir = { mine: 1, farm: 1, field: 1, pile: 1, chest: 1, lamp: 1 }; // people walk through these

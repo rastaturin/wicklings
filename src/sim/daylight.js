@@ -1,6 +1,7 @@
 import { clamp } from '../util/math.js';
 import { state } from './state.js';
 
+/** @type {(f: Folk) => boolean} */
 export const isInDark = (f) =>
   nightLevel() > 0.5 &&
   !state.builds.some(

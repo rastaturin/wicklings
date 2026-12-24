@@ -3,6 +3,14 @@ import { CELL_COUNT, MAP_WIDTH, inside, ix } from './map.js';
 
 export const STEEP = 0.82; // the most a person steps up from one metre to the next
 
+/**
+ * @param {number} k
+ * @param {number} kc
+ * @param {number} kr
+ * @param {number} nc
+ * @param {number} nr
+ * @returns {number}
+ */
 export function stepCost(k, kc, kr, nc, nr) {
   // of walking between two neighbours; 0 where one cannot
   if (!canStand(nc, nr)) return 0;
@@ -39,6 +47,11 @@ export const ROUND = [
 ];
 
 // How far every place is from (c, r) on foot; -1 where there is no way. Cached until the ground changes.
+/**
+ * @param {number} c
+ * @param {number} r
+ * @returns {Int16Array}
+ */
 export function distancesFrom(c, r) {
   const key = ix(c, r);
   let d = distanceCache.get(key);
@@ -47,8 +60,9 @@ export function distancesFrom(c, r) {
   d = new Int16Array(CELL_COUNT).fill(-1);
   distanceCache.set(key, d);
   if (!canStand(c, r)) return d;
+  /** @type {number[][]} */
   const rings = [];
-  const put = (k, v) => {
+  const put = (/** @type {number} */ k, /** @type {number} */ v) => {
     d[k] = v;
     (rings[v] = rings[v] || []).push(k);
   };
@@ -65,11 +79,18 @@ export function distancesFrom(c, r) {
           if (w && (d[n] < 0 || d[n] > v + w)) put(n, v + w);
         }
       }
-      rings[v] = null;
+      rings[v] = [];
     }
   return d;
 }
 
+/**
+ * @param {number} x
+ * @param {number} z
+ * @param {number} [reach]
+ * @param {(c: number, r: number) => boolean} [ok]
+ * @returns {Standable | null}
+ */
 export function nearestStandable(x, z, reach = 3, ok) {
   // the nearest cell a person can stand in
   const c0 = Math.floor(x),

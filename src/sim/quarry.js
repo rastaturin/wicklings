@@ -6,9 +6,15 @@ import { plot } from './buildings.js';
 import { add } from './stock.js';
 
 // What a quarry standing here could bring up: material -> share
+/**
+ * @param {number} c
+ * @param {number} r
+ * @returns {Goods}
+ */
 export function deposits(c, r) {
-  const n = {},
-    z = r - 3;
+  /** @type {Goods} */
+  const n = {};
+  const z = r - 3;
   for (let dr = -5; dr <= 5; dr++)
     for (let dc = -5; dc <= 5; dc++) {
       if (Math.hypot(dc, dr) > 5.4 || !inside(c + dc, z + dr)) continue;
@@ -23,18 +29,24 @@ export function deposits(c, r) {
   return n;
 }
 
-export const veinTier = (k) => (k === 'glow' ? 2 : MATERIALS[k].tier);
-export const veinGood = (k) => (k === 'glow' ? 'glow' : MATERIALS[k].gives);
+/** @type {(k: string) => number} */
+export const veinTier = (k) => (k === 'glow' ? 2 : MATERIALS[+k].tier);
+/** @type {(k: string) => string} */
+export const veinGood = (k) => (k === 'glow' ? 'glow' : /** @type {string} */ (MATERIALS[+k].gives));
 
+/** @type {(n: Goods) => string} */
 export const veinNames = (n) => {
   const t = Object.values(n).reduce((a, b) => a + b, 0);
   return Object.keys(n)
     .filter((k) => n[k] / t > 0.04)
     .sort((a, b) => n[b] - n[a])
-    .map((k) => (k === 'glow' ? 'glowstone' : MATERIALS[k].n))
+    .map((k) => (k === 'glow' ? 'glowstone' : MATERIALS[+k].n))
     .join(', ');
 };
 
+/**
+ * @param {Building} b
+ */
 export function deepenQuarry(b) {
   // a quarry gets deeper as it is dug out
   const left = Object.values(b.left).reduce((a, n) => a + n, 0),

@@ -1,4 +1,5 @@
 // Simulation: buildings, goods, crafting, and what everybody decides to do next.
+/** @type {Record<string, string>} */
 export const GOODS = {
   log: 'Logs',
   firewood: 'Firewood',
@@ -33,6 +34,7 @@ export const GOODS = {
 };
 
 // What a thing is, in one or two plain sentences. Where it comes from and goes to is worked out from the rules.
+/** @type {Record<string, string>} */
 export const ABOUT = {
   log: 'A felled trunk, cut to length. Nearly everything starts here.',
   firewood: 'Split and dried. It heats homes at night, bakes bread and fires brick and lime.',
@@ -66,16 +68,21 @@ export const ABOUT = {
   lens: 'Ground from the clearest glass. The eye of the Old Lantern.',
 };
 
+/** @type {Goods} */
 export const HEAVY = { log: 1, stone: 1, ore: 1, clay: 1, brick: 1, bloom: 1, sand: 1 };
+/** @type {Goods} */
 export const MEAL = { bread: 1, berry: 0.5 };
 
+// How long each pick lasts; the index is what it can break, see materials.js
+/** @type {{ n: string, uses: number }[]} */
 export const PICK = [
-  null,
+  { n: 'bare hands', uses: 0 },
   { n: 'stone pick', uses: 170 },
   { n: 'iron pick', uses: 420 },
   { n: 'steel pick', uses: 1000 },
 ];
 
+/** @type {Goods} */
 export const ENOUGH = {
   log: 30,
   plank: 40,
@@ -92,6 +99,7 @@ export const ENOUGH = {
 }; // work rests once the hearth is this full
 
 /* ---------- the river barge ---------- */
+/** @type {Goods} */
 export const PRICE = {
   log: 2,
   firewood: 1,

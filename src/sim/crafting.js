@@ -8,18 +8,22 @@ import { add, available, recordFlow, totalOf } from './stock.js';
 import { dropTask } from './tasks.js';
 
 /* ---------- crafting ---------- */
+/** @type {(id: string) => Building | undefined} */
 export const stationFor = (id) => state.builds.find((b) => b.type === recipe(id).at && b.done);
+/** @type {(r: Recipe) => boolean} */
 const canPay = (r) => Object.keys(r.in).every((k) => available(hearth(), k) >= r.in[k]);
 
 export function planMissingParts() {
   state.wanted = new Set();
-  const need = {},
-    seen = {};
-  const ask = (r, n, d) => {
+  /** @type {Goods} */
+  const need = {};
+  /** @type {Goods} */
+  const seen = {};
+  const ask = (/** @type {string} */ r, /** @type {number} */ n, /** @type {number} */ d) => {
     need[r] = (need[r] || 0) + n;
     const short = need[r] - totalOf(r) - (seen[r] || 0);
     if (short <= 0 || d > 6) return;
-    const q = recipe(r);
+    const q = RECIPES.find((q) => q.id === r);
     if (!q) return;
     const k = Math.ceil(short / q.n);
     seen[r] = (seen[r] || 0) + k * q.n;
@@ -34,6 +38,10 @@ export function planMissingParts() {
   }
 }
 
+/**
+ * @param {Building} b
+ * @returns {Recipe | null}
+ */
 export function nextRecipe(b) {
   if (b.now) {
     const r = recipe(b.now);
@@ -71,6 +79,10 @@ export function nextRecipe(b) {
   return null;
 }
 
+/**
+ * @param {Folk} f
+ * @returns {boolean}
+ */
 export function startCraft(f) {
   for (const b of state.builds)
     if (b.done && !b.crafting && (b.type === 'hearth' || BUILDINGS[b.type].station) && canReach(f, b)) {
@@ -129,8 +141,10 @@ export function startCraft(f) {
   return false;
 }
 
-const madeName = (id) => (id === 'coal' ? 'charcoal' : GOODS[id].toLowerCase());
-
+/**
+ * @param {Building} b
+ * @param {number | 'now'} [i]
+ */
 export function cancelCraft(b, i) {
   // an order by its place in the queue, or what is on the bench now
   if (i !== undefined && i !== 'now') {

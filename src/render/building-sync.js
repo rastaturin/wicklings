@@ -12,8 +12,6 @@ import { matOf } from './materials.js';
 import { buildLayer } from './scene.js';
 import { V3, detach } from './three-helpers.js';
 
-const frameMats = new Map();
-
 export function syncBuilds(dt) {
   for (const [b, v] of shownB)
     if (!state.builds.includes(b)) {

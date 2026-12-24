@@ -4,13 +4,21 @@ import { canReach } from './geometry.js';
 import { hearth } from './state.js';
 import { add, available, recordFlow } from './stock.js';
 
+/** @type {(tier: number) => number} */
 export const pickIn = (tier) => {
   for (let k = Math.max(1, tier); k <= 3; k++) if (available(hearth(), 'pick' + k) > 0) return k;
   return 0;
 };
 
+/** @type {(f?: Folk) => number} */
 export const tierOf = (f) => (f && f.pick ? f.pick.t : 0);
 
+/**
+ * @param {Folk} f
+ * @param {number} tier
+ * @param {() => void} [then]
+ * @returns {boolean}
+ */
 export function fetchPick(f, tier, then) {
   // the steps to swap for a good enough pick at the hearth
   const k = pickIn(tier);
@@ -42,6 +50,10 @@ export function fetchPick(f, tier, then) {
   return true;
 }
 
+/**
+ * @param {Folk} f
+ * @param {number} n
+ */
 export function wearPick(f, n) {
   if (!f.pick || (f.pick.n -= n) > 0) return;
   recordFlow('pick' + f.pick.t, -1);
@@ -49,6 +61,12 @@ export function wearPick(f, n) {
   f.pick = null;
 }
 
+/**
+ * @param {Folk} f
+ * @param {'axe' | 'hammer' | 'scythe'} g
+ * @param {number} uses
+ * @returns {boolean}
+ */
 export function takeGear(f, g, uses) {
   const h = hearth();
   if (!canReach(f, h)) return false;

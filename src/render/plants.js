@@ -10,7 +10,6 @@ import { airy } from './air.js';
 import { Kit } from './kit.js';
 import { mats } from './materials.js';
 import { rand, visualRandom } from './random.js';
-import { TEX } from './textures.js';
 import { _c, color, put } from './three-helpers.js';
 
 /* ---------- grass, flowers, reeds and stones ---------- */
@@ -66,11 +65,11 @@ export function tuft(n, h, w, tint, tips, bloom) {
     }
   }
   const g = new THREE.BufferGeometry();
-  for (const [k, v] of [
+  for (const [k, v] of /** @type {[string, number[]][]} */ ([
     ['position', P],
     ['normal', O],
     ['color', C],
-  ])
+  ]))
     g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
   return g;
 }
@@ -94,14 +93,14 @@ export const herbMat = airy(
   herbMat.customProgramCacheKey = () => 'herb';
 }
 
-export const HERBS = [
+export const HERBS = /** @type {[THREE.BufferGeometry, number][]} */ ([
   [tuft(9, 0.3, 0.022, '#4c5a26', '#8f9a4e'), 5200],
   [tuft(8, 0.5, 0.024, '#6b6a34', '#b7a763'), 1500],
   [tuft(8, 0.34, 0.018, '#4c5a26', '#7f8c44', '#e8e2d0'), 420],
   [tuft(8, 0.36, 0.018, '#4c5a26', '#7f8c44', '#c9a02e'), 420],
   [tuft(8, 0.42, 0.018, '#4c5a26', '#7f8c44', '#7a5c9c'), 380],
   [tuft(10, 1.05, 0.026, '#4f5a2a', '#9a9656'), 520],
-].map(([g, n]) => {
+]).map(([g, n]) => {
   const m = new THREE.InstancedMesh(g, herbMat, n);
   m.receiveShadow = true;
   m.frustumCulled = false;
@@ -185,14 +184,14 @@ export function sowHerbs() {
     put(rockSet, c, x, y + s * 0.1, z, k, s, s * 0.8);
     rockSet.setColorAt(
       c,
-      _c.setRGB(
-        ...(m === COAL
+      _c.fromArray(
+        m === COAL
           ? [0.35, 0.35, 0.38]
           : m === ORE
             ? [1.15, 0.75, 0.55]
             : m === GRANITE
               ? [0.68, 0.72, 0.82]
-              : [1, 0.97, 0.9]),
+              : [1, 0.97, 0.9],
       ),
     );
     c++;

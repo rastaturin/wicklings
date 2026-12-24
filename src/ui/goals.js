@@ -5,7 +5,6 @@ import { state } from '../sim/state.js';
 import { $, setText } from '../util/dom.js';
 
 let goal = 0;
-let folkT = 0;
 
 export function showGoal() {
   const g = GOALS.find((g) => !g.ok());

@@ -64,7 +64,6 @@ export function drawSmoke() {
         x + Math.sin(u * 7 + i + id) * 0.25 * u + u * u * 2.2,
         y + u * 4.2,
         z + Math.cos(u * 5 + i * 2) * 0.2 * u - u * 0.8,
-        0,
       );
       S.setXY(n, wide * (0.5 + u * 2), Math.sin((Math.min(1, u * 5) * Math.PI) / 2) * (1 - u) * 0.75);
     }

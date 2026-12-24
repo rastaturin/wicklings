@@ -11,8 +11,7 @@ import { V3 } from './three-helpers.js';
 
 /* ---------- the river barge ---------- */
 export const bargeMesh = (() => {
-  const k = new Kit(),
-    rib = (z, w, h) => [z, w, h];
+  const k = new Kit();
   const st = [
     [-3.4, 0.5, 1.05],
     [-2.7, 1.05, 0.8],

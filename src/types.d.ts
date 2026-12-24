@@ -1,0 +1,330 @@
+// The shapes that the modules pass to one another. Everything here is global: use the names in JSDoc without importing.
+// Names of goods and buildings are plain strings; test/data.test.js checks that every one of them exists.
+
+/** How many of each good: { log: 4, plank: 2 } */
+type Goods = Record<string, number>;
+
+/** A cell of the map. c runs east, r runs south. */
+interface Cell {
+  c: number;
+  r: number;
+}
+
+/** A point in the world, in metres */
+interface Spot {
+  x: number;
+  z: number;
+}
+
+/** A cell a person can stand in, and its height */
+interface Standable extends Cell {
+  y: number;
+}
+
+/* ---------- data ---------- */
+
+interface Material {
+  n: string;
+  /** the pick it takes: 0 by hand, 1 stone, 2 iron, 3 steel */
+  tier: number;
+  gives?: string;
+  /** cubic metres dug for one good */
+  per?: number;
+}
+
+interface Recipe {
+  /** the good it makes */
+  id: string;
+  /** the building it is made at */
+  at: string;
+  in: Goods;
+  /** how many it makes */
+  n: number;
+  sec: number;
+  /** a sensible number to keep in store */
+  keep: number;
+  text: string;
+}
+
+interface BuildingType {
+  name: string;
+  /** width and depth of the plot, in cells */
+  w: number;
+  d: number;
+  text: string;
+  cost?: Goods;
+  beds?: number;
+  /** what one round uses and makes */
+  in?: Goods;
+  out?: string;
+  n?: number;
+  sec?: number;
+  /** the job title, the skill it trains, and the movement */
+  job?: string;
+  trade?: string;
+  act?: string;
+  /** makes whatever is ordered from RECIPES */
+  station?: boolean;
+}
+
+/* ---------- the village ---------- */
+
+/** Anything that goods are carried to: a building or a trail */
+interface Site extends Cell {
+  id: number;
+  stock: Goods;
+  /** promised to somebody, but still in stock */
+  rsv: Goods;
+  /** on its way here */
+  inc: Goods;
+  need: Goods;
+  /** how many people are building it */
+  crew: number;
+  gone?: boolean;
+}
+
+interface Building extends Site {
+  type: string;
+  /** the door */
+  x: number;
+  y: number;
+  z: number;
+  /** the middle of the plot */
+  cx: number;
+  cz: number;
+  w: number;
+  d: number;
+  /** how far it is built, 0 to 1 */
+  prog: number;
+  done: boolean;
+  /** workers wanted; 0 is closed */
+  want: number;
+  /** above 0 while somebody works here */
+  busy: number;
+  grow: number;
+  /** a workshop with enough of everything */
+  idle?: boolean;
+
+  /* stations */
+  queue: string[];
+  /** what to always keep in store */
+  auto: Goods;
+  now: string | null;
+  crafting?: boolean;
+  who?: Folk | null;
+  part?: number;
+
+  /** the trading hoist: above 0 to buy, below 0 to sell */
+  orders: Goods;
+  /** the wheat field: 0 bare, 1 ripe */
+  crop: number;
+  cut?: number;
+
+  /* quarries: a vein is a number from MATERIALS, or 'glow' */
+  veins: Goods;
+  left: Goods;
+  full: number;
+  deep?: number;
+  /** no pick is good enough for what is left */
+  lack?: boolean;
+
+  /* what render/ keeps on it */
+  flame?: any;
+  sails?: any;
+  bulb?: any;
+  panes?: any;
+  b0?: number;
+}
+
+/** [c, r, height, kind, cost]. Kinds: path, dig, plank, rung (ladder), step, keep (a bridge that stands already) */
+type TrailCell = [c: number, r: number, y: number, kind: string, cost: number];
+
+interface TrailPlan {
+  cells: TrailCell[];
+  start: Cell;
+  need: Goods;
+  planks: number;
+  rungs: number;
+  /** the pick it takes */
+  tier: number;
+  dig: number;
+  /** why it cannot be built, or '' */
+  error: string;
+}
+
+interface Trail extends Site {
+  cells: TrailCell[];
+  /** the next cell to make */
+  i: number;
+  used: number;
+  laid: number;
+  usedL: number;
+  from: Cell;
+  t: number;
+  /** what has been dug but does not yet make up a whole good */
+  dust: Record<string, number>;
+}
+
+/** One step of a task. It has exactly one of go, do, work, site and trail. */
+interface Step {
+  go?: Cell;
+  do?: () => void;
+  /** seconds of work */
+  work?: number;
+  act?: string;
+  at?: Spot;
+  trade?: string | null;
+  /** called while working, with how far it is, 0 to 1 */
+  tick?: (part: number) => void;
+  /** time spent so far */
+  t?: number;
+  site?: Building;
+  trail?: Trail;
+}
+
+interface Task {
+  /** the task is dropped when one of these is removed */
+  refs: (Building | Trail)[];
+  /** what the person is doing, for the player */
+  says: string;
+  steps: Step[];
+  /** gives back what the task had reserved, if it is dropped */
+  undo?: () => void;
+  idle?: boolean;
+  twig?: boolean;
+  craft?: Building;
+}
+
+interface Folk extends Cell {
+  id: number;
+  name: string;
+  look: number;
+  seed: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  turn?: number;
+  /** 'any', 'carrier' or 'builder' */
+  role: string;
+  job: Building | null;
+  /** the player chose the job, so it stays */
+  pin: boolean;
+  /** a workplace this person was taken off, and does not go back to for a while */
+  shy: Building | null;
+  shyAt?: number;
+  task: Task | null;
+  act?: string | null;
+  carry: string | null;
+  n: number;
+  pick: { t: number; n: number } | null;
+  /** uses left in each tool */
+  axe: number;
+  hammer: number;
+  scythe: number;
+  barrow: boolean;
+  wait: number;
+  love: number;
+  moving: number;
+  /** the step being taken, and how far it is */
+  next: NextStep | null;
+  p: number;
+  way?: number;
+  climb?: number;
+  /** 0 is starving or exhausted, 1 is full or rested */
+  food: number;
+  rest: number;
+  skill: Record<string, number>;
+  inside: Building | null;
+  cold?: boolean;
+  dim?: boolean;
+  snack?: string | null;
+  hat?: string | null;
+
+  /* what render/ keeps on them */
+  body?: any;
+  strike?: number;
+}
+
+interface NextStep extends Cell {
+  w?: number;
+  /** metres of ladder */
+  up?: number;
+  x0?: number;
+  y0?: number;
+  z0?: number;
+}
+
+interface Tree extends Cell {
+  x: number;
+  y: number;
+  z: number;
+  v: number;
+  s: number;
+  /** 0 is a stump, 1 is full grown */
+  g: number;
+  claim?: boolean;
+  shake?: number;
+  fell?: number;
+  away?: number;
+  thin?: number;
+}
+
+/** A speck of dust, for looks only */
+interface Particle {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  t: number;
+  s: number;
+  col: string;
+}
+
+interface State {
+  folk: Folk[];
+  builds: Building[];
+  trails: Trail[];
+  trees: Tree[];
+  parts: Particle[];
+  /** the time of day, 0 to 1; 0.5 is noon */
+  clock: number;
+  /** seconds played */
+  age: number;
+  /** the age at which the lantern was lit */
+  won: number | false;
+  /** the next id to give out */
+  uid: number;
+  /** where the random sequence has got to, see sim/random.js */
+  rng: number;
+  /** seconds until the next slow round of updateWorld */
+  slow: number;
+  /** goods that have ever been in the village */
+  made: Record<string, number>;
+  coins: number;
+  /** price of each good against its usual price; 1 when absent */
+  market: Record<string, number>;
+  /** the barge: seconds until it comes, seconds it still stays, what it did last time */
+  boat: { t: number; on: number; note: string; next?: number };
+  /** what was made and used, in ten slices of a day */
+  flow: Record<string, { up: number[]; down: number[] }>;
+  /** firewood owed for warm beds */
+  fire: number;
+  sliced: number;
+  /** parts to make because something that was ordered needs them */
+  wanted: Set<string>;
+}
+
+/** A place for a building, and why it does not fit, or '' */
+interface Placement extends Cell {
+  x: number;
+  y: number;
+  z: number;
+  error: string;
+  note?: string;
+}
+
+/** A saved game. Old saves must keep loading, so new fields have to be optional when they are read. */
+type Save = any;

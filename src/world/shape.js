@@ -19,9 +19,16 @@ const SEAMS = [
   [STONE, 103, 84, 4],
 ];
 
+/** @type {(r: number) => number} */
 export const river = (r) => 92 + 5 * Math.sin(r * 0.06 + 1) + 2 * Math.sin(r * 0.17);
+/** @type {(r: number) => number} */
 const riverWide = (r) => 5.2 + Math.sin(r * 0.11) * 0.7 + smooth(98, 118, r) * 7;
 
+/**
+ * @param {number} c
+ * @param {number} r
+ * @returns {[height: number, material: number]}
+ */
 export function originalLand(c, r) {
   // the valley as it was found: height, and what lies at the surface
   const wob = valueNoise(c * 0.13, r * 0.13) - 0.5,

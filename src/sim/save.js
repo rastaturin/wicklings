@@ -23,6 +23,7 @@ import { freshSeed } from './random.js';
 import { hearth, state } from './state.js';
 import { add } from './stock.js';
 
+/** @type {(a: ArrayLike<number>, was: ArrayLike<number> | null, k: number) => number[]} */
 const packSparse = (a, was, k) => {
   const o = [];
   for (let i = 0; i < CELL_COUNT; i++) {
@@ -33,6 +34,7 @@ const packSparse = (a, was, k) => {
   return o;
 };
 
+/** @type {(o: number[], a: Float32Array | Uint8Array) => void} */
 const unpackSparse = (o, a) => {
   for (let j = 0; j < o.length; j += 2) a[o[j]] = o[j + 1];
 };
@@ -110,6 +112,9 @@ export function makeSave() {
   };
 }
 
+/**
+ * @param {Save} d
+ */
 export function loadSave(d) {
   newWorld();
   ({
@@ -136,8 +141,15 @@ export function loadSave(d) {
     Object.assign(addBuilding(type, c, r, done), JSON.parse(JSON.stringify(o)));
   for (const r in d.carried) add(hearth().stock, r, d.carried[r]);
   for (const b of state.builds) if (b.now) b.now = null;
-  state.trails = d.trails.map((t) => ({ ...t, id: state.uid++, rsv: {}, inc: {}, crew: 0, t: 0 }));
-  state.trees = d.trees.map((q) => makeTree(...q));
+  state.trails = d.trails.map((/** @type {any} */ t) => ({
+    ...t,
+    id: state.uid++,
+    rsv: {},
+    inc: {},
+    crew: 0,
+    t: 0,
+  }));
+  state.trees = d.trees.map((/** @type {Parameters<typeof makeTree>} */ q) => makeTree(...q));
   state.folk = [];
   for (const { c, r, name, job, ...o } of d.folk)
     Object.assign(addFolk(c, r, name), o, { job: state.builds[job] || null });
@@ -146,11 +158,14 @@ export function loadSave(d) {
 }
 
 // A game from the old side-on valley cannot keep its map. Its people, skills, goods and coins move here instead.
+/**
+ * @param {Save} d
+ */
 export function importOldSave(d) {
   newWorld(freshSeed());
   const h = hearth().stock,
-    home = d.builds.find((b) => b.type === 'hearth'),
-    put = (o) => {
+    home = d.builds.find((/** @type {any} */ b) => b.type === 'hearth'),
+    put = (/** @type {Goods} */ o) => {
       for (const r in o) {
         const g = r === 'pie' ? 'bread' : r;
         if (GOODS[g]) add(h, g, o[r]);
@@ -159,7 +174,7 @@ export function importOldSave(d) {
   for (const b of d.builds) {
     if (b.type !== 'lantern' && b.type !== 'chest') {
       put(b.stock);
-      if (b.done && BUILDINGS[b.type] && b !== home) put(BUILDINGS[b.type].cost);
+      if (b.done && BUILDINGS[b.type] && b !== home) put(BUILDINGS[b.type].cost || {});
     } else if (b.type === 'lantern') put(b.stock);
   }
   put(d.carried || {});
@@ -167,11 +182,19 @@ export function importOldSave(d) {
   for (const r in h) state.made[r] = 1;
   state.folk = [];
   d.folk
-    .slice(0, 5 + 2 * d.builds.filter((b) => b.done && (b.type === 'home' || b.type === 'house')).length)
-    .forEach((o, i) => {
+    .slice(
+      0,
+      5 +
+        2 *
+          d.builds.filter((/** @type {any} */ b) => b.done && (b.type === 'home' || b.type === 'house'))
+            .length,
+    )
+    .forEach((/** @type {any} */ o, /** @type {number} */ i) => {
       const F = campfire(),
         a = i * 1.1,
-        p = nearestStandable(F.x + Math.cos(a) * (2 + (i >> 3)), F.z + Math.sin(a) * (2 + (i >> 3)), 3),
+        p =
+          nearestStandable(F.x + Math.cos(a) * (2 + (i >> 3)), F.z + Math.sin(a) * (2 + (i >> 3)), 3) ||
+          hearth(),
         f = addFolk(p.c, p.r, o.name);
       f.skill = o.skill || {};
       f.pick = o.pick || null;

@@ -55,7 +55,7 @@ export function embody(f) {
     dist: hash(f.look) * 3,
     v: 0,
     act: f.seed * 9,
-    feet: [0, 1].map((i) => ({ i, down: true, x: 0, y: 0, z: 0, set: false, u: 0, pitch: 0 })),
+    feet: [0, 1].map((i) => ({ i, down: true, x: 0, y: 0, z: 0, set: false, u: 0, pitch: 0, lift: 0 })),
     pose: 0,
   });
 }

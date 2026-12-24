@@ -7,16 +7,26 @@ import { hearth, state } from './state.js';
 import { add, available, recordFlow } from './stock.js';
 
 /* ---------- eating and sleeping ---------- */
+/**
+ * @param {Folk} f
+ * @returns {Building}
+ */
 export function bedOf(f) {
   let i = state.folk.indexOf(f);
-  for (const b of state.builds)
-    if (b.done && BUILDINGS[b.type].beds) {
-      if (i < BUILDINGS[b.type].beds) return b;
-      i -= BUILDINGS[b.type].beds;
+  for (const b of state.builds) {
+    const beds = b.done && BUILDINGS[b.type].beds;
+    if (beds) {
+      if (i < beds) return b;
+      i -= beds;
     }
+  }
   return hearth();
 }
 
+/**
+ * @param {Folk} f
+ * @returns {boolean}
+ */
 export function meetNeeds(f) {
   const h = hearth();
   if (f.food < 0.4 && canReach(f, h)) {
@@ -39,7 +49,7 @@ export function meetNeeds(f) {
               add(h.stock, g, -1);
               recordFlow(g, -1);
               f.snack = g;
-              f.task.says = 'Eating ' + GOODS[g].toLowerCase();
+              if (f.task) f.task.says = 'Eating ' + GOODS[g].toLowerCase();
             },
           },
           { work: 3, act: 'eat' },
@@ -69,7 +79,7 @@ export function meetNeeds(f) {
         {
           do() {
             f.inside = b;
-            f.task.says = 'Asleep';
+            if (f.task) f.task.says = 'Asleep';
             state.fire += b.type === 'house' ? 0.15 : 0.3;
             f.cold = false;
             if (state.fire >= 1) {
@@ -98,6 +108,9 @@ export function meetNeeds(f) {
 
 export const campfire = () => ({ x: hearth().x - 5, z: hearth().z + 1.5 }); // the campfire, where everybody waits
 
+/**
+ * @param {Folk} f
+ */
 export function restByFire(f) {
   // nobody marches off: with nothing to do they go home and sit by the fire
   const i = state.folk.indexOf(f),

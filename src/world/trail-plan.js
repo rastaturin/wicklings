@@ -19,13 +19,32 @@ import { MAP_DEPTH, MAP_WIDTH, ix } from './map.js';
 import { ROUND, STEEP, nearestStandable, stepCost } from './paths.js';
 
 // A trail between two points. Gentle ones run straight: they cut through what is higher and bridge what is lower. Steep ones follow the land and get ladders.
+/**
+ * @param {number} x0
+ * @param {number} z0
+ * @param {number} x1
+ * @param {number} z1
+ * @param {Int16Array} home
+ * @returns {TrailPlan}
+ */
 export function planTrail(x0, z0, x1, z1, home) {
-  const out = { cells: [], planks: 0, rungs: 0, tier: 0, dig: 0, error: '' },
-    fail = (m) => {
-      out.error = out.error || m;
-    };
-  const open = (c, r) => ROUND.filter(([a, b]) => stepCost(ix(c, r), c, r, c + a, r + b)).length > 6,
-    at = (x, z) => {
+  /** @type {TrailPlan} */
+  const out = {
+    cells: [],
+    start: { c: 0, r: 0 },
+    need: {},
+    planks: 0,
+    rungs: 0,
+    tier: 0,
+    dig: 0,
+    error: '',
+  };
+  const fail = (/** @type {string} */ m) => {
+    out.error = out.error || m;
+  };
+  const open = (/** @type {number} */ c, /** @type {number} */ r) =>
+      ROUND.filter(([a, b]) => stepCost(ix(c, r), c, r, c + a, r + b)).length > 6,
+    at = (/** @type {number} */ x, /** @type {number} */ z) => {
       const p =
         nearestStandable(x, z, 3.6, (c, r) => home[ix(c, r)] >= 0 && open(c, r)) ||
         nearestStandable(x, z, 3.2, open);
@@ -66,10 +85,7 @@ export function planTrail(x0, z0, x1, z1, home) {
   out.start = { c: A.c, r: A.r };
   if (n < 2) fail('Drag to draw a trail');
   if (n > 60) fail('Too long. Do it in two stretches');
-  if (n < 2) {
-    out.need = {};
-    return out;
-  }
+  if (n < 2) return out;
   const steep = Math.abs(B.y - A.y) / n > 0.5;
   let py = A.y,
     pi = ix(A.c, A.r);
@@ -102,6 +118,7 @@ export function planTrail(x0, z0, x1, z1, home) {
         out.planks++;
       } else kind = g - y > 0.35 ? 'dig' : 'path';
     }
+    /** @type {TrailCell} */
     const cell = [c, r, Math.round(y * 100) / 100, kind, cost];
     out.dig += cellsToCut(cell).reduce((s, q) => {
       if (q[1] > 0.3) out.tier = Math.max(out.tier, MATERIALS[mat[q[0]]].tier);
@@ -111,15 +128,20 @@ export function planTrail(x0, z0, x1, z1, home) {
     py = y;
     pi = i;
   });
-  out.need = {};
   if (out.planks) out.need.plank = Math.ceil(out.planks / 1.5);
   if (out.rungs) out.need.ladder = out.rungs;
   return out;
 }
 
 // What one stretch of trail has to clear: [cell, how much]. A cutting is three metres wide.
-export function cellsToCut([c, r, y, kind]) {
+/**
+ * @param {TrailCell} cell
+ * @returns {[i: number, depth: number][]}
+ */
+export function cellsToCut(cell) {
+  const [c, r, y, kind] = cell;
   if (kind === 'rung' || kind === 'keep' || kind === 'step') return [];
+  /** @type {[number, number][]} */
   const o = [];
   for (const [a, b] of [[0, 0], ...ROUND]) {
     const i = ix(c + a, r + b);
@@ -130,11 +152,17 @@ export function cellsToCut([c, r, y, kind]) {
   return o;
 }
 
+/**
+ * @param {TrailCell} cell
+ * @param {Cell} before
+ * @returns {Record<string, number>}
+ */
 export function applyCell(cell, before) {
   const [c, r, y, kind] = cell,
     cut = cellsToCut(cell),
-    i = ix(c, r),
-    got = {};
+    i = ix(c, r);
+  /** @type {Record<string, number>} */
+  const got = {};
   for (const [k, n] of cut) {
     got[mat[k]] = (got[mat[k]] || 0) + n;
     setGround(k, y + (k === i ? 0 : hash(k) * 0.12));

@@ -19,36 +19,44 @@ import { deposits, veinNames } from './quarry.js';
 import { hearth, state } from './state.js';
 import { add, recordFlow } from './stock.js';
 
+/**
+ * @param {string} type
+ * @param {number} c
+ * @param {number} r
+ * @param {boolean} [done]
+ * @returns {Building}
+ */
 export function addBuilding(type, c, r, done) {
-  const T = BUILDINGS[type],
-    b = {
-      id: state.uid++,
-      type,
-      c,
-      r,
-      x: c + 0.5,
-      z: r + 0.5,
-      cx: c + 0.5,
-      cz: r - T.d / 2,
-      y: topOf(ix(c, r)),
-      w: T.w,
-      d: T.d,
-      stock: {},
-      rsv: {},
-      inc: {},
-      need: { ...T.cost },
-      prog: done ? 1 : 0,
-      done: !!done,
-      want: 1,
-      crew: 0,
-      busy: 0,
-      grow: 1,
-      queue: [],
-      auto: {},
-      now: null,
-      orders: {},
-      crop: 0,
-    };
+  const T = BUILDINGS[type];
+  /** @type {any} veins, left and full are only on quarries */
+  const b = {
+    id: state.uid++,
+    type,
+    c,
+    r,
+    x: c + 0.5,
+    z: r + 0.5,
+    cx: c + 0.5,
+    cz: r - T.d / 2,
+    y: topOf(ix(c, r)),
+    w: T.w,
+    d: T.d,
+    stock: {},
+    rsv: {},
+    inc: {},
+    need: { ...T.cost },
+    prog: done ? 1 : 0,
+    done: !!done,
+    want: 1,
+    crew: 0,
+    busy: 0,
+    grow: 1,
+    queue: [],
+    auto: {},
+    now: null,
+    orders: {},
+    crop: 0,
+  };
   if (type === 'pile' || type === 'chest') b.cz = b.z;
   if (type === 'mine') {
     b.veins = deposits(c, r);
@@ -64,21 +72,29 @@ export function addBuilding(type, c, r, done) {
   return b;
 }
 
+/** @type {(type: string, c: number, r: number) => [i: number, c: number, r: number][]} */
 export const plot = (type, c, r) => {
   const { w, d } = BUILDINGS[type],
-    o = [],
     a = c - (w >> 1);
+  /** @type {[number, number, number][]} */
+  const o = [];
   for (let j = r - d; j < r; j++) for (let i = a; i < a + w; i++) o.push([ix(i, j), i, j]);
   return o;
 };
 
+/**
+ * @param {string} type
+ * @param {number} x
+ * @param {number} z
+ * @returns {Placement}
+ */
 export function canBuild(type, x, z) {
   // (x, z) is the middle of the plot; the door is on its south side
   const T = BUILDINGS[type],
     c = Math.floor(x),
     r = Math.floor(z + T.d / 2 + 0.01),
     p = { c, r, x: c + 0.5, z: r + 0.5 },
-    bad = (error) => ({ ...p, y: inside(c, r) ? topOf(ix(c, r)) : 5, error });
+    bad = (/** @type {string} */ error) => ({ ...p, y: inside(c, r) ? topOf(ix(c, r)) : 5, error });
   if (!inside(c - T.w, r - T.d) || !inside(c + T.w, r + 1)) return bad('Too close to the edge');
   let lo = 1e9,
     hi = -1e9;
@@ -117,6 +133,11 @@ export function canBuild(type, x, z) {
   return bad('');
 }
 
+/**
+ * @param {string} type
+ * @param {Cell} p
+ * @returns {Building}
+ */
 export function placeBuilding(type, p) {
   // the plot is cleared and levelled first
   const cells = [...plot(type, p.c, p.r), [ix(p.c, p.r)]],
@@ -135,11 +156,15 @@ export function placeBuilding(type, p) {
   return addBuilding(type, p.c, p.r);
 }
 
+/**
+ * @param {Building} b
+ */
 export function removeBuilding(b) {
   b.gone = true;
   const h = hearth().stock;
   for (const r in b.stock) add(h, r, b.stock[r]);
-  if (b.done) for (const r in BUILDINGS[b.type].cost) add(h, r, Math.floor(BUILDINGS[b.type].cost[r] / 2));
+  const cost = BUILDINGS[b.type].cost;
+  if (b.done) for (const r in cost) add(h, r, Math.floor(cost[r] / 2));
   state.builds = state.builds.filter((x) => x !== b);
   for (const f of state.folk)
     if (f.job === b) {
@@ -154,6 +179,12 @@ export function removeBuilding(b) {
   puff(b.cx, b.y + 1, b.cz, 18, '#b9a58a', 3);
 }
 
+/**
+ * @param {number} c
+ * @param {number} r
+ * @param {string} k
+ * @param {number} n
+ */
 export function dropGood(c, r, k, n) {
   // onto the nearest heap, or a new one
   let p = state.builds.find((b) => b.type === 'pile' && distance(b, { c, r }) < 7);
@@ -162,4 +193,5 @@ export function dropGood(c, r, k, n) {
   recordFlow(k, n);
 }
 
+/** @type {(s: Site) => boolean} */
 export const isSupplied = (s) => Object.keys(s.need).every((r) => (s.stock[r] || 0) >= s.need[r]);

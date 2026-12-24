@@ -41,7 +41,7 @@ export function drawBook() {
       '</div></section>';
   }
   if (h !== ui.bookAt) {
-    const f = document.activeElement,
+    const f = /** @type {HTMLElement | null} */ (document.activeElement),
       d = (f && f.dataset) || {},
       m = d.make ? `[data-make=${d.make}]` : d.keep ? `[data-keep=${d.keep}][data-by="${d.by}"]` : '',
       y = $('#book').scrollTop;

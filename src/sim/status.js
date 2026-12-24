@@ -6,6 +6,10 @@ import { hearth, state } from './state.js';
 import { available, totalOf } from './stock.js';
 
 // Why a workshop is or is not working, in words
+/**
+ * @param {Building} b
+ * @returns {[state: string, text: string] | null}
+ */
 export function buildingStatus(b) {
   const T = BUILDINGS[b.type],
     h = hearth();
@@ -20,7 +24,7 @@ export function buildingStatus(b) {
       : ['ok', 'Materials are on the way.'];
   }
   if (T.station) {
-    if (b.crafting) return ['ok', 'Making ' + GOODS[b.now].toLowerCase() + '.'];
+    if (b.crafting && b.now) return ['ok', 'Making ' + GOODS[b.now].toLowerCase() + '.'];
     if (b.now) return ['ok', `Gathering materials for ${GOODS[b.now].toLowerCase()}.`];
     if (b.queue.length) {
       const r = recipe(b.queue[0]),
@@ -44,7 +48,8 @@ export function buildingStatus(b) {
     return ['ok', `The wheat is growing, ${Math.round(b.crop * 100)}% ripe.`];
   if (b.idle) return ['idle', 'Resting. The hearth already has plenty.'];
   if (!crew.length) return ['bad', 'Nobody is free. Take someone off another job, or build homes.'];
-  const no = Object.keys(T.in || {}).filter((r) => (b.stock[r] || 0) < T.in[r]);
+  const uses = T.in || {},
+    no = Object.keys(uses).filter((r) => (b.stock[r] || 0) < uses[r]);
   if (no.length && !(b.busy > 0))
     return ['bad', `Waiting for ${no.map((r) => GOODS[r].toLowerCase()).join(' and ')}.`];
   if (b.type === 'wood' && !state.trees.some((t) => t.g >= 1 && Math.hypot(t.x - b.x, t.z - b.z) < 24))

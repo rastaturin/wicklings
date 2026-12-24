@@ -5,6 +5,14 @@ import { state } from './state.js';
 export const effectRandom = () => Math.random();
 
 // Dust and chips flying from a point
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @param {number} n
+ * @param {string} col
+ * @param {number} [w]
+ */
 export function puff(x, y, z, n, col, w = 1) {
   for (let i = 0; i < n && state.parts.length < 260; i++)
     state.parts.push({

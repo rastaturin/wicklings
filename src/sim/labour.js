@@ -9,6 +9,10 @@ import { add, available } from './stock.js';
 import { fetchPick, takeGear, tierOf } from './tools.js';
 import { tierNeed, trailLacks, trailTip } from './trails.js';
 
+/**
+ * @param {Folk} f
+ * @returns {boolean}
+ */
 export function findLabour(f) {
   for (const b of state.builds)
     if (b.type === 'chest' && !b.done && !b.crew && canReach(f, b)) {
@@ -80,6 +84,11 @@ export function findLabour(f) {
   return false;
 }
 
+/**
+ * @param {Building} b
+ * @param {Folk} f
+ * @returns {Cell}
+ */
 function siteOf(b, f) {
   const w = (b.w >> 1) + 1,
     o = [

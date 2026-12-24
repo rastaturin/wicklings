@@ -29,8 +29,7 @@ export function spans() {
           },
           ew = (D(1, 0) ? 2 : on(1, 0) ? 1 : 0) + (D(-1, 0) ? 2 : on(-1, 0) ? 1 : 0),
           ns = (D(0, 1) ? 2 : on(0, 1) ? 1 : 0) + (D(0, -1) ? 2 : on(0, -1) ? 1 : 0),
-          turn = ew < ns ? 1 : 0,
-          dy = turn ? 0 : 0;
+          turn = ew < ns ? 1 : 0;
         k.push(c + 0.5, y, r + 0.5, turn ? Math.PI / 2 : 0);
         for (let j = 0; j < 4; j++)
           k.box(

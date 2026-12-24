@@ -23,6 +23,9 @@ import { tierOf, wearPick } from './tools.js';
 import { clearTreesNear, refund, tierNeed, trailLacks, trailTip } from './trails.js';
 import { workAt } from './work.js';
 
+/**
+ * @param {Folk} f
+ */
 function chooseTask(f) {
   if (state.won && state.age - state.won < 14) {
     f.task = { idle: true, refs: [], says: 'Celebrating', steps: [{ work: 1.5, act: 'cheer' }] };
@@ -35,8 +38,14 @@ function chooseTask(f) {
   restByFire(f);
 }
 
+// Which way somebody turns to work at each building
+/** @type {Record<string, number>} */
 const FACE = { hearth: 1.57, bench: 1.57, kiln: 1.57, forge: 1.57, saw: 1.57, bake: 1.57, mill: 1.57 };
 
+/**
+ * @param {Folk} f
+ * @param {number} dt
+ */
 export function updateFolk(f, dt) {
   f.food = Math.max(0, f.food - dt / DAY);
   if (!f.inside) f.rest = Math.max(0, f.rest - dt / (DAY * 1.15));
@@ -85,7 +94,7 @@ export function updateFolk(f, dt) {
   } else if (st.work) {
     const b = t.refs[0];
     if (st.at) faceToward(f, st.at.x, st.at.z);
-    else if (!st.t && b && FACE[b.type]) f.turn = FACE[b.type];
+    else if (!st.t && b && 'type' in b && FACE[b.type]) f.turn = FACE[b.type];
     else if (!st.t && st.act === 'dig') f.turn = effectRandom() * 6.28;
     st.t = (st.t || 0) + dt * (st.trade ? pace(f) * (1 + rank(f, st.trade) * 0.12) : 1);
     f.act = st.act;
@@ -175,8 +184,8 @@ export function updateFolk(f, dt) {
       }
       const got = applyCell(cell, from);
       for (const m in got) {
-        const M = MATERIALS[m];
-        if (M.gives) {
+        const M = MATERIALS[+m];
+        if (M.gives && M.per) {
           add(T.dust, m, got[m]);
           while (T.dust[m] >= M.per) {
             T.dust[m] -= M.per;

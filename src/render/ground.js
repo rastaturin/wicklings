@@ -56,12 +56,12 @@ function chunkAt(cx, cz) {
         ? idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1)
         : idx.push(a, a + n, a + n + 1, a, a + n + 1, a + 1);
     }
-  for (const [k, s] of [
+  for (const [k, s] of /** @type {[string, number][]} */ ([
     ['position', 3],
     ['normal', 3],
     ['aMix', 4],
     ['aTint', 3],
-  ])
+  ]))
     geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * n * s), s));
   geo.setIndex(idx);
   const m = new THREE.Mesh(geo, landMat);
@@ -88,8 +88,7 @@ export function shapeChunk(m) {
         dz = landAt(x, z + e) - landAt(x, z - e),
         s = Math.hypot(dx, dz);
       v.set(-dx, 2 * e, -dz).normalize();
-      const q = ix(clamp(x | 0, 0, MAP_WIDTH - 1), clamp(z | 0, 0, MAP_DEPTH - 1)),
-        rough = smooth(0.75, 1.3, s),
+      const rough = smooth(0.75, 1.3, s),
         b = (hash(x * 3.1 + z * 71.7) - 0.5) * rough;
       P.setXYZ(k, x + v.x * b * 0.8, y + b * 0.15, z + v.z * b * 0.8);
       O.setXYZ(k, v.x, v.y, v.z);

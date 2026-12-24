@@ -107,7 +107,6 @@ export function door(k, x, z, h = 1.95, w = 1) {
 export function win(k, x, y, z, side = 0, w = 0.7, h = 0.72) {
   k.push(x, y, z, side ? Math.PI / 2 : 0);
   k.box('lit', '#1b1814', 0, 0, 0, w, h, 0.06);
-  k.glowAt = k.glowAt || [];
   k.glowAt.push(k.at.clone().multiply(new M4().makeTranslation(0, 0, 0.045)));
   k.beam(OLD, [0, -h / 2, 0.06], [0, h / 2, 0.06], 0.05);
   k.beam(OLD, [-w / 2, 0, 0.06], [w / 2, 0, 0.06], 0.05);

@@ -18,11 +18,11 @@ export function drawGood(g, t, x, y, s = 1) {
     ellipse(g, 9, 0, 0.8, 1.4, '#7d5c38');
   }
   if (t === 'plank')
-    for (const [dy, a, b] of [
+    for (const [dy, a, b] of /** @type {[number, string, string][]} */ ([
       [3, '#7c5d3e', '#97764f'],
       [-1, '#97764f', '#b7966b'],
       [-5, '#a5835a', '#c9aa7d'],
-    ]) {
+    ])) {
       roundRect(g, -11, dy - 1.6, 22, 3.8, 0.6, a);
       roundRect(g, -11, dy - 1.6, 22, 1.5, 0.6, b);
       line(g, -7, dy + 0.4, 5, dy + 0.4, 0.4, 'rgba(50,30,15,.6)');

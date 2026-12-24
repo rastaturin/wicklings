@@ -155,7 +155,7 @@ function drawAlmanac() {
     `<h2>${t}</h2>${ui.trail.length ? '<button class="back" data-a="back">Back</button>' : ''}<button class="x" aria-label="Close">×</button>` +
     h;
   if (h !== pageAt) {
-    const f = document.activeElement,
+    const f = /** @type {HTMLElement | null} */ (document.activeElement),
       k = f && $('#alm').contains(f) ? Object.entries(f.dataset)[0] : null,
       y = $('#alm').scrollTop;
     $('#alm').innerHTML = pageAt = h;

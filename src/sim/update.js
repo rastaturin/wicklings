@@ -13,6 +13,9 @@ import { bedCount } from './needs.js';
 import { hearth, state } from './state.js';
 import { mealsInStore, turnSlice } from './stock.js';
 
+/**
+ * @param {number} dt
+ */
 export function updateWorld(dt) {
   state.age += dt;
   state.clock = (state.clock + dt / DAY) % 1;

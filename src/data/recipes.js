@@ -1,3 +1,4 @@
+/** @type {Recipe[]} */
 export const RECIPES = [
   { id: 'plank', at: 'hearth', in: { log: 1 }, n: 2, sec: 3, keep: 12, text: 'Split a log with wedges.' },
   { id: 'firewood', at: 'hearth', in: { log: 1 }, n: 4, sec: 3, keep: 8, text: 'Chop a log for the fire.' },
@@ -101,4 +102,8 @@ export const RECIPES = [
   },
 ];
 
-export const recipe = (id) => RECIPES.find((r) => r.id === id);
+/**
+ * The recipe for something that has one
+ * @type {(id: string) => Recipe}
+ */
+export const recipe = (id) => /** @type {Recipe} */ (RECIPES.find((r) => r.id === id));

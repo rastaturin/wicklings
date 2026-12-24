@@ -14,6 +14,8 @@ export const sky = {
 };
 
 /* ---------- light through the day: time, sun colour and strength, sky, ground light, haze ---------- */
+// time, sun colour, sun strength, sky colour, ground colour, sky strength, haze
+/** @type {any[][]} */
 const HOURS = [
   [0, '#9db6ea', 2, '#5d75a8', '#363b45', 2.3, '#1c2738'],
   [0.14, '#9db6ea', 2, '#5f77a8', '#383b45', 2.3, '#263349'],

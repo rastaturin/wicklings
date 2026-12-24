@@ -67,7 +67,7 @@ export function raise(b) {
       new THREE.SphereGeometry(b.type === 'lantern' ? 0.5 : 0.09, 12, 10),
       new THREE.MeshBasicMaterial({ color: '#5a4a34' }),
     );
-    m.position.set(...p.lampAt);
+    m.position.fromArray(p.lampAt);
     G.add(m);
     b.bulb = m;
   }

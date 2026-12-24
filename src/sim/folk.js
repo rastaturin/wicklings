@@ -5,14 +5,19 @@ import { ix } from '../world/map.js';
 import { emit } from './events.js';
 import { state } from './state.js';
 
+/** @type {(f: Folk, t: string) => number} */
 export const rank = (f, t) => {
   let k = 0;
   while (k < 4 && (f.skill[t] || 0) >= RANK_XP[k + 1]) k++;
   return k;
 };
 
-let decor = [];
-
+/**
+ * @param {number} c
+ * @param {number} r
+ * @param {string} [name]
+ * @returns {Folk}
+ */
 export function addFolk(c, r, name) {
   const n = state.folk.length,
     used = new Set(state.folk.map((f) => f.name));
@@ -54,6 +59,11 @@ export function addFolk(c, r, name) {
   return f;
 }
 
+/**
+ * @param {Folk} f
+ * @param {string} t
+ * @param {number} n
+ */
 export function learn(f, t, n) {
   const a = rank(f, t);
   f.skill[t] = (f.skill[t] || 0) + n;
@@ -65,4 +75,5 @@ export function learn(f, t, n) {
     );
 }
 
+/** @type {(f: Folk) => number} */
 export const pace = (f) => (f.food < 0.08 ? 0.65 : 1) * (f.rest < 0.08 ? 0.7 : 1) * (f.dim ? 0.75 : 1);

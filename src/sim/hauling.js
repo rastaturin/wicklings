@@ -9,6 +9,13 @@ import { hearth, state } from './state.js';
 import { add, available, recordFlow, totalOf } from './stock.js';
 import { pickIn } from './tools.js';
 
+/**
+ * @param {Folk} f
+ * @param {string} r
+ * @param {Building} src
+ * @param {Building | Trail} dst
+ * @param {number} want
+ */
 function startHaul(f, r, src, dst, want) {
   const n = Math.max(1, Math.min(f.barrow ? 8 : HEAVY[r] ? 2 : 4, available(src, r), want));
   add(src.rsv, r, n);
@@ -17,7 +24,7 @@ function startHaul(f, r, src, dst, want) {
     gave = false;
   f.task = {
     refs: [src, dst],
-    says: `Carrying ${GOODS[r].toLowerCase()} to ${dst.cells ? 'a trail' : 'the ' + BUILDINGS[dst.type].name.toLowerCase()}`,
+    says: `Carrying ${GOODS[r].toLowerCase()} to ${'cells' in dst ? 'a trail' : 'the ' + BUILDINGS[dst.type].name.toLowerCase()}`,
     undo() {
       if (!took) add(src.rsv, r, -n);
       if (!gave) add(dst.inc, r, -n);
@@ -46,6 +53,7 @@ function startHaul(f, r, src, dst, want) {
   };
 }
 
+/** @type {(b: Building, r: string) => boolean} */
 const canTakeFrom = (b, r) => {
   const t = BUILDINGS[b.type];
   return (
@@ -59,6 +67,12 @@ const canTakeFrom = (b, r) => {
   );
 };
 
+/**
+ * @param {Folk} f
+ * @param {string} r
+ * @param {Site} dst
+ * @returns {Building | null}
+ */
 function findSource(f, r, dst) {
   let best = null,
     bd = 1e9;
@@ -80,6 +94,12 @@ function findSource(f, r, dst) {
   return best;
 }
 
+/**
+ * @param {Folk} f
+ * @param {Building | Trail} site
+ * @param {Goods} lim
+ * @returns {boolean}
+ */
 function supplySite(f, site, lim) {
   if (!canReach(f, site)) return false;
   for (const r in lim) {
@@ -95,6 +115,10 @@ function supplySite(f, site, lim) {
   return false;
 }
 
+/**
+ * @param {Folk} f
+ * @returns {boolean}
+ */
 export function carrying(f) {
   const h = hearth();
   if (f.role === 'carrier' && !f.barrow && available(h, 'barrow') > 0) {
@@ -111,6 +135,7 @@ export function carrying(f) {
         const r = nextRecipe(b);
         if (r && supplySite(f, b, r.in)) return true;
       } else if (T.in) {
+        /** @type {Goods} */
         const lim = {};
         for (const r in T.in) lim[r] = T.in[r] * 2;
         if (supplySite(f, b, lim)) return true;
@@ -119,13 +144,14 @@ export function carrying(f) {
   for (const b of state.builds) if (!b.done && b.type === 'lantern' && supplySite(f, b, b.need)) return true;
   for (const b of state.builds)
     if (b.type === 'dock' && b.done) {
+      /** @type {Goods} */
       const lim = {};
       for (const r in b.orders) if (b.orders[r] < 0) lim[r] = -b.orders[r];
       if (supplySite(f, b, lim)) return true;
     }
   let best = null,
     n = 0,
-    good;
+    good = '';
   for (const b of state.builds)
     if (b.done && b !== h && b.type !== 'lantern')
       for (const r in b.stock)

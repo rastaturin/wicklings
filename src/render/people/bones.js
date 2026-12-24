@@ -1,7 +1,6 @@
 import { V3, _s } from '../three-helpers.js';
 
 export const _a = new V3();
-const _b = new V3();
 const _d = new V3();
 export const _x = new V3();
 export const _y = new V3();

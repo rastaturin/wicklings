@@ -4,8 +4,10 @@ import { hearth, state } from './state.js';
 import { totalOf } from './stock.js';
 
 /* ---------- goals ---------- */
+/** @type {(k: string) => boolean} */
 export const hasBuilding = (k) => state.builds.some((b) => b.type === k && b.done);
 
+/** @type {(x: number, z: number) => boolean} */
 const isReachable = (x, z) => {
   const p = nearestStandable(x, z, 5, (c, r) => distancesFrom(hearth().c, hearth().r)[ix(c, r)] >= 0);
   return !!p;

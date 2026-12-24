@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
-import { AIR } from './air.js';
 import { TILT, view } from './camera.js';
 import { renderer } from './renderer.js';
-import { scene } from './scene.js';
 import { canvas } from './screen.js';
 
 /* ---------- small pictures for the panels, taken with the same light ---------- */
@@ -15,7 +13,6 @@ booth.add(portraitLight, new THREE.HemisphereLight('#d5e2ee', '#8d7c60', 1.9));
 
 export function portrait(o, h, mid, w = 156, ht = 156, tilt = TILT, turn = Math.PI / 4) {
   // a clear-backed picture of one thing
-  const haze = [AIR.uHaze.value.clone(), scene.background];
   renderer.setPixelRatio(1);
   renderer.setSize(w, ht, false);
   renderer.setClearColor(0, 0);

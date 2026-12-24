@@ -17,6 +17,13 @@ export function startAudio() {
   }
 }
 
+/**
+ * @param {number} f
+ * @param {number} [d]
+ * @param {number} [v]
+ * @param {OscillatorType} [w]
+ * @param {number} [at]
+ */
 export function ping(f, d = 0.16, v = 0.05, w = 'sine', at = 0) {
   if (!ac || ui.muted) return;
   const o = ac.createOscillator(),

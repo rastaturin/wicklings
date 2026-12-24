@@ -119,8 +119,6 @@ function goTo(x, z, h) {
   }
 }
 
-const planes = [new V3(), new V3()];
-
 export function sees(x, y, z, m = 1) {
   _v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
   return Math.abs(_v.x) < camera.right + m && Math.abs(_v.y) < camera.top + m;

@@ -5,9 +5,22 @@ import { M4, V3, color } from './three-helpers.js';
 
 export class Kit {
   constructor() {
+    /** @type {Record<string, any[]>} */
     this.parts = {};
     this.at = new M4();
+    /** @type {THREE.Matrix4[]} */
     this.stack = [];
+    // Where a building glows, smokes and burns, and where its lamp and sails go. The plan sets these.
+    /** @type {THREE.Matrix4[]} */
+    this.glowAt = [];
+    /** @type {number[] | undefined} */
+    this.smokeAt = undefined;
+    /** @type {any[] | undefined} */
+    this.fireAt = undefined;
+    /** @type {number[] | undefined} */
+    this.lampAt = undefined;
+    /** @type {number[] | undefined} */
+    this.sailAt = undefined;
   }
   push(x, y, z, ry = 0, rx = 0, rz = 0) {
     this.stack.push(this.at.clone());
@@ -101,12 +114,12 @@ export class Kit {
       const p = this.parts[k],
         n = p.reduce((s, q) => s + q[0].length, 0),
         g = new THREE.BufferGeometry();
-      [
+      /** @type {[string, number, number][]} */ ([
         ['position', 0, 3],
         ['normal', 1, 3],
         ['uv', 2, 2],
         ['color', 3, 3],
-      ].forEach(([name, i, size]) => {
+      ]).forEach(([name, i, size]) => {
         const a = new Float32Array((n / 3) * size);
         let t = 0;
         for (const q of p) {
@@ -135,12 +148,12 @@ export class Kit {
       a = Object.values(o);
     if (a.length === 1) return a[0];
     const g = new THREE.BufferGeometry();
-    for (const [n, s] of [
+    for (const [n, s] of /** @type {[string, number][]} */ ([
       ['position', 3],
       ['normal', 3],
       ['uv', 2],
       ['color', 3],
-    ]) {
+    ])) {
       const all = a.map((q) => q.attributes[n].array),
         out = new Float32Array(all.reduce((t, q) => t + q.length, 0));
       let t = 0;

@@ -7,6 +7,7 @@ export const ORE = 4;
 export const GRANITE = 5;
 export const SAND = 6;
 
+/** @type {Material[]} */
 export const MATERIALS = [
   { n: 'soil', tier: 0 },
   { n: 'clay', tier: 0, gives: 'clay', per: 2 },

@@ -17,7 +17,6 @@ const _m2 = new M4();
 const _t = new M4();
 const _hip = new V3();
 const _fw = new V3();
-const _up = new V3(0, 1, 0);
 const _sh = new V3();
 const _hd = [new V3(), new V3()];
 const _el = new V3();

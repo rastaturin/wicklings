@@ -6,10 +6,16 @@ import { random } from './random.js';
 import { state } from './state.js';
 import { add, available, recordFlow } from './stock.js';
 
+/** @type {(r: string) => number} */
 export const marketRate = (r) => state.market[r] || 1;
+/** @type {(r: string) => number} */
 export const sellAt = (r) => Math.max(1, Math.round(PRICE[r] * marketRate(r)));
+/** @type {(r: string) => number} */
 export const buyAt = (r) => Math.ceil(PRICE[r] * marketRate(r) * 1.4) + 1;
 
+/**
+ * @param {number} dt
+ */
 export function updateBarge(dt) {
   const d = state.builds.find((b) => b.type === 'dock' && b.done);
   state.boat.t -= dt;

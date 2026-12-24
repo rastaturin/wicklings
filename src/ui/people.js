@@ -121,7 +121,7 @@ export function drawPeople() {
       '',
     )}</p>${state.folk.map((f) => `<div class="man ${ui.open === f.id ? 'open' : ''}"><button class="mh" data-open="${f.id}" aria-expanded="${ui.open === f.id}"><img src="${facePic(f)}" alt=""><span><b>${f.name}</b><small class="jl">${jobLine(f)}${f.job && !f.pin ? ' (for now)' : ''}</small><small>${f.task ? f.task.says : 'Resting'}</small></span><em>${ui.open === f.id ? 'Close' : 'Change job'}</em></button>${ui.open === f.id ? jobCards(f) + `<button class="btn" data-find="${f.id}">Show on the map</button>` : ''}</div>`).join('')}`;
   if (h !== ui.pplAt) {
-    const a = document.activeElement,
+    const a = /** @type {HTMLElement | null} */ (document.activeElement),
       d = (a && a.dataset) || {},
       k = d.open ? `[data-open="${d.open}"]` : d.job ? `[data-job="${d.job}"]` : '',
       y = $('#ppl').scrollTop;

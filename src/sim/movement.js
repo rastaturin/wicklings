@@ -5,9 +5,15 @@ import { ix } from '../world/map.js';
 import { ROUND, STEEP, distancesFrom, stepCost } from '../world/paths.js';
 import { pace } from './folk.js';
 
+/**
+ * @param {Folk} f
+ * @param {number} dt
+ * @returns {boolean | null}
+ */
 export function stepToward(f, dt) {
   // move toward the current goal; true on arrival, null when there is no way
-  const goal = f.task.steps[0].go;
+  const goal = f.task && f.task.steps[0].go;
+  if (!goal) return null;
   if (!f.next) {
     if (f.c === goal.c && f.r === goal.r) return true;
     const d = distancesFrom(goal.c, goal.r),
@@ -38,12 +44,17 @@ export function stepToward(f, dt) {
   return (moveAlong(f, dt), false);
 }
 
+/**
+ * @param {Folk} f
+ * @param {number} dt
+ */
 export function moveAlong(f, dt) {
-  const n = f.next,
-    k = ix(n.c, n.r),
-    y0 = f.next.y0 === undefined ? (f.next.y0 = f.y) : f.next.y0,
-    x0 = f.next.x0 === undefined ? (f.next.x0 = f.x) : f.next.x0,
-    z0 = f.next.z0 === undefined ? (f.next.z0 = f.z) : f.next.z0,
+  const n = f.next;
+  if (!n) return;
+  const k = ix(n.c, n.r),
+    y0 = (n.y0 ??= f.y),
+    x0 = (n.x0 ??= f.x),
+    z0 = (n.z0 ??= f.z),
     x1 = n.c + 0.5,
     z1 = n.r + 0.5,
     y1 = topOf(k),
@@ -93,6 +104,7 @@ export function moveAlong(f, dt) {
   }
 }
 
+/** @type {(f: Folk, x: number, z: number) => void} */
 export const faceToward = (f, x, z) => {
   if (Math.hypot(x - f.x, z - f.z) > 0.05) f.turn = Math.atan2(x - f.x, z - f.z);
 };

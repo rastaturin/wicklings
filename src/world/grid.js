@@ -43,14 +43,21 @@ export function groundChanged() {
   distanceCache.clear();
 }
 
+/** @type {(i: number) => number} */
 export const topOf = (i) => (deck[i] === deck[i] ? deck[i] : ground[i]);
 
+/** @type {(c: number, r: number) => boolean} */
 export const canStand = (c, r) => {
   const i = ix(c, r);
   return inside(c, r) && !block[i] && topOf(i) > 0.3;
 };
 
 // The exact height of the land, smooth between the middles of cells
+/**
+ * @param {number} x
+ * @param {number} z
+ * @returns {number}
+ */
 export function landAt(x, z) {
   const u = clamp(x - 0.5, 0, MAP_WIDTH - 1.001),
     v = clamp(z - 0.5, 0, MAP_DEPTH - 1.001),
@@ -66,6 +73,12 @@ export function landAt(x, z) {
   );
 }
 
+/**
+ * @param {number} x
+ * @param {number} z
+ * @param {number} y
+ * @returns {number}
+ */
 export function footAt(x, z, y) {
   // where a sole comes down: the bridge if one is underfoot
   const c = clamp(x | 0, 0, MAP_WIDTH - 1),
@@ -76,20 +89,32 @@ export function footAt(x, z, y) {
   return Math.abs(g - y) > 0.7 ? y : g;
 }
 
-export const reshaped = []; // cells whose looks have changed since the last frame
+// Cells whose looks have changed since the last frame
+/** @type {number[]} */
+export const reshaped = [];
 
+/**
+ * @param {number} i
+ * @param {number} y
+ */
 export function setGround(i, y) {
   if (ground[i] === y) return;
   ground[i] = y;
   reshaped.push(i);
 }
 
+/** @type {(c: number, r: number) => number} */
 export const nearRiver = (c, r) => {
   for (let k = 2; k <= 6; k++)
     for (const s of [1, -1]) if (ground[ix(clamp(c + s * k, 0, MAP_WIDTH - 1), r)] < 0 && r < 112) return s;
   return 0;
 };
 
+/**
+ * @param {number} x
+ * @param {number} z
+ * @returns {number}
+ */
 export function landAt0(x, z) {
   const c = clamp(x | 0, 1, MAP_WIDTH - 1),
     r = clamp(z | 0, 1, MAP_DEPTH - 1);

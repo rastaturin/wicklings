@@ -9,6 +9,19 @@ import { hearth, state } from './state.js';
 import { add, available, recordFlow } from './stock.js';
 import { fetchPick, pickIn, takeGear, tierOf, wearPick } from './tools.js';
 
+/** @type {Record<string, string>} */
+const ROUND_SAYS = {
+  saw: 'Sawing planks',
+  farm: 'Tending the berries',
+  bake: 'Baking bread',
+  mill: 'Grinding flour',
+};
+
+/**
+ * @param {Folk} f
+ * @param {Building} b
+ * @returns {boolean}
+ */
 export function workAt(f, b) {
   // one round of a workshop's trade
   const T = BUILDINGS[b.type];
@@ -17,9 +30,11 @@ export function workAt(f, b) {
   if (b.type === 'wood') {
     if ((b.stock.log || 0) >= 6 || (h.stock.log || 0) >= ENOUGH.log) return false;
     if (f.axe <= 0 && available(h, 'axe') > 0 && takeGear(f, 'axe', 30)) return true;
-    let best = null,
-      bd = 24,
-      by = null;
+    /** @type {Tree | null} */
+    let best = null;
+    /** @type {Cell | null} */
+    let by = null;
+    let bd = 24;
     for (const t of state.trees)
       if (t.g >= 1 && !t.claim) {
         const d = Math.hypot(t.x - b.x, t.z - b.z);
@@ -32,7 +47,7 @@ export function workAt(f, b) {
           }
         }
       }
-    if (!best) return false;
+    if (!best || !by) return false;
     best.claim = true;
     f.task = {
       refs: [b],
@@ -79,7 +94,7 @@ export function workAt(f, b) {
     return true;
   }
   if (b.type === 'mine') {
-    const open = (t) =>
+    const open = (/** @type {number} */ t) =>
       Object.keys(b.veins).filter(
         (k) => b.left[k] > 0 && veinTier(k) <= t && (h.stock[veinGood(k)] || 0) < ENOUGH[veinGood(k)],
       );
@@ -148,7 +163,7 @@ export function workAt(f, b) {
             work: (cut && f.scythe <= 0 ? 12 : 6) / rows.length,
             act: cut ? 'reap' : 'tend',
             trade: i ? null : 'farming',
-            tick(k) {
+            tick(/** @type {number} */ k) {
               b.busy = 0.3;
               if (cut) b.cut = (i + k) / rows.length;
             },
@@ -160,8 +175,8 @@ export function workAt(f, b) {
             if (cut) {
               b.crop = 0;
               f.scythe--;
-              add(b.stock, 'grain', T.n);
-              recordFlow('grain', T.n);
+              add(b.stock, 'grain', T.n || 0);
+              recordFlow('grain', T.n || 0);
             } else b.crop = 0.01;
           },
         },
@@ -172,15 +187,15 @@ export function workAt(f, b) {
     };
     return true;
   }
-  if ((b.stock[T.out] || 0) >= 6 || (h.stock[T.out] || 0) >= ENOUGH[T.out]) return false;
+  // the plain workshops: so much in, so much out
+  const { out, n = 1 } = T;
+  if (!out || (b.stock[out] || 0) >= 6 || (h.stock[out] || 0) >= ENOUGH[out]) return false;
   for (const r in T.in) if (available(b, r) < T.in[r]) return false;
   for (const r in T.in) add(b.rsv, r, T.in[r]);
   let ate = false;
   f.task = {
     refs: [b],
-    says: { saw: 'Sawing planks', farm: 'Tending the berries', bake: 'Baking bread', mill: 'Grinding flour' }[
-      b.type
-    ],
+    says: ROUND_SAYS[b.type],
     undo() {
       if (!ate) for (const r in T.in) add(b.rsv, r, -T.in[r]);
     },
@@ -203,8 +218,8 @@ export function workAt(f, b) {
             add(b.stock, r, -T.in[r]);
             recordFlow(r, -T.in[r]);
           }
-          add(b.stock, T.out, T.n);
-          recordFlow(T.out, T.n);
+          add(b.stock, out, n);
+          recordFlow(out, n);
           emit('sound', 'make');
         },
       },

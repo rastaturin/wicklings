@@ -44,7 +44,7 @@ function buildingModel(type) {
   for (const k in p.geo) G.add(new THREE.Mesh(p.geo[k], matOf(k)));
   if (p.sailAt) {
     const s = sails.group();
-    s.position.set(...p.sailAt);
+    s.position.fromArray(p.sailAt);
     G.add(s);
   }
   return G;

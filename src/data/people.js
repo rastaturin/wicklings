@@ -1,3 +1,4 @@
+/** @type {Record<string, string>} */
 export const TRADES = {
   forestry: 'Forestry',
   mining: 'Mining',

@@ -83,6 +83,7 @@ export function loft(rings, seg = 12, cap = true) {
   return g;
 }
 
+/** @param {any[][]} list */
 export function fuse(list) {
   // [geometry, x, y, z, rx, ry, rz, colour]
   const out = { position: [], normal: [], color: [], uv: [] };
@@ -104,12 +105,12 @@ export function fuse(list) {
       );
   }
   const g = new THREE.BufferGeometry();
-  for (const [k, s] of [
+  for (const [k, s] of /** @type {[string, number][]} */ ([
     ['position', 3],
     ['normal', 3],
     ['color', 3],
     ['uv', 2],
-  ])
+  ]))
     g.setAttribute(k, new THREE.Float32BufferAttribute(out[k], s));
   return g;
 }
@@ -205,6 +206,7 @@ export function body(n) {
       : []),
   ]);
   // head: skull, jaw, nose, brow, ears, eyes and hair
+  /** @type {any[][]} */
   const H = [
     [
       loft(

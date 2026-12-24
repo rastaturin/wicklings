@@ -1,4 +1,4 @@
-import { TAU, clamp, lerp } from '../util/math.js';
+import { TAU, lerp } from '../util/math.js';
 
 // Small flat pictures of goods, for the panels and for the signs that float over the valley.
 export const makeCanvas = (w, h) => {
@@ -40,9 +40,7 @@ export function line(g, x0, y0, x1, y1, w, s) {
   g.stroke();
 }
 
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
-const css = (c, a = 1) => `rgba(${c.map((v) => clamp(Math.round(v), 0, 255)).join()},${a})`;
 
 const facet = (g, p, cs) => {
   for (let i = 0; i < p.length; i++) poly(g, [[0, 0], p[i], p[(i + 1) % p.length]], cs[i % cs.length]);

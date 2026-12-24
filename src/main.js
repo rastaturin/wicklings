@@ -30,12 +30,12 @@ function tickFrame(ms) {
   lastFrame = ms;
   view.time += dt;
   const v = 620 * dt;
-  for (const [k, x, y] of [
+  for (const [k, x, y] of /** @type {[string, number, number][]} */ ([
     ['ArrowLeft', 1, 0],
     ['ArrowRight', -1, 0],
     ['ArrowUp', 0, 1],
     ['ArrowDown', 0, -1],
-  ])
+  ]))
     if (keys[k]) {
       view.fly = null;
       pan(x * v, y * v);
@@ -124,7 +124,8 @@ function start(d) {
   requestAnimationFrame(tickFrame);
 }
 
-const hot = window.claude && window.claude.hot;
+// Set when the game runs as a Claude artifact: it hands the saved game over between versions
+const hot = /** @type {any} */ (window).claude?.hot;
 
 if (hot && hot.snapshot) hot.snapshot(() => makeSave());
 

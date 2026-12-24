@@ -7,8 +7,11 @@ import { MESA, river } from '../world/shape.js';
 import { addBuilding, plot } from './buildings.js';
 import { addFolk } from './folk.js';
 import { campfire } from './needs.js';
-import { state } from './state.js';
+import { hearth, state } from './state.js';
 
+/**
+ * @param {number} [seed]
+ */
 export function newWorld(seed = 1) {
   resetGround();
   state.folk = [];
@@ -28,7 +31,7 @@ export function newWorld(seed = 1) {
   state.sliced = 0;
   state.fire = 0;
   state.boat = { t: 150, on: 0, note: '' };
-  const flat = (type, c, r) => {
+  const flat = (/** @type {string} */ type, /** @type {number} */ c, /** @type {number} */ r) => {
     const y = ground[ix(c, r)];
     for (const [i] of plot(type, c, r)) setGround(i, y);
     return addBuilding(type, c, r, type === 'hearth');
@@ -40,7 +43,7 @@ export function newWorld(seed = 1) {
   flat('lantern', 134, 24);
   addBuilding('chest', MESA.c, MESA.r);
   // woods: thin on the meadow, thick across the river
-  const free = (c, r) =>
+  const free = (/** @type {number} */ c, /** @type {number} */ r) =>
     canStand(c, r) &&
     ground[ix(c, r)] > 3 &&
     mat[ix(c, r)] !== GRANITE &&
@@ -73,13 +76,14 @@ export function newWorld(seed = 1) {
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * 6.28,
       F = campfire(),
-      p = nearestStandable(F.x + Math.cos(a) * 2, F.z + Math.sin(a) * 2, 2),
+      p = nearestStandable(F.x + Math.cos(a) * 2, F.z + Math.sin(a) * 2, 2) || hearth(),
       f = addFolk(p.c, p.r);
     f.yaw = f.turn = Math.atan2(F.x - f.x, F.z - f.z);
   }
   terrain.shaped++;
 }
 
+/** @type {(c: number, r: number, v: number, s: number, g: number) => Tree} */
 export const makeTree = (c, r, v, s, g) => ({
   c,
   r,
