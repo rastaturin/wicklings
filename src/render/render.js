@@ -1,0 +1,75 @@
+import { campfire } from '../sim/needs.js';
+import { state } from '../sim/state.js';
+import { landAt } from '../world/grid.js';
+import { AIR } from './air.js';
+import { sailBarge } from './barge.js';
+import { syncBuilds } from './building-sync.js';
+import { _v, aimEye, sees, view } from './camera.js';
+import { camp, flames } from './campfire.js';
+import { lightDay } from './daylight.js';
+import { syncGhost } from './ghost.js';
+import { goodSets } from './good-meshes.js';
+import { heaps } from './heaps.js';
+import { lightLamps } from './lamps.js';
+import { syncLand } from './land-sync.js';
+import { drawSmoke } from './particles.js';
+import { pose } from './people/pose.js';
+import { embody, moveBody } from './people/walk.js';
+import { renderer } from './renderer.js';
+import { camera, folkLayer, scene } from './scene.js';
+import { calm } from './screen.js';
+import { dressTrees, thinOut } from './trees.js';
+
+function watched() {
+  // in the camera's own terms: people first, then the fronts of buildings
+  const L = [],
+    add1 = (x, y, z, r, k) => {
+      if (!sees(x, y, z, 3)) return;
+      _v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+      L.push({ x: _v.x, y: _v.y, z: _v.z, r, k });
+    };
+  for (const f of state.folk) if (!f.inside) add1(f.x, f.y + 0.9, f.z, 0.25, 0.14);
+  for (const b of state.builds)
+    if (b.type !== 'field' && b.type !== 'farm') add1(b.cx, b.y + 1, b.cz, 0.8, 0.4);
+  return L;
+}
+
+export function render(dt, tool, ghost) {
+  AIR.uTime.value = calm ? 0 : view.time;
+  aimEye();
+  syncLand();
+  lightDay();
+  syncBuilds(dt);
+  syncGhost(tool, ghost);
+  heaps();
+  thinOut(watched(), camera.matrixWorldInverse, dt);
+  dressTrees(sees);
+  const F = campfire();
+  camp.position.set(F.x, landAt(F.x, F.z), F.z);
+  flames.forEach((m, i) => {
+    const a = i * 2.3;
+    m.position.set(Math.cos(a) * 0.08 * (i ? 1 : 0), 0.42 - i * 0.035, Math.sin(a) * 0.08);
+    m.scale.set(
+      1 + Math.sin(view.time * 9 + i * 2) * 0.15,
+      1 + Math.sin(view.time * 11 + i * 1.7) * 0.22 - i * 0.1,
+      1,
+    );
+  });
+  for (const f of state.folk)
+    if (!f.body) {
+      const b = embody(f);
+      folkLayer.add(b.g);
+    }
+  for (const g of folkLayer.children.slice())
+    if (!state.folk.some((f) => f.body.g === g)) folkLayer.remove(g);
+  for (const f of state.folk) {
+    const on = moveBody(f, dt) && sees(f.x, f.y, f.z, 3);
+    f.body.g.visible = on;
+    if (on) pose(f, dt, view.time);
+  }
+  for (const g in goodSets) goodSets[g].instanceMatrix.needsUpdate = true;
+  sailBarge();
+  lightLamps();
+  drawSmoke();
+  renderer.render(scene, camera);
+}

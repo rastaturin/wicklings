@@ -1,0 +1,26 @@
+{
+  "name": "wicklings",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A calm settlement game between Lemmings and The Settlers",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "types": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run types && npm test",
+    "vendor": "node scripts/vendor.js"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "three": "0.187.0",
+    "typescript": "7.1.2"
+  }
+}

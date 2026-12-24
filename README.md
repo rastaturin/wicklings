@@ -55,22 +55,22 @@ Days turn to dusk, windows light up, and people work slower in the dark. Lamp po
 
 Crystals that never go dark grow behind a granite wall that only a steel pick can break. Up on the cliff stands the Old Lantern. Bring it everything it needs, and it will shine again.
 
-| The crystal hollow | The Old Lantern, lit |
-| --- | --- |
+| The crystal hollow                                                  | The Old Lantern, lit                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | ![Glowing green crystals inside a ring of granite](docs/hollow.jpg) | ![The lit lantern tower on the clifftop at night](docs/lantern.jpg) |
 
 ## Controls
 
-| | Mouse and keyboard | Touch |
-| --- | --- | --- |
-| Move the view | Drag, or arrow keys | Drag |
-| Zoom | Wheel | Pinch |
-| Turn the view | `Q` and `E`, or the turn button | Turn button |
-| Choose a person or building | Click | Tap |
-| Draw a trail | Pick Trail, then drag | Pick Trail, then drag |
-| Pick from the bottom bar | `1` to `8` | Tap |
-| Pause | `Space` | Pause button |
-| Close or cancel | `Esc` | Close button |
+|                             | Mouse and keyboard              | Touch                 |
+| --------------------------- | ------------------------------- | --------------------- |
+| Move the view               | Drag, or arrow keys             | Drag                  |
+| Zoom                        | Wheel                           | Pinch                 |
+| Turn the view               | `Q` and `E`, or the turn button | Turn button           |
+| Choose a person or building | Click                           | Tap                   |
+| Draw a trail                | Pick Trail, then drag           | Pick Trail, then drag |
+| Pick from the bottom bar    | `1` to `8`                      | Tap                   |
+| Pause                       | `Space`                         | Pause button          |
+| Close or cancel             | `Esc`                           | Close button          |
 
 The game also runs at 2× and 4× speed. It saves by itself in your browser.
 
@@ -89,17 +89,17 @@ Then open http://localhost:8000.
 
 The game is plain JavaScript and [Three.js](https://threejs.org). The land, buildings, people and textures are all made in code, with no image or model files. The scripts share one global scope, and `index.html` loads them in this order:
 
-| File | What it holds |
-| --- | --- |
-| `three.min.js` | Three.js, bundled as a global (MIT license) |
-| `world.js` | The height map and the ground |
-| `sim.js` | Buildings, goods, crafting, and what people decide to do |
-| `icons.js` | Pictures of goods |
-| `land.js` | Textures, ground mesh, water, trees, grass and rocks |
-| `build.js` | Models of buildings, bridges, ladders and goods |
-| `people.js` | People and how they walk |
-| `view.js` | Camera, light and drawing |
-| `ui.js` | Input, panels, sound and the main loop |
+| File           | What it holds                                            |
+| -------------- | -------------------------------------------------------- |
+| `three.min.js` | Three.js, bundled as a global (MIT license)              |
+| `world.js`     | The height map and the ground                            |
+| `sim.js`       | Buildings, goods, crafting, and what people decide to do |
+| `icons.js`     | Pictures of goods                                        |
+| `land.js`      | Textures, ground mesh, water, trees, grass and rocks     |
+| `build.js`     | Models of buildings, bridges, ladders and goods          |
+| `people.js`    | People and how they walk                                 |
+| `view.js`      | Camera, light and drawing                                |
+| `ui.js`        | Input, panels, sound and the main loop                   |
 
 The screenshots are from the game itself, in a settlement set up for the pictures. They are in `docs/`.
 

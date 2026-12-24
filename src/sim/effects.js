@@ -1,0 +1,21 @@
+import { state } from './state.js';
+
+// For looks only: dust, chips, which way somebody faces. Nothing here may change how the game plays out,
+// so it stays outside the seeded sequence in random.js.
+export const effectRandom = () => Math.random();
+
+// Dust and chips flying from a point
+export function puff(x, y, z, n, col, w = 1) {
+  for (let i = 0; i < n && state.parts.length < 260; i++)
+    state.parts.push({
+      x: x + (effectRandom() - 0.5) * w,
+      y: y + effectRandom() * 0.4,
+      z: z + (effectRandom() - 0.5) * w,
+      vx: (effectRandom() - 0.5) * 1.6,
+      vy: effectRandom() * 1.8 + 0.3,
+      vz: (effectRandom() - 0.5) * 1.6,
+      t: 1,
+      s: 0.05 + effectRandom() * 0.1,
+      col,
+    });
+}
