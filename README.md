@@ -76,30 +76,36 @@ The game also runs at 2× and 4× speed. It saves by itself in your browser.
 
 ## Run it yourself
 
-Download the repository and open `index.html` in a current browser with WebGL. There is no build step. If your browser blocks local files, serve the folder instead:
+Download the repository, open a terminal in its folder and start a small server. Browsers don't load the game straight from a file.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. With [Node.js](https://nodejs.org) 22 or newer, `npm start` does the same. There is no build step.
+
+## Work on the code
+
+```sh
+npm install
+npm run check
+```
+
+That checks the formatting, the types and the rules of the game. [AGENTS.md](AGENTS.md) explains how the code is laid out and what to look out for. It is written for AI agents and people alike.
 
 <details>
 <summary><b>How the code is laid out</b></summary>
 
-The game is plain JavaScript and [Three.js](https://threejs.org). The land, buildings, people and textures are all made in code, with no image or model files. The scripts share one global scope, and `index.html` loads them in this order:
+The game is plain JavaScript modules and [Three.js](https://threejs.org). The land, buildings, people and textures are all made in code, with no image or model files.
 
-| File           | What it holds                                            |
-| -------------- | -------------------------------------------------------- |
-| `three.min.js` | Three.js, bundled as a global (MIT license)              |
-| `world.js`     | The height map and the ground                            |
-| `sim.js`       | Buildings, goods, crafting, and what people decide to do |
-| `icons.js`     | Pictures of goods                                        |
-| `land.js`      | Textures, ground mesh, water, trees, grass and rocks     |
-| `build.js`     | Models of buildings, bridges, ladders and goods          |
-| `people.js`    | People and how they walk                                 |
-| `view.js`      | Camera, light and drawing                                |
-| `ui.js`        | Input, panels, sound and the main loop                   |
+| Folder        | What it holds                                   |
+| ------------- | ----------------------------------------------- |
+| `src/data/`   | Goods, prices, recipes and buildings            |
+| `src/world/`  | The land, and finding the way across it         |
+| `src/sim/`    | The rules, and what people decide to do         |
+| `src/render/` | Models, textures, camera and light              |
+| `src/ui/`     | Panels, input and sound                         |
+| `test/`       | Tests of the rules, which run without a browser |
 
 The screenshots are from the game itself, in a settlement set up for the pictures. They are in `docs/`.
 

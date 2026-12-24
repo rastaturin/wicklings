@@ -1,0 +1,76 @@
+# Working on Wicklings
+
+A calm settlement game that runs in the browser: plain JavaScript modules and Three.js, no build step. This file is for every AI agent and every person who works on the code.
+
+**A push to the default branch goes live** at https://rastaturin.github.io/wicklings/ within a minute or two. Players have games in progress there.
+
+## Commands
+
+```sh
+npm install          # once: tools for checking, not needed to run the game
+npm start            # the game at http://localhost:8000
+npm test             # the rules, without a browser, a few seconds
+npm run types        # tsc, checks only
+npm run format       # Prettier
+npm run check        # formatting, types and tests together
+```
+
+Run `npm run check` before every push. It has to pass.
+
+To run part of the tests: `node --test test/economy.test.js`, or `node --test --test-name-pattern="barge" test/economy.test.js`.
+
+## What the game should feel like
+
+- Calm. Nobody dies, nothing counts down, and nobody has to be rescued.
+- There is always a way on. Whatever the player has used up, they can recover.
+- The world and the people look natural, not like a cartoon. Feet stay planted on the ground with each step.
+- The economy makes real-world sense. Every good comes from somewhere and is used for something, and the game tells the player what.
+- It should always be clear who does what, what is being made and what is missing.
+
+## Where things are
+
+| Part          | What it holds                                                                     |
+| ------------- | --------------------------------------------------------------------------------- |
+| `src/util/`   | Small maths, and `$` for elements of the page                                     |
+| `src/data/`   | Goods, prices, recipes, buildings, soils, skills. **Balance changes belong here** |
+| `src/world/`  | The land: heights, soils, finding the way, planning trails                        |
+| `src/sim/`    | The rules: what people do, crafting, jobs, trade, needs, saving                   |
+| `src/render/` | Drawing with Three.js. Every model and texture is made in code                    |
+| `src/ui/`     | Panels, toolbar, pointer, keyboard, sound                                         |
+| `src/main.js` | Start and the frame loop                                                          |
+| `test/`       | Tests of the rules. `test/helpers.js` sets up a village in a few lines            |
+| `vendor/`     | Three.js, written by `npm run vendor`. Do not edit                                |
+
+Each part may import only from parts above it in this table. `sim` never touches the page or Three.js. It reports what happened with `emit()` from `src/sim/events.js`, and `ui` listens with `on()`. `test/architecture.test.js` checks both.
+
+Good places to start reading: `src/types.d.ts` for the shape of everything, `src/sim/state.js` for the state of the village, `src/sim/behaviour.js` for how a person chooses what to do, and `src/sim/update.js` for one step of time.
+
+## Rules for the code
+
+- **Random numbers.** In `world` and `sim`, use `random()` from `src/sim/random.js`, never `Math.random()` or the clock. The same seed and the same orders must give the same game. Dust and other looks use `effectRandom()`.
+- **Saves.** Games live in the player's browser under `wicklings-4`. They must keep loading. When you add a field to the save in `src/sim/save.js`, give it a default for saves that lack it. Never edit `test/fixtures/save-v4.json`.
+- **Tasks.** A person's work is a list of steps (see `Task` in `src/types.d.ts`). A task that reserves goods must give them back in `undo()`, because it can be dropped at any moment.
+- **Types.** Write JSDoc on functions. Shapes that are shared go in `src/types.d.ts`, which needs no import. `data`, `util`, `world` and `sim` are checked strictly.
+- **Coordinates.** `c` and `r` are the column (east) and row (south) of a cell. `x`, `y`, `z` are metres, with `y` up. One cell is one metre.
+- **Text for players** is plain, short English.
+- **No build step.** GitHub Pages serves the repository as it is, so what is in `src/` has to run in the browser. New packages may only be tools for development.
+
+## Adding a good, a recipe or a building
+
+1. Add it in `src/data/`. `test/data.test.js` tells you what is missing or cannot be reached.
+2. Draw it: a good needs an icon in `src/render/good-icons.js` and a shape in `src/render/good-shapes.js`; a building needs a plan and a height in `src/render/building-plans.js`.
+3. A building with a new kind of work also needs its rule in `src/sim/work.js`, and a test for it.
+
+## Tests
+
+- Write a test from what the player was promised, not from what the code happens to do.
+- A bug fix starts with a test that fails because of the bug.
+- If a test gets in the way, find out which of the two is wrong. Do not weaken, skip or delete it to get a pass.
+- Tests do not see the screen. After a change to `render` or `ui`, run the game and look: start a new valley, place a building, draw a trail, open every panel, and check the browser console for errors.
+
+## Working together
+
+- One task at a time, in small commits that say what changes for the player. Pull before you start and again before you push.
+- Keep to one part of the code where you can, such as the economy, people, land and drawing, or panels. Changes to `src/types.d.ts`, `src/sim/state.js` and the save touch everybody, so make them small and push them early.
+- Do not mix a change in behaviour with moving or renaming code.
+- Leave unrelated code alone.
