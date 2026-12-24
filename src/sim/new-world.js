@@ -29,6 +29,8 @@ export function newWorld(seed = 1) {
   state.market = {};
   state.flow = {};
   state.sliced = 0;
+  state.slow = 0;
+  state.wanted = new Set();
   state.fire = 0;
   state.boat = { t: 150, on: 0, note: '' };
   const flat = (/** @type {string} */ type, /** @type {number} */ c, /** @type {number} */ r) => {

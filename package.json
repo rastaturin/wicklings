@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test \"test/**/*.test.js\"",
-    "types": "tsc",
+    "types": "tsc && tsc -p tsconfig.app.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run types && npm test",

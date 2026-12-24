@@ -6,7 +6,7 @@ import { nextRecipe } from './crafting.js';
 import { canReach, distance } from './geometry.js';
 import { random } from './random.js';
 import { hearth, state } from './state.js';
-import { add, available, recordFlow, totalOf } from './stock.js';
+import { add, available, recordFlow, shortOfLogs, totalOf } from './stock.js';
 import { pickIn } from './tools.js';
 
 /**
@@ -170,11 +170,7 @@ export function carrying(f) {
     return true;
   }
   // never let a village run dry of wood
-  if (
-    totalOf('log') + totalOf('plank') < 4 &&
-    !state.builds.some((b) => b.type === 'wood' && b.done) &&
-    !state.folk.some((o) => o.task && o.task.twig)
-  ) {
+  if (shortOfLogs() && !state.folk.some((o) => o.task && o.task.twig)) {
     const a = random() * 6.3,
       p = nearestStandable(h.x + Math.cos(a) * 12, h.z + Math.sin(a) * 12, 4);
     if (p && canReach(f, p)) {

@@ -1,4 +1,5 @@
 import { DAY } from '../data/balance.js';
+import { BUILDINGS } from '../data/buildings.js';
 import { hearth, state } from './state.js';
 
 /** @type {(b: Site, r: string) => number} */
@@ -43,3 +44,11 @@ export const mealsInStore = () => (hearth().stock.bread || 0) + (hearth().stock.
 export const totalOf = (r) =>
   state.builds.reduce((n, b) => n + (b.done && b.type !== 'lantern' ? b.stock[r] || 0 : 0), 0) +
   state.folk.reduce((n, f) => n + (f.carry === r ? f.n : 0), 0);
+
+// Until a woodcutter stands, the logs it takes to build one are spoken for. Without them nobody could ever fell a tree.
+const WOODCUTTER_LOGS = BUILDINGS.wood.cost?.log || 0;
+const woodcutterStands = () => state.builds.some((b) => b.type === 'wood' && b.done);
+export const shortOfLogs = () => !woodcutterStands() && totalOf('log') < WOODCUTTER_LOGS;
+/** @type {(uses: Goods) => boolean} */
+export const spendsLastLogs = (uses) =>
+  !!uses.log && !woodcutterStands() && available(hearth(), 'log') - uses.log < WOODCUTTER_LOGS;

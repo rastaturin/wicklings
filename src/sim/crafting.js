@@ -4,7 +4,7 @@ import { RECIPES, recipe } from '../data/recipes.js';
 import { emit } from './events.js';
 import { canReach, isHome } from './geometry.js';
 import { hearth, state } from './state.js';
-import { add, available, recordFlow, totalOf } from './stock.js';
+import { add, available, recordFlow, spendsLastLogs, totalOf } from './stock.js';
 import { dropTask } from './tasks.js';
 
 /* ---------- crafting ---------- */
@@ -71,7 +71,11 @@ export function nextRecipe(b) {
     b.now = w.id;
     return w;
   }
-  const a = RECIPES.find((r) => r.at === b.type && b.auto[r.id] && totalOf(r.id) < b.auto[r.id] && canPay(r));
+  // what is only kept in store must not use up the logs for a woodcutter
+  const a = RECIPES.find(
+    (r) =>
+      r.at === b.type && b.auto[r.id] && totalOf(r.id) < b.auto[r.id] && canPay(r) && !spendsLastLogs(r.in),
+  );
   if (a) {
     b.now = a.id;
     return a;
