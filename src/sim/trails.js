@@ -11,7 +11,7 @@ import { pickIn, tierOf } from './tools.js';
  */
 export function addTrail(plan) {
   const t = {
-    id: state.uid++,
+    id: state.nextId++,
     cells: plan.cells,
     i: 0,
     used: 0,
@@ -19,8 +19,8 @@ export function addTrail(plan) {
     usedL: 0,
     need: plan.need,
     stock: {},
-    rsv: {},
-    inc: {},
+    reserved: {},
+    incoming: {},
     crew: 0,
     c: plan.start.c,
     r: plan.start.r,
@@ -33,45 +33,49 @@ export function addTrail(plan) {
 }
 
 /**
- * @param {Trail} t
+ * @param {Trail} trail
  */
-export function refund(t) {
-  const h = hearth().stock;
-  add(h, 'plank', Math.max(0, (t.stock.plank || 0) - t.used));
-  add(h, 'ladder', Math.max(0, (t.stock.ladder || 0) - t.usedL));
+export function refund(trail) {
+  const store = hearth().stock;
+  add(store, 'plank', Math.max(0, (trail.stock.plank || 0) - trail.used));
+  add(store, 'ladder', Math.max(0, (trail.stock.ladder || 0) - trail.usedL));
 }
 
 /**
- * @param {Trail} t
+ * @param {Trail} trail
  */
-export function cancelTrail(t) {
-  t.gone = true;
-  refund(t);
-  state.trails = state.trails.filter((x) => x !== t);
+export function cancelTrail(trail) {
+  trail.gone = true;
+  refund(trail);
+  state.trails = state.trails.filter((other) => other !== trail);
 }
 
 /** @type {(t: Trail) => Cell} */
-export const trailTip = (t) => (t.i ? { c: t.cells[t.i - 1][0], r: t.cells[t.i - 1][1] } : t.from);
+export const trailTip = (trail) =>
+  trail.i ? { c: trail.cells[trail.i - 1][0], r: trail.cells[trail.i - 1][1] } : trail.from;
 
 /** @type {(t: Trail) => number} */
-export const tierNeed = (t) =>
-  t.i < t.cells.length
-    ? cellsToCut(t.cells[t.i]).reduce((m, q) => (q[1] > 0.3 ? Math.max(m, MATERIALS[mat[q[0]]].tier) : m), 0)
+export const tierNeed = (trail) =>
+  trail.i < trail.cells.length
+    ? cellsToCut(trail.cells[trail.i]).reduce(
+        (m, q) => (q[1] > 0.3 ? Math.max(m, MATERIALS[mat[q[0]]].tier) : m),
+        0,
+      )
     : 0;
 
 /**
- * @param {Trail} t
- * @param {Folk} [f]
+ * @param {Trail} trail
+ * @param {Folk} [person]
  * @returns {string | null}
  */
-export function trailLacks(t, f) {
+export function trailLacks(trail, person) {
   // what holds this trail up right now, or null
-  const k = t.cells[t.i];
-  if (!k) return null;
-  if (k[3] === 'plank' && (t.stock.plank || 0) < Math.ceil((t.laid + 1) / 1.5)) return 'plank';
-  if (k[3] === 'rung' && (t.stock.ladder || 0) < t.usedL + k[4]) return 'ladder';
-  const n = tierNeed(t);
-  return n > tierOf(f) && !pickIn(n) ? 'pick' + n : null;
+  const cell = trail.cells[trail.i];
+  if (!cell) return null;
+  if (cell[3] === 'plank' && (trail.stock.plank || 0) < Math.ceil((trail.laid + 1) / 1.5)) return 'plank';
+  if (cell[3] === 'rung' && (trail.stock.ladder || 0) < trail.usedL + cell[4]) return 'ladder';
+  const n = tierNeed(trail);
+  return n > tierOf(person) && !pickIn(n) ? 'pick' + n : null;
 }
 
 /**
@@ -80,6 +84,6 @@ export function trailLacks(t, f) {
 export function clearTreesNear(cell) {
   const [c, r] = cell;
   const n = state.trees.length;
-  state.trees = state.trees.filter((t) => Math.abs(t.c - c) > 1 || Math.abs(t.r - r) > 1);
+  state.trees = state.trees.filter((tree) => Math.abs(tree.c - c) > 1 || Math.abs(tree.r - r) > 1);
   if (state.trees.length !== n) add(hearth().stock, 'log', n - state.trees.length);
 }

@@ -41,25 +41,26 @@ export function usesOf(r) {
       'mine',
     ]);
   }
-  for (const q of RECIPES)
-    if (q.in[r])
+  for (const recipe of RECIPES)
+    if (recipe.in[r])
       o.push([
-        goodPic[q.id],
-        GOODS[q.id],
-        `${q.in[r]} for ${q.n}, at the ${lower(BUILDINGS[q.at].name)}`,
-        'g:' + q.id,
+        goodPic[recipe.id],
+        GOODS[recipe.id],
+        `${recipe.in[r]} for ${recipe.makes}, at the ${lower(BUILDINGS[recipe.at].name)}`,
+        'g:' + recipe.id,
       ]);
   for (const k in BUILDINGS) {
-    const T = BUILDINGS[k];
-    if (T.in && T.in[r]) o.push([toolPic[k], T.name, `${T.in[r]} for ${T.n} ${lower(GOODS[T.out])}`, k]);
+    const spec = BUILDINGS[k];
+    if (spec.in && spec.in[r])
+      o.push([toolPic[k], spec.name, `${spec.in[r]} for ${spec.makes} ${lower(GOODS[spec.out])}`, k]);
   }
   for (const k in BUILDINGS) {
-    const T = BUILDINGS[k];
-    if (T.cost && T.cost[r])
+    const spec = BUILDINGS[k];
+    if (spec.cost && spec.cost[r])
       o.push([
         k === 'lantern' ? goodPic.lens : toolPic[k],
-        T.name,
-        `${T.cost[r]} to build it`,
+        spec.name,
+        `${spec.cost[r]} to build it`,
         k === 'lantern' ? '' : k,
       ]);
   }
@@ -68,27 +69,27 @@ export function usesOf(r) {
 
 export function sourcesOf(r) {
   const o = [];
-  for (const q of RECIPES)
-    if (q.id === r)
+  for (const recipe of RECIPES)
+    if (recipe.id === r)
       o.push([
-        q.at === 'hearth' ? hatPic.any : toolPic[q.at],
-        BUILDINGS[q.at].name,
-        `${listWords(Object.entries(q.in).map(([k, n]) => `${n} ${lower(GOODS[k])}`))} for ${q.n}`,
-        q.at,
+        recipe.at === 'hearth' ? hatPic.any : toolPic[recipe.at],
+        BUILDINGS[recipe.at].name,
+        `${listWords(Object.entries(recipe.in).map(([k, n]) => `${n} ${lower(GOODS[k])}`))} for ${recipe.makes}`,
+        recipe.at,
       ]);
   for (const k in BUILDINGS) {
-    const T = BUILDINGS[k];
-    if (T.out === r)
+    const spec = BUILDINGS[k];
+    if (spec.out === r)
       o.push([
         toolPic[k],
-        T.name,
+        spec.name,
         k === 'wood'
           ? 'Two from each tree'
           : k === 'field'
-            ? `${T.n} from each harvest`
-            : T.in
-              ? `${listWords(Object.entries(T.in).map(([i, n]) => `${n} ${lower(GOODS[i])}`))} for ${T.n}`
-              : `${T.n} each round`,
+            ? `${spec.makes} from each harvest`
+            : spec.in
+              ? `${listWords(Object.entries(spec.in).map(([i, n]) => `${n} ${lower(GOODS[i])}`))} for ${spec.makes}`
+              : `${spec.makes} each round`,
         k,
       ]);
   }

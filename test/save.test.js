@@ -46,7 +46,8 @@ test('a loaded game plays on', () => {
   loadSave(save);
   play(300);
   assert.ok(
-    !state.trails.length && state.builds.every((b) => b.done || b.type === 'lantern' || b.type === 'chest'),
+    !state.trails.length &&
+      state.buildings.every((b) => b.done || b.type === 'lantern' || b.type === 'chest'),
   );
 });
 
@@ -55,7 +56,7 @@ test('a real game saved by version 4.0, which had no seed, still loads and plays
   assert.equal(old.rng, undefined);
   loadSave(clone(old));
   assert.equal(state.folk.length, old.folk.length);
-  assert.equal(state.builds.length, old.builds.length);
+  assert.equal(state.buildings.length, old.builds.length);
   assert.equal(state.age, old.age);
   for (const k in old.builds[0].stock)
     assert.equal(hearth().stock[k], old.builds[0].stock[k] + (old.carried[k] || 0), k);

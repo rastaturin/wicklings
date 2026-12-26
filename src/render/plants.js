@@ -132,7 +132,8 @@ export function sowHerbs() {
   const n = HERBS.map(() => 0),
     full = (i) => n[i] >= HERBS[i].instanceMatrix.count;
   const taken = new Uint8Array(CELL_COUNT);
-  for (const b of state.builds) if (b.type !== 'pile') for (const [i] of plot(b.type, b.c, b.r)) taken[i] = 1;
+  for (const building of state.buildings)
+    if (building.type !== 'pile') for (const [i] of plot(building.type, building.c, building.r)) taken[i] = 1;
   for (let k = 0; k < 26000; k++) {
     const x = 4 + hash(k * 1.37) * (MAP_WIDTH - 8),
       z = 4 + hash(k * 2.91 + 5) * (MAP_DEPTH - 8),

@@ -5,19 +5,20 @@ import { GOODS } from '../src/data/goods.js';
 import { give, newGame, plan, play, ready, startTrail, state } from './helpers.js';
 
 function check(when) {
-  for (const s of [...state.builds, ...state.trails])
-    for (const part of ['stock', 'rsv', 'inc'])
+  for (const s of [...state.buildings, ...state.trails])
+    for (const part of ['stock', 'reserved', 'incoming'])
       for (const k in s[part]) {
         const what = `${part}.${k} of ${s.type || 'a trail'} is ${s[part][k]} ${when}`;
         assert.ok(k in GOODS, what);
         assert.ok(Number.isInteger(s[part][k]) && s[part][k] >= 0, what);
-        if (part === 'rsv') assert.ok(s.rsv[k] <= (s.stock[k] || 0), `more promised than there is: ${what}`);
+        if (part === 'reserved')
+          assert.ok(s.reserved[k] <= (s.stock[k] || 0), `more promised than there is: ${what}`);
       }
   for (const f of state.folk) {
     for (const k of ['x', 'y', 'z', 'food', 'rest'])
       assert.ok(Number.isFinite(f[k]), `${f.name}.${k} ${when}`);
     assert.ok(f.food >= 0 && f.food <= 1 && f.rest >= 0 && f.rest <= 1, `${f.name} ${when}`);
-    assert.ok(!f.job || state.builds.includes(f.job), `${f.name} works at a place that is gone ${when}`);
+    assert.ok(!f.job || state.buildings.includes(f.job), `${f.name} works at a place that is gone ${when}`);
   }
   assert.ok(state.coins >= 0);
 }
@@ -37,8 +38,8 @@ for (const seed of [1, 2, 3])
       ['bake', 60, 66],
     ])
       ready(type, x, z);
-    const bench = state.builds.find((b) => b.type === 'bench'),
-      forge = state.builds.find((b) => b.type === 'forge');
+    const bench = state.buildings.find((b) => b.type === 'bench'),
+      forge = state.buildings.find((b) => b.type === 'forge');
     for (let minute = 0; minute < 30; minute++) {
       if (minute === 1) startTrail(85, 80, 104, 79);
       if (minute === 2) plan('home', 64, 92);
@@ -51,7 +52,7 @@ for (const seed of [1, 2, 3])
       }
     }
     assert.ok(state.folk.length >= 7, 'the village grew');
-    assert.ok(state.builds.every((b) => b.done || b.type === 'lantern' || b.type === 'chest'));
+    assert.ok(state.buildings.every((b) => b.done || b.type === 'lantern' || b.type === 'chest'));
     assert.ok(
       state.folk.some((f) => f.food > 0.3),
       'and it feeds itself',

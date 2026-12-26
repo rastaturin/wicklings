@@ -70,22 +70,23 @@ export function drawSmoke() {
   };
   const F = campfire();
   from(F.x, landAt(F.x, F.z) + 0.8, F.z, 12, 0.5, 1);
-  for (const b of state.builds) {
-    const p = planGeo[b.type],
-      v = shownB.get(b);
-    if (!b.done || !p || !p.smokeAt || !sees(b.cx, b.y + 3, b.cz, 6)) continue;
+  for (const building of state.buildings) {
+    const p = planGeo[building.type],
+      v = shownB.get(building);
+    if (!building.done || !p || !p.smokeAt || !sees(building.cx, building.y + 3, building.cz, 6)) continue;
     const lit =
-      b.type === 'hearth' ||
+      building.type === 'hearth' ||
       (v && v.heat > 0.2) ||
-      ((b.type === 'home' || b.type === 'house') && state.folk.some((f) => f.inside === b));
+      ((building.type === 'home' || building.type === 'house') &&
+        state.folk.some((person) => person.inside === building));
     if (lit)
       from(
-        b.cx + p.smokeAt[0],
-        b.y + p.smokeAt[1],
-        b.cz + p.smokeAt[2],
+        building.cx + p.smokeAt[0],
+        building.y + p.smokeAt[1],
+        building.cz + p.smokeAt[2],
         16,
-        b.type === 'kiln' ? 0.95 : 0.7,
-        b.id,
+        building.type === 'kiln' ? 0.95 : 0.7,
+        building.id,
       );
   }
   smokeGeo.setDrawRange(0, n);
@@ -93,14 +94,14 @@ export function drawSmoke() {
   smokeMat.uniforms.z.value = zoom() * view.pixelRatio;
   const D = dustGeo.attributes.position,
     C = dustGeo.attributes.color;
-  state.parts.forEach((p, i) => {
+  state.particles.forEach((p, i) => {
     if (i >= DUST) return;
     const y = Math.max(p.y, landAt(clamp(p.x, 1, MAP_WIDTH - 2), clamp(p.z, 1, MAP_DEPTH - 2)) + 0.03);
     D.setXYZ(i, p.x, p.t > 0.05 ? y : -99, p.z);
     _c.set(p.col);
     C.setXYZ(i, _c.r, _c.g, _c.b);
   });
-  dustGeo.setDrawRange(0, Math.min(DUST, state.parts.length));
+  dustGeo.setDrawRange(0, Math.min(DUST, state.particles.length));
   D.needsUpdate = C.needsUpdate = true;
   dust.material.size = Math.max(2, 0.11 * zoom() * view.pixelRatio);
 }

@@ -14,8 +14,8 @@ export const effectRandom = () => Math.random();
  * @param {number} [w]
  */
 export function puff(x, y, z, n, col, w = 1) {
-  for (let i = 0; i < n && state.parts.length < 260; i++)
-    state.parts.push({
+  for (let i = 0; i < n && state.particles.length < 260; i++)
+    state.particles.push({
       x: x + (effectRandom() - 0.5) * w,
       y: y + effectRandom() * 0.4,
       z: z + (effectRandom() - 0.5) * w,

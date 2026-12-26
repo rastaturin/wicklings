@@ -10,74 +10,81 @@ import { fetchPick, takeGear, tierOf } from './tools.js';
 import { tierNeed, trailLacks, trailTip } from './trails.js';
 
 /**
- * @param {Folk} f
+ * @param {Folk} person
  * @returns {boolean}
  */
-export function findLabour(f) {
-  for (const b of state.builds)
-    if (b.type === 'chest' && !b.done && !b.crew && canReach(f, b)) {
-      b.crew = 1;
-      f.task = {
-        refs: [b],
+export function findLabour(person) {
+  for (const building of state.buildings)
+    if (building.type === 'chest' && !building.done && !building.crew && canReach(person, building)) {
+      building.crew = 1;
+      person.task = {
+        refs: [building],
         says: 'Opening a buried chest!',
         undo() {
-          b.crew = 0;
+          building.crew = 0;
         },
         steps: [
-          { go: b },
+          { go: building },
           { work: 2.5, act: 'hammer' },
           {
             do() {
-              const h = hearth().stock;
-              add(h, 'iron', 2);
-              add(h, 'glass', 2);
-              add(h, 'bread', 6);
+              const store = hearth().stock;
+              add(store, 'iron', 2);
+              add(store, 'glass', 2);
+              add(store, 'bread', 6);
               state.coins += 20;
-              puff(b.x, b.y + 0.6, b.z, 24, '#d9b45a');
+              puff(building.x, building.y + 0.6, building.z, 24, '#d9b45a');
               emit('say', 'The buried chest held 2 iron, 2 glass, 6 loaves and 20 coins');
               emit('sound', 'win');
-              state.builds = state.builds.filter((x) => x !== b);
+              state.buildings = state.buildings.filter((other) => other !== building);
             },
           },
         ],
       };
       return true;
     }
-  for (const t of state.trails)
-    if (t.crew < 2 && !trailLacks(t, f) && canReach(f, trailTip(t))) {
-      if (tierNeed(t) > tierOf(f)) {
-        t.crew++;
+  for (const trail of state.trails)
+    if (trail.crew < 2 && !trailLacks(trail, person) && canReach(person, trailTip(trail))) {
+      if (tierNeed(trail) > tierOf(person)) {
+        trail.crew++;
         if (
-          fetchPick(f, tierNeed(t), () => {
-            t.crew--;
+          fetchPick(person, tierNeed(trail), () => {
+            trail.crew--;
           })
         )
           return true;
-        t.crew--;
+        trail.crew--;
         continue;
       }
-      t.crew++;
-      f.task = {
-        refs: [t],
+      trail.crew++;
+      person.task = {
+        refs: [trail],
         says: 'Making a trail',
         undo() {
-          t.crew--;
+          trail.crew--;
         },
-        steps: [{ trail: t }],
+        steps: [{ trail: trail }],
       };
       return true;
     }
-  for (const b of state.builds)
-    if (!b.done && b.type !== 'chest' && b.crew < 2 && isSupplied(b) && canReach(f, b)) {
-      if (f.hammer <= 0 && available(hearth(), 'hammer') > 0 && takeGear(f, 'hammer', 8)) return true;
-      b.crew++;
-      f.task = {
-        refs: [b],
-        says: 'Building the ' + BUILDINGS[b.type].name.toLowerCase(),
+  for (const building of state.buildings)
+    if (
+      !building.done &&
+      building.type !== 'chest' &&
+      building.crew < 2 &&
+      isSupplied(building) &&
+      canReach(person, building)
+    ) {
+      if (person.hammer <= 0 && available(hearth(), 'hammer') > 0 && takeGear(person, 'hammer', 8))
+        return true;
+      building.crew++;
+      person.task = {
+        refs: [building],
+        says: 'Building the ' + BUILDINGS[building.type].name.toLowerCase(),
         undo() {
-          b.crew--;
+          building.crew--;
         },
-        steps: [{ go: siteOf(b, f) }, { site: b }],
+        steps: [{ go: siteOf(building, person) }, { site: building }],
       };
       return true;
     }
@@ -85,17 +92,17 @@ export function findLabour(f) {
 }
 
 /**
- * @param {Building} b
- * @param {Folk} f
+ * @param {Building} building
+ * @param {Folk} person
  * @returns {Cell}
  */
-function siteOf(b, f) {
-  const w = (b.w >> 1) + 1,
+function siteOf(building, person) {
+  const w = (building.w >> 1) + 1,
     o = [
-      { c: b.c - w, r: b.r - 1 },
-      { c: b.c + w, r: b.r - 2 },
-      { c: b.c + 1, r: b.r },
-      { c: b.c - 1, r: b.r },
-    ].filter((q) => canStand(q.c, q.r) && canReach(f, q));
-  return !openAir[b.type] && o.length ? o[(b.crew + b.id) % o.length] : b;
+      { c: building.c - w, r: building.r - 1 },
+      { c: building.c + w, r: building.r - 2 },
+      { c: building.c + 1, r: building.r },
+      { c: building.c - 1, r: building.r },
+    ].filter((q) => canStand(q.c, q.r) && canReach(person, q));
+  return !openAir[building.type] && o.length ? o[(building.crew + building.id) % o.length] : building;
 }

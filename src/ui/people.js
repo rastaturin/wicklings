@@ -19,7 +19,7 @@ import { ui } from './ui-state.js';
 
 /* ---------- people and their jobs ---------- */
 const placeName = (b) => {
-  const same = state.builds.filter((o) => o.type === b.type && o.done);
+  const same = state.buildings.filter((building) => building.type === b.type && building.done);
   let n = lower(BUILDINGS[b.type].name);
   if (b.type === 'mine') n += ` (${veinNames(b.veins).split(', ').slice(0, 2).join(', ')})`;
   else if (same.length > 1) n += ' ' + (same.indexOf(b) + 1);
@@ -67,23 +67,23 @@ export function jobCards(f) {
   // every job this person could take, with what it is and who has it
   const card = (key, pic, name, text, who, on, k) =>
       `<button class="jobc ${on ? 'on' : ''}" data-job="${key}" data-who="${f.id}" aria-pressed="${!!on}"><img src="${pic}" alt=""><span><b>${name}</b><small>${text}</small><small class="who">${on ? 'Doing this now' : who}${skillAt(f, k) ? `${on || who ? '. ' : ''}${skillAt(f, k)}` : ''}</small></span></button>`,
-    work = state.builds.filter((b) => b.done && BUILDINGS[b.type].job),
-    n = (r) => state.folk.filter((o) => o.role === r && !o.job).length;
+    work = state.buildings.filter((building) => building.done && BUILDINGS[building.type].job),
+    n = (r) => state.folk.filter((person) => person.role === r && !person.job).length;
   return `<div class="jobcs">${card('any', hatPic.any, 'Helper', 'Does whatever is needed: building, carrying, crafting', '', f.role === 'any' && !f.job)}${card('carrier', hatPic.carrier, 'Carrier', 'Only moves goods, and uses a barrow if there is one', n('carrier') ? `${n('carrier')} already` : '', f.role === 'carrier' && !f.job)}${card('builder', hatPic.builder, 'Builder', 'Only builds, digs trails and crafts', n('builder') ? `${n('builder')} already` : '', f.role === 'builder' && !f.job, 'building')}${work
-    .map((b) => {
-      const c = crewOf(b);
+    .map((building) => {
+      const c = crewOf(building);
       return card(
-        b.id,
-        hatPic[b.type],
-        b.type === 'wood'
-          ? 'Woodcutter' + placeName(b).slice(10)
-          : `${BUILDINGS[b.type].job}, ${placeName(b)}`,
-        JOBTEXT[b.type],
+        building.id,
+        hatPic[building.type],
+        building.type === 'wood'
+          ? 'Woodcutter' + placeName(building).slice(10)
+          : `${BUILDINGS[building.type].job}, ${placeName(building)}`,
+        JOBTEXT[building.type],
         c.length
-          ? listWords(c.map((o) => o.name)) + (c.length > 1 ? ' work here' : ' works here')
+          ? listWords(c.map((person) => person.name)) + (c.length > 1 ? ' work here' : ' works here')
           : 'Nobody here yet',
-        f.job === b,
-        JOBTRADE[b.type],
+        f.job === building,
+        JOBTRADE[building.type],
       );
     })
     .join(
@@ -92,16 +92,16 @@ export function jobCards(f) {
 }
 
 export function giveJob(id, key) {
-  const f = state.folk.find((f) => f.id === +id),
-    b = state.builds.find((b) => b.id === +key);
-  if (!f) return;
-  const before = b && crewOf(b).length > 1 ? crewOf(b).slice() : null;
-  assign(f, b || key);
-  f.hat = f.job ? f.job.type : f.role === 'any' ? null : f.role;
-  const out = before && before.find((o) => o !== f && !o.job);
-  chirp(f);
+  const person = state.folk.find((person) => person.id === +id),
+    building = state.buildings.find((building) => building.id === +key);
+  if (!person) return;
+  const before = building && crewOf(building).length > 1 ? crewOf(building).slice() : null;
+  assign(person, building || key);
+  person.hat = person.job ? person.job.type : person.role === 'any' ? null : person.role;
+  const out = before && before.find((other) => other !== person && !other.job);
+  chirp(person);
   say(
-    `${f.name} is now ${b ? (b.type === 'wood' ? 'a woodcutter' : `the ${lower(BUILDINGS[b.type].job)} at the ${placeName(b)}`) : key === 'any' ? 'a helper' : 'a ' + key}${out ? `. ${out.name} is free again` : ''}`,
+    `${person.name} is now ${building ? (building.type === 'wood' ? 'a woodcutter' : `the ${lower(BUILDINGS[building.type].job)} at the ${placeName(building)}`) : key === 'any' ? 'a helper' : 'a ' + key}${out ? `. ${out.name} is free again` : ''}`,
   );
   emit('tick');
 }
@@ -109,8 +109,8 @@ export function giveJob(id, key) {
 export function drawPeople() {
   if ($('#ppl').hidden) return;
   const n = {};
-  for (const f of state.folk) {
-    const k = jobName(f);
+  for (const person of state.folk) {
+    const k = jobName(person);
     n[k] = (n[k] || 0) + 1;
   }
   const h = `<p>Tap a person to give them a job. ${state.folk.length} people, ${bedCount()} beds. ${state.folk.length < bedCount() ? 'A newcomer arrives when there is food for them.' : 'Build a cottage or a brick house for more.'}</p><p class="tally">${Object.entries(
@@ -119,7 +119,7 @@ export function drawPeople() {
     .map(([k, v]) => `<span>${v} ${lower(k)}${v > 1 ? 's' : ''}</span>`)
     .join(
       '',
-    )}</p>${state.folk.map((f) => `<div class="man ${ui.open === f.id ? 'open' : ''}"><button class="mh" data-open="${f.id}" aria-expanded="${ui.open === f.id}"><img src="${facePic(f)}" alt=""><span><b>${f.name}</b><small class="jl">${jobLine(f)}${f.job && !f.pin ? ' (for now)' : ''}</small><small>${f.task ? f.task.says : 'Resting'}</small></span><em>${ui.open === f.id ? 'Close' : 'Change job'}</em></button>${ui.open === f.id ? jobCards(f) + `<button class="btn" data-find="${f.id}">Show on the map</button>` : ''}</div>`).join('')}`;
+    )}</p>${state.folk.map((person) => `<div class="man ${ui.open === person.id ? 'open' : ''}"><button class="mh" data-open="${person.id}" aria-expanded="${ui.open === person.id}"><img src="${facePic(person)}" alt=""><span><b>${person.name}</b><small class="jl">${jobLine(person)}${person.job && !person.pin ? ' (for now)' : ''}</small><small>${person.task ? person.task.says : 'Resting'}</small></span><em>${ui.open === person.id ? 'Close' : 'Change job'}</em></button>${ui.open === person.id ? jobCards(person) + `<button class="btn" data-find="${person.id}">Show on the map</button>` : ''}</div>`).join('')}`;
   if (h !== ui.pplAt) {
     const a = /** @type {HTMLElement | null} */ (document.activeElement),
       d = (a && a.dataset) || {},
@@ -159,10 +159,10 @@ $('#ppl').onclick = (e) => {
     drawPeople();
   }
   if (d.find) {
-    const f = state.folk.find((f) => f.id === +d.find);
+    const person = state.folk.find((person) => person.id === +d.find);
     $('#ppl').hidden = true;
-    ui.picked = { kind: 'folk', o: f };
-    goLook(f.x, f.z, 15);
+    ui.picked = { kind: 'folk', o: person };
+    goLook(person.x, person.z, 15);
     drawPanel();
   }
   if (d.job) {

@@ -2,7 +2,7 @@ import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS, PICK } from '../data/goods.js';
 import { MATERIALS } from '../data/materials.js';
 import { RANKS, TRADES } from '../data/people.js';
-import { recipe } from '../data/recipes.js';
+import { recipeFor } from '../data/recipes.js';
 import { removeBuilding } from '../sim/buildings.js';
 import { craftList } from '../sim/crafting.js';
 import { rank } from '../sim/folk.js';
@@ -38,7 +38,7 @@ export function drawPanel() {
     lastPick = o;
     changing = hiring = false;
   }
-  if (o && (o.gone || (o.type && !state.builds.includes(o)))) ui.picked = null;
+  if (o && (o.gone || (o.type && !state.buildings.includes(o)))) ui.picked = null;
   const plan = !ui.picked && BUILDABLE.includes(ui.tool);
   p.classList.toggle('plan', plan);
   document.body.classList.toggle('busy', plan || !!ui.picked);
@@ -52,7 +52,7 @@ export function drawPanel() {
     const T = BUILDINGS[ui.tool];
     h += `<h2>${T.name}</h2><p>${T.text}</p><div class="chips">${chips(T.cost, hearth().stock)}</div>`;
     if (T.in || T.out)
-      h += `<div class="chips flow">${T.in ? chips(T.in) : ''}<span>→</span>${chips({ [T.out]: T.n || 2 })}</div>`;
+      h += `<div class="chips flow">${T.in ? chips(T.in) : ''}<span>→</span>${chips({ [T.out]: T.makes || 2 })}</div>`;
     if (T.out) h += `<p>${GOODS[T.out]}: ${lower(purpose(T.out))}</p>`;
     h += `<button class="btn" data-type="${ui.tool}">More about it</button>`;
   } else if (ui.picked.kind === 'folk') {
@@ -79,17 +79,17 @@ export function drawPanel() {
       if (gear.length) h += `<p>Carries ${listWords(gear)}.</p>`;
     }
   } else {
-    const t = BUILDINGS[o.type],
+    const spec = BUILDINGS[o.type],
       st = o.type === 'pile' || o.type === 'hearth' ? null : buildingStatus(o);
-    h += `<h2>${t.name}</h2>`;
+    h += `<h2>${spec.name}</h2>`;
     if (st) h += `<p class="st ${st[0]}">${st[1]}</p>`;
-    h += `<p>${t.text}</p>`;
-    if (!o.done && t.cost) h += `<div class="chips">${chips(o.need, o.stock)}</div>`;
-    if (o.done && t.in)
-      h += `<div class="chips flow">${chips(t.in, o.stock)}<span>→</span>${chips({ [t.out]: t.n })}</div>`;
-    if (o.done && t.out) {
-      const [a, b] = flowPerDay(t.out);
-      h += `<p>${GOODS[t.out]}: ${a} made and ${b} used in the last day. ${purpose(t.out)}</p>`;
+    h += `<p>${spec.text}</p>`;
+    if (!o.done && spec.cost) h += `<div class="chips">${chips(o.need, o.stock)}</div>`;
+    if (o.done && spec.in)
+      h += `<div class="chips flow">${chips(spec.in, o.stock)}<span>→</span>${chips({ [spec.out]: spec.makes })}</div>`;
+    if (o.done && spec.out) {
+      const [a, b] = flowPerDay(spec.out);
+      h += `<p>${GOODS[spec.out]}: ${a} made and ${b} used in the last day. ${purpose(spec.out)}</p>`;
     }
     if (o.left) {
       const m = Math.max(...Object.values(o.veins));
@@ -101,32 +101,32 @@ export function drawPanel() {
           .map((k) => {
             const g = veinGood(k),
               T = veinTier(k);
-            return `<button class="vein" data-good="${g}"><img src="${goodPic[g]}" alt=""><span>${k === 'glow' ? 'Glowstone' : MATERIALS[k].n[0].toUpperCase() + MATERIALS[k].n.slice(1)}${T ? `, ${PICK[T].n}` : ', by hand'}</span><b>${o.left[k]}</b></button>`;
+            return `<button class="vein" data-good="${g}"><img src="${goodPic[g]}" alt=""><span>${k === 'glow' ? 'Glowstone' : MATERIALS[k].name[0].toUpperCase() + MATERIALS[k].name.slice(1)}${T ? `, ${PICK[T].n}` : ', by hand'}</span><b>${o.left[k]}</b></button>`;
           })
           .join('');
     }
-    if (t.beds)
-      h += `<p>${state.folk.filter((f) => bedOf(f) === o).length} of ${t.beds} beds taken. ${state.folk.filter((f) => f.inside === o).length} asleep.</p>`;
+    if (spec.beds)
+      h += `<p>${state.folk.filter((person) => bedOf(person) === o).length} of ${spec.beds} beds taken. ${state.folk.filter((person) => person.inside === o).length} asleep.</p>`;
     if (o.type === 'hearth')
       h += `<p>Food for ${(mealsInStore() / state.folk.length).toFixed(1)} days. ${hearth().stock.firewood || 0} firewood for the nights.</p>`;
-    if (o.type === 'hearth' || (t.station && o.done))
+    if (o.type === 'hearth' || (spec.station && o.done))
       h += '<button class="btn go" data-a="book">Order something</button> ';
     if (o.type === 'dock' && o.done)
       h += `<p>${state.coins} coins. ${state.boat.on > 0 ? 'The barge is here.' : `Next barge in ${Math.max(0, Math.ceil(state.boat.t / 5) * 5)} seconds.`}</p><button class="btn go" data-page="trade">Trade</button> `;
-    if (o.done && (t.station || o.type === 'hearth')) {
+    if (o.done && (spec.station || o.type === 'hearth')) {
       const l = craftList().filter((m) => m.b === o);
-      h += `<h3>Being made here</h3>${l.length ? l.map((m) => `<div class="job ${m.state}"><i class="ring" ${ring(Math.round(m.part * 20) / 20)}><img src="${goodPic[m.id]}" alt=""></i><span><b>${oneName(recipe(m.id))}</b><small>${m.text}</small></span></div>`).join('') : '<p>Nothing at the moment.</p>'}`;
+      h += `<h3>Being made here</h3>${l.length ? l.map((m) => `<div class="job ${m.state}"><i class="ring" ${ring(Math.round(m.part * 20) / 20)}><img src="${goodPic[m.id]}" alt=""></i><span><b>${oneName(recipeFor(m.id))}</b><small>${m.text}</small></span></div>`).join('') : '<p>Nothing at the moment.</p>'}`;
     }
-    if (o.done && t.job) {
+    if (o.done && spec.job) {
       const crew = crewOf(o);
-      h += `<h3>Who works here</h3>${crew.map((f) => `<div class="job"><img class="fc" src="${facePic(f)}" alt=""><span><b>${f.name}</b><small>${f.pin ? 'You chose them' : 'Came by themselves'}${skillAt(f, t.trade) ? '. ' + skillAt(f, t.trade) : ''}</small></span><button data-free="${f.id}" aria-label="Free ${f.name} from this job">Free</button></div>`).join('')}`;
+      h += `<h3>Who works here</h3>${crew.map((person) => `<div class="job"><img class="fc" src="${facePic(person)}" alt=""><span><b>${person.name}</b><small>${person.pin ? 'You chose them' : 'Came by themselves'}${skillAt(person, spec.trade) ? '. ' + skillAt(person, spec.trade) : ''}</small></span><button data-free="${person.id}" aria-label="Free ${person.name} from this job">Free</button></div>`).join('')}`;
       if (hiring)
         h += `<p>Who should work here?</p>${state.folk
-          .filter((f) => f.job !== o)
-          .sort((a, b) => (b.skill[t.trade] || 0) - (a.skill[t.trade] || 0))
+          .filter((person) => person.job !== o)
+          .sort((person, other) => (other.skill[spec.trade] || 0) - (person.skill[spec.trade] || 0))
           .map(
-            (f) =>
-              `<button class="jobc" data-hire="${f.id}"><img src="${facePic(f)}" alt=""><span><b>${f.name}</b><small>Now: ${jobLine(f)}</small><small class="who">${skillAt(f, t.trade) || 'New to this work'}</small></span></button>`,
+            (person) =>
+              `<button class="jobc" data-hire="${person.id}"><img src="${facePic(person)}" alt=""><span><b>${person.name}</b><small>Now: ${jobLine(person)}</small><small class="who">${skillAt(person, spec.trade) || 'New to this work'}</small></span></button>`,
           )
           .join('')}`;
       else {
@@ -143,7 +143,7 @@ export function drawPanel() {
       h += `<div class="chips">${chips(Object.fromEntries(Object.entries(o.stock).filter((x) => x[1])))}</div>`;
     if (toolPic[o.type] || o.type === 'hearth')
       h += `<button class="btn" data-type="${o.type}">About it</button> `;
-    if (t.cost && o.type !== 'lantern') h += '<button class="btn" data-a="remove">Take down</button>';
+    if (spec.cost && o.type !== 'lantern') h += '<button class="btn" data-a="remove">Take down</button>';
   }
   if (h !== ui.shown) {
     const y = p.scrollTop;
@@ -171,7 +171,7 @@ $('#panel').onclick = (e) => {
   if (a === 'hire') hiring = true;
   if (a === 'shutdown') {
     o.want = 0;
-    for (const f of crewOf(o)) assign(f, 'any');
+    for (const person of crewOf(o)) assign(person, 'any');
   }
   if (a === 'reopen') o.want = 1;
   if (a === 'remove') {

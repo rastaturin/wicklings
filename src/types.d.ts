@@ -24,7 +24,7 @@ interface Standable extends Cell {
 /* ---------- data ---------- */
 
 interface Material {
-  n: string;
+  name: string;
   /** the pick it takes: 0 by hand, 1 stone, 2 iron, 3 steel */
   tier: number;
   gives?: string;
@@ -39,7 +39,7 @@ interface Recipe {
   at: string;
   in: Goods;
   /** how many it makes */
-  n: number;
+  makes: number;
   sec: number;
   /** a sensible number to keep in store */
   keep: number;
@@ -57,7 +57,7 @@ interface BuildingType {
   /** what one round uses and makes */
   in?: Goods;
   out?: string;
-  n?: number;
+  makes?: number;
   sec?: number;
   /** the job title, the skill it trains, and the movement */
   job?: string;
@@ -74,9 +74,9 @@ interface Site extends Cell {
   id: number;
   stock: Goods;
   /** promised to somebody, but still in stock */
-  rsv: Goods;
+  reserved: Goods;
   /** on its way here */
-  inc: Goods;
+  incoming: Goods;
   need: Goods;
   /** how many people are building it */
   crew: number;
@@ -95,7 +95,7 @@ interface Building extends Site {
   w: number;
   d: number;
   /** how far it is built, 0 to 1 */
-  prog: number;
+  progress: number;
   done: boolean;
   /** workers wanted; 0 is closed */
   want: number;
@@ -109,9 +109,9 @@ interface Building extends Site {
   queue: string[];
   /** what to always keep in store */
   auto: Goods;
-  now: string | null;
+  making: string | null;
   crafting?: boolean;
-  who?: Folk | null;
+  maker?: Folk | null;
   part?: number;
 
   /** the trading hoist: above 0 to buy, below 0 to sell */
@@ -133,7 +133,7 @@ interface Building extends Site {
   sails?: any;
   bulb?: any;
   panes?: any;
-  b0?: number;
+  bargeZ?: number;
 }
 
 /** [c, r, height, kind, cost]. Kinds: path, dig, plank, rung (ladder), step, keep (a bridge that stands already) */
@@ -216,7 +216,7 @@ interface Folk extends Cell {
   task: Task | null;
   act?: string | null;
   carry: string | null;
-  n: number;
+  carryCount: number;
   pick: { t: number; n: number } | null;
   /** uses left in each tool */
   axe: number;
@@ -228,7 +228,7 @@ interface Folk extends Cell {
   moving: number;
   /** the step being taken, and how far it is */
   next: NextStep | null;
-  p: number;
+  stepProgress: number;
   way?: number;
   climb?: number;
   /** 0 is starving or exhausted, 1 is full or rested */
@@ -259,10 +259,10 @@ interface Tree extends Cell {
   x: number;
   y: number;
   z: number;
-  v: number;
-  s: number;
+  kind: number;
+  size: number;
   /** 0 is a stump, 1 is full grown */
-  g: number;
+  grown: number;
   claim?: boolean;
   shake?: number;
   fell?: number;
@@ -285,10 +285,10 @@ interface Particle {
 
 interface State {
   folk: Folk[];
-  builds: Building[];
+  buildings: Building[];
   trails: Trail[];
   trees: Tree[];
-  parts: Particle[];
+  particles: Particle[];
   /** the time of day, 0 to 1; 0.5 is noon */
   clock: number;
   /** seconds played */
@@ -296,11 +296,11 @@ interface State {
   /** the age at which the lantern was lit */
   won: number | false;
   /** the next id to give out */
-  uid: number;
+  nextId: number;
   /** where the random sequence has got to, see sim/random.js */
   rng: number;
   /** seconds until the next slow round of updateWorld */
-  slow: number;
+  slowTimer: number;
   /** goods that have ever been in the village */
   made: Record<string, number>;
   coins: number;
@@ -311,7 +311,7 @@ interface State {
   /** what was made and used, in ten slices of a day */
   flow: Record<string, { up: number[]; down: number[] }>;
   /** firewood owed for warm beds */
-  fire: number;
+  firewoodOwed: number;
   sliced: number;
   /** parts to make because something that was ordered needs them */
   wanted: Set<string>;

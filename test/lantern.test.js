@@ -10,7 +10,7 @@ test('bringing the lantern everything it needs lights it and wins the game', () 
   let wins = 0;
   on('win', () => wins++);
   const last = GOALS[GOALS.length - 1],
-    lantern = state.builds.find((b) => b.type === 'lantern');
+    lantern = state.buildings.find((b) => b.type === 'lantern');
   assert.ok(!last.ok());
   give({ plank: 60, ladder: 40, bread: 60, pick3: 4 });
   startTrail(85, 80, 104, 79);

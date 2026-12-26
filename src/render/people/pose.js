@@ -287,7 +287,7 @@ export function pose(f, dt, time) {
     kit.matrix.compose(_a, _q.setFromEuler(_e.set(0, B.yaw, 0, 'YXZ')), _s.set(1, 1, 1));
   }
   if (f.carry) {
-    const n = Math.min(f.barrow ? 5 : heavy ? 2 : 3, f.n || 1);
+    const n = Math.min(f.barrow ? 5 : heavy ? 2 : 3, f.carryCount || 1);
     for (let i = 0; i < n; i++) {
       if (f.barrow) at(((i % 2) - 0.5) * 0.24, 0.5 + (i >> 1) * 0.13, 1.12 + ((i % 3) - 1) * 0.16, _a);
       else if (heavy) _a.set(-0.12 + (i ? 0.1 : 0) - 0.04, 0.53 + i * 0.16, -0.03).applyMatrix4(_m2);

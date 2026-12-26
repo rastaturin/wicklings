@@ -23,7 +23,7 @@ export function deposits(c, r) {
       if (m === SOIL || m === CLAY) add(n, STONE, 0.22);
     }
   if (Math.hypot(c - HOLLOW.c, z - HOLLOW.r) < HOLLOW.in + 1) {
-    for (const k in n) n[k] *= 0.15;
+    for (const good in n) n[good] *= 0.15;
     n.glow = 50;
   }
   return n;
@@ -40,22 +40,22 @@ export const veinNames = (n) => {
   return Object.keys(n)
     .filter((k) => n[k] / t > 0.04)
     .sort((a, b) => n[b] - n[a])
-    .map((k) => (k === 'glow' ? 'glowstone' : MATERIALS[+k].n))
+    .map((k) => (k === 'glow' ? 'glowstone' : MATERIALS[+k].name))
     .join(', ');
 };
 
 /**
- * @param {Building} b
+ * @param {Building} building
  */
-export function deepenQuarry(b) {
+export function deepenQuarry(building) {
   // a quarry gets deeper as it is dug out
-  const left = Object.values(b.left).reduce((a, n) => a + n, 0),
-    deep = 0.35 + 1.75 * Math.sqrt(1 - left / Math.max(1, b.full));
-  if (b.deep && deep - b.deep < 0.08) return;
-  b.deep = deep;
-  for (const [i, c, r] of plot(b.type, b.c, b.r)) {
-    const u = Math.min(c - (b.c - 3), b.c + 3 - c, r - (b.r - 6), b.r - 1 - r),
-      y = b.y - Math.min(deep, 0.1 + (u + 0.5) * 0.74);
+  const left = Object.values(building.left).reduce((a, n) => a + n, 0),
+    deep = 0.35 + 1.75 * Math.sqrt(1 - left / Math.max(1, building.full));
+  if (building.deep && deep - building.deep < 0.08) return;
+  building.deep = deep;
+  for (const [i, c, r] of plot(building.type, building.c, building.r)) {
+    const u = Math.min(c - (building.c - 3), building.c + 3 - c, r - (building.r - 6), building.r - 1 - r),
+      y = building.y - Math.min(deep, 0.1 + (u + 0.5) * 0.74);
     if (ground[i] > y) {
       setGround(i, y);
       wear[i] = 1;

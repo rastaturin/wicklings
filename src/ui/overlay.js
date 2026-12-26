@@ -112,7 +112,7 @@ function drawTrail(cells, from, good) {
 
 export function overlay() {
   pen.clearRect(0, 0, view.width, view.height);
-  for (const t of state.trails) drawTrail(t.cells, t.i, true);
+  for (const trail of state.trails) drawTrail(trail.cells, trail.i, true);
   if (ui.plan) {
     drawTrail(ui.plan.cells, 0, !ui.plan.error);
     const m = ui.plan.error || trailNeeds(ui.plan);
@@ -141,21 +141,28 @@ export function overlay() {
   }
   const busy = new Map();
   for (const m of craftList()) if (!busy.has(m.b)) busy.set(m.b, m);
-  for (const b of state.builds) {
-    if (!sees(b.cx, b.y, b.cz, 5)) continue;
+  for (const building of state.buildings) {
+    if (!sees(building.cx, building.y, building.cz, 5)) continue;
     const p = toScreen(
-        b.cx,
-        b.y + (b.done ? TALL[b.type] + 0.2 : b.prog > 0 ? TALL[b.type] * 0.8 : 1.2),
-        b.cz,
+        building.cx,
+        building.y +
+          (building.done
+            ? TALL[building.type] + 0.2
+            : building.progress > 0
+              ? TALL[building.type] * 0.8
+              : 1.2),
+        building.cz,
       ),
-      m = busy.get(b);
-    if (m && b.type !== 'hearth') drawSign(p[0], p[1], m.id, m.part, m.state === 'short');
+      m = busy.get(building);
+    if (m && building.type !== 'hearth') drawSign(p[0], p[1], m.id, m.part, m.state === 'short');
     else if (m && m.state === 'work') drawSign(p[0], p[1], m.id, m.part);
-    else if (!b.done && b.type !== 'chest' && b.type !== 'lantern') {
-      const miss = Object.keys(b.need).find((r) => (b.stock[r] || 0) < b.need[r]);
-      if (!isHome(b)) drawSign(p[0], p[1], textSign('?', '#ef8f74', 22), undefined, true);
+    else if (!building.done && building.type !== 'chest' && building.type !== 'lantern') {
+      const miss = Object.keys(building.need).find(
+        (good) => (building.stock[good] || 0) < building.need[good],
+      );
+      if (!isHome(building)) drawSign(p[0], p[1], textSign('?', '#ef8f74', 22), undefined, true);
       else if (miss && !(hearth().stock[miss] > 0)) drawSign(p[0], p[1], miss, undefined, true);
-    } else if (b.done && b.type === 'mine' && b.lack)
+    } else if (building.done && building.type === 'mine' && building.lack)
       drawSign(
         p[0],
         p[1],
@@ -163,21 +170,27 @@ export function overlay() {
           Math.max(
             1,
             Math.min(
-              ...Object.keys(b.veins)
-                .filter((k) => b.left[k] > 0)
+              ...Object.keys(building.veins)
+                .filter((k) => building.left[k] > 0)
                 .map(veinTier),
             ),
           ),
         undefined,
         true,
       );
-    if (ui.picked && ui.picked.o === b) {
+    if (ui.picked && ui.picked.o === building) {
       const q = [
         [-1, -1],
         [1, -1],
         [1, 1],
         [-1, 1],
-      ].map(([s, t]) => toScreen(b.cx + s * (b.w / 2 + 0.1), b.y + 0.08, b.cz + t * (b.d / 2 + 0.1)));
+      ].map(([s, t]) =>
+        toScreen(
+          building.cx + s * (building.w / 2 + 0.1),
+          building.y + 0.08,
+          building.cz + t * (building.d / 2 + 0.1),
+        ),
+      );
       pen.strokeStyle = 'rgba(243,210,138,.9)';
       pen.lineWidth = 2;
       pen.beginPath();
@@ -186,25 +199,28 @@ export function overlay() {
       pen.stroke();
     }
   }
-  for (const t of state.trails) {
-    const k = trailLacks(t);
+  for (const trail of state.trails) {
+    const k = trailLacks(trail);
     if (
       k &&
       (k.startsWith('pick') || !(hearth().stock[k] > 0)) &&
-      !state.folk.some((f) => f.task && f.task.refs.includes(t) && f.pick && 'pick' + f.pick.t >= k)
+      !state.folk.some(
+        (person) =>
+          person.task && person.task.refs.includes(trail) && person.pick && 'pick' + person.pick.t >= k,
+      )
     ) {
-      const q = trailTip(t),
+      const q = trailTip(trail),
         p = toScreen(q.c + 0.5, topOf(ix(q.c, q.r)) + 1.6, q.r + 0.5);
       drawSign(p[0], p[1], k, undefined, true);
     }
   }
-  for (const f of state.folk) {
-    if (f.inside || !f.body || !sees(f.x, f.y, f.z)) continue;
-    const B = f.body,
-      me = ui.picked && ui.picked.o === f;
+  for (const person of state.folk) {
+    if (person.inside || !person.body || !sees(person.x, person.y, person.z)) continue;
+    const B = person.body,
+      me = ui.picked && ui.picked.o === person;
     if (me || cam.h < 11.5) {
       const p = toScreen(B.x, B.y - 0.18, B.z);
-      drawNameTag(p[0], p[1], f.name, me || cam.h < 9.5 ? jobName(f) : '');
+      drawNameTag(p[0], p[1], person.name, me || cam.h < 9.5 ? jobName(person) : '');
     }
     if (me) {
       const p = toScreen(B.x, B.y + 2.15, B.z),
@@ -228,9 +244,9 @@ export function overlay() {
         '#f3d28a',
       );
     }
-    if (f.food < 0.08 || f.rest < 0.05) {
+    if (person.food < 0.08 || person.rest < 0.05) {
       const p = toScreen(B.x, B.y + 2, B.z);
-      drawSign(p[0], p[1], f.food < 0.08 ? 'bread' : textSign('zz', '#c3cfe6', 15));
+      drawSign(p[0], p[1], person.food < 0.08 ? 'bread' : textSign('zz', '#c3cfe6', 15));
     }
   }
 }

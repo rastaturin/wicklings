@@ -32,7 +32,7 @@ export function syncLand() {
     hit.forEach((k) => shapeChunk(chunks[k]));
     herbAt = Math.min(herbAt, view.time - 5);
     if (herbAt < 0) herbAt = -9;
-    for (const t of state.trees) t.y = landAt(t.x, t.z);
+    for (const tree of state.trees) tree.y = landAt(tree.x, tree.z);
   }
   if (shapedAt !== terrain.shaped) {
     shapedAt = terrain.shaped;

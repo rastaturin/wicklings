@@ -29,7 +29,7 @@ test('every recipe uses and makes real goods, at a building that takes orders', 
       isGood(k, `the recipe for ${r.id}`);
       assert.ok(Number.isInteger(r.in[k]) && r.in[k] > 0, `${r.id} uses ${r.in[k]} ${k}`);
     }
-    assert.ok(r.n > 0 && r.sec > 0 && r.text, r.id);
+    assert.ok(r.makes > 0 && r.sec > 0 && r.text, r.id);
     assert.ok(r.at === 'hearth' || BUILDINGS[r.at]?.station, `${r.id} is made at "${r.at}"`);
   }
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'a good has two recipes');

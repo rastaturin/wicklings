@@ -21,65 +21,74 @@ export function updateWorld(dt) {
   state.clock = (state.clock + dt / DAY) % 1;
   turnSlice();
   updateBarge(dt);
-  for (const b of state.builds) if (b.crop > 0 && b.crop < 1) b.crop = Math.min(1, b.crop + dt / 65);
-  for (const t of state.trees) if (t.g < 1) t.g = Math.min(1, t.g + dt / 80);
-  for (const b of state.builds) if (b.busy > 0) b.busy -= dt;
-  for (const f of state.folk.slice()) updateFolk(f, dt);
-  for (const p of state.parts) {
+  for (const building of state.buildings)
+    if (building.crop > 0 && building.crop < 1) building.crop = Math.min(1, building.crop + dt / 65);
+  for (const tree of state.trees) if (tree.grown < 1) tree.grown = Math.min(1, tree.grown + dt / 80);
+  for (const building of state.buildings) if (building.busy > 0) building.busy -= dt;
+  for (const person of state.folk.slice()) updateFolk(person, dt);
+  for (const p of state.particles) {
     p.t -= dt * 1.1;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.z += p.vz * dt;
     p.vy -= 4 * dt;
   }
-  state.parts = state.parts.filter((p) => p.t > 0);
-  if ((state.slow -= dt) < 0) {
-    state.slow = 0.5;
-    const h = hearth();
+  state.particles = state.particles.filter((p) => p.t > 0);
+  if ((state.slowTimer -= dt) < 0) {
+    state.slowTimer = 0.5;
+    const home = hearth();
     planMissingParts();
-    for (const b of state.builds)
-      if (b.done && BUILDINGS[b.type].job) {
-        const crew = crewOf(b),
-          loose = crew.filter((f) => !f.pin);
-        b.idle = hasPlenty(b, crew.length ? 1 : 0.7);
-        if (b.want === 0)
-          for (const f of crew) {
-            f.job = null;
-            f.pin = false;
+    for (const building of state.buildings)
+      if (building.done && BUILDINGS[building.type].job) {
+        const crew = crewOf(building),
+          loose = crew.filter((person) => !person.pin);
+        building.idle = hasPlenty(building, crew.length ? 1 : 0.7);
+        if (building.want === 0)
+          for (const person of crew) {
+            person.job = null;
+            person.pin = false;
           }
-        else if (loose.length && crew.length > (b.idle ? 0 : b.want)) loose[loose.length - 1].job = null;
-        else if (!b.idle && crew.length < b.want) {
-          const free = state.folk.filter((f) => !f.job && f.role === 'any' && f.shy !== b && canReach(f, b));
+        else if (loose.length && crew.length > (building.idle ? 0 : building.want))
+          loose[loose.length - 1].job = null;
+        else if (!building.idle && crew.length < building.want) {
+          const free = state.folk.filter(
+            (person) =>
+              !person.job && person.role === 'any' && person.shy !== building && canReach(person, building),
+          );
           if (free.length > 1) {
-            free.sort((p, q) => distance(p, b) - distance(q, b));
-            free[0].job = b;
+            free.sort((person, other) => distance(person, building) - distance(other, building));
+            free[0].job = building;
           }
         }
       }
-    state.builds = state.builds.filter((b) => {
-      if (b.type !== 'pile' || Object.values(b.stock).some((n) => n > 0)) return true;
-      b.gone = !Object.values(b.inc).some((n) => n > 0);
-      return !b.gone;
+    state.buildings = state.buildings.filter((building) => {
+      if (building.type !== 'pile' || Object.values(building.stock).some((n) => n > 0)) return true;
+      building.gone = !Object.values(building.incoming).some((n) => n > 0);
+      return !building.gone;
     });
     if (
       state.folk.length < bedCount() &&
       mealsInStore() >= state.folk.length * 0.5 + 3 &&
       state.age > (state.boat.next || 0)
     ) {
-      const d = state.builds.filter((b) => b.done && BUILDINGS[b.type].beds && isHome(b)).pop() || h;
+      const building =
+        state.buildings
+          .filter((building) => building.done && BUILDINGS[building.type].beds && isHome(building))
+          .pop() || home;
       state.boat.next = state.age + 25;
-      const f = addFolk(d.c, d.r);
-      emit('say', f.name + ' has moved in');
+      const person = addFolk(building.c, building.r);
+      emit('say', person.name + ' has moved in');
       emit('sound', 'done');
     }
-    for (const f of state.folk) f.dim = isInDark(f);
-    for (const f of state.folk)
-      if (f.shy && state.age - (f.shyAt || (f.shyAt = state.age)) > 40) {
-        f.shy = null;
-        f.shyAt = 0;
+    for (const person of state.folk) person.dim = isInDark(person);
+    for (const person of state.folk)
+      if (person.shy && state.age - (person.shyAt || (person.shyAt = state.age)) > 40) {
+        person.shy = null;
+        person.shyAt = 0;
       }
-    for (const f of state.folk) f.hat = f.job ? f.job.type : f.role === 'any' ? null : f.role;
-    for (const k in GOODS) if (h.stock[k] > 0) state.made[k] = 1;
+    for (const person of state.folk)
+      person.hat = person.job ? person.job.type : person.role === 'any' ? null : person.role;
+    for (const k in GOODS) if (home.stock[k] > 0) state.made[k] = 1;
     emit('tick');
   }
 }

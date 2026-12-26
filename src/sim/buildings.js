@@ -27,25 +27,25 @@ import { add, recordFlow } from './stock.js';
  * @returns {Building}
  */
 export function addBuilding(type, c, r, done) {
-  const T = BUILDINGS[type];
+  const spec = BUILDINGS[type];
   /** @type {any} veins, left and full are only on quarries */
   const b = {
-    id: state.uid++,
+    id: state.nextId++,
     type,
     c,
     r,
     x: c + 0.5,
     z: r + 0.5,
     cx: c + 0.5,
-    cz: r - T.d / 2,
+    cz: r - spec.d / 2,
     y: topOf(ix(c, r)),
-    w: T.w,
-    d: T.d,
+    w: spec.w,
+    d: spec.d,
     stock: {},
-    rsv: {},
-    inc: {},
-    need: { ...T.cost },
-    prog: done ? 1 : 0,
+    reserved: {},
+    incoming: {},
+    need: { ...spec.cost },
+    progress: done ? 1 : 0,
     done: !!done,
     want: 1,
     crew: 0,
@@ -53,7 +53,7 @@ export function addBuilding(type, c, r, done) {
     grow: 1,
     queue: [],
     auto: {},
-    now: null,
+    making: null,
     orders: {},
     crop: 0,
   };
@@ -68,7 +68,7 @@ export function addBuilding(type, c, r, done) {
     for (const [i] of plot(type, c, r)) block[i] = 1;
     groundChanged();
   }
-  state.builds.push(b);
+  state.buildings.push(b);
   return b;
 }
 
@@ -90,12 +90,12 @@ export const plot = (type, c, r) => {
  */
 export function canBuild(type, x, z) {
   // (x, z) is the middle of the plot; the door is on its south side
-  const T = BUILDINGS[type],
+  const spec = BUILDINGS[type],
     c = Math.floor(x),
-    r = Math.floor(z + T.d / 2 + 0.01),
+    r = Math.floor(z + spec.d / 2 + 0.01),
     p = { c, r, x: c + 0.5, z: r + 0.5 },
     bad = (/** @type {string} */ error) => ({ ...p, y: inside(c, r) ? topOf(ix(c, r)) : 5, error });
-  if (!inside(c - T.w, r - T.d) || !inside(c + T.w, r + 1)) return bad('Too close to the edge');
+  if (!inside(c - spec.w, r - spec.d) || !inside(c + spec.w, r + 1)) return bad('Too close to the edge');
   let lo = 1e9,
     hi = -1e9;
   const cells = [...plot(type, c, r), [ix(c, r), c, r]];
@@ -108,20 +108,20 @@ export function canBuild(type, x, z) {
     hi = Math.max(hi, ground[i]);
   }
   if (hi - lo > (type === 'lamp' ? 1.2 : openAir[type] ? 2.4 : 1.7)) return bad('Too sloped here');
-  for (const b of state.builds) {
-    if (b.type === 'pile' && type !== 'mine') continue;
-    const B = BUILDINGS[b.type],
-      gap = type === 'lamp' || b.type === 'lamp' ? 0 : 1;
+  for (const building of state.buildings) {
+    if (building.type === 'pile' && type !== 'mine') continue;
+    const other = BUILDINGS[building.type],
+      gap = type === 'lamp' || building.type === 'lamp' ? 0 : 1;
     if (
-      Math.abs(b.cx - p.x) < (B.w + T.w) / 2 + gap - 0.6 &&
-      r - T.d - gap < b.r + 1 &&
-      b.r - B.d - gap < r + 1
+      Math.abs(building.cx - p.x) < (other.w + spec.w) / 2 + gap - 0.6 &&
+      r - spec.d - gap < building.r + 1 &&
+      building.r - other.d - gap < r + 1
     )
-      return bad('Too close to the ' + B.name.toLowerCase());
+      return bad('Too close to the ' + other.name.toLowerCase());
   }
-  for (const t of state.trails)
-    for (const q of t.cells)
-      if (Math.abs(q[0] + 0.5 - p.x) <= T.w / 2 && q[1] < r && q[1] >= r - T.d)
+  for (const trail of state.trails)
+    for (const cell of trail.cells)
+      if (Math.abs(cell[0] + 0.5 - p.x) <= spec.w / 2 && cell[1] < r && cell[1] >= r - spec.d)
         return bad('A trail is planned here');
   if (type === 'dock' && !nearRiver(c, r - 2)) return bad('Place it on the river bank');
   if (type === 'mine') {
@@ -142,9 +142,9 @@ export function placeBuilding(type, p) {
   // the plot is cleared and levelled first
   const cells = [...plot(type, p.c, p.r), [ix(p.c, p.r)]],
     on = new Set(cells.map((q) => q[0]));
-  state.trees = state.trees.filter((t) => {
-    if (!on.has(ix(t.c, t.r))) return true;
-    if (t.g >= 1) add(hearth().stock, 'log', 1);
+  state.trees = state.trees.filter((tree) => {
+    if (!on.has(ix(tree.c, tree.r))) return true;
+    if (tree.grown >= 1) add(hearth().stock, 'log', 1);
     return false;
   });
   if (type !== 'lamp') {
@@ -157,26 +157,26 @@ export function placeBuilding(type, p) {
 }
 
 /**
- * @param {Building} b
+ * @param {Building} building
  */
-export function removeBuilding(b) {
-  b.gone = true;
-  const h = hearth().stock;
-  for (const r in b.stock) add(h, r, b.stock[r]);
-  const cost = BUILDINGS[b.type].cost;
-  if (b.done) for (const r in cost) add(h, r, Math.floor(cost[r] / 2));
-  state.builds = state.builds.filter((x) => x !== b);
-  for (const f of state.folk)
-    if (f.job === b) {
-      f.job = null;
-      f.pin = false;
+export function removeBuilding(building) {
+  building.gone = true;
+  const store = hearth().stock;
+  for (const good in building.stock) add(store, good, building.stock[good]);
+  const cost = BUILDINGS[building.type].cost;
+  if (building.done) for (const good in cost) add(store, good, Math.floor(cost[good] / 2));
+  state.buildings = state.buildings.filter((other) => other !== building);
+  for (const person of state.folk)
+    if (person.job === building) {
+      person.job = null;
+      person.pin = false;
     }
-  if (!openAir[b.type]) {
-    for (const [i] of plot(b.type, b.c, b.r)) block[i] = 0;
+  if (!openAir[building.type]) {
+    for (const [i] of plot(building.type, building.c, building.r)) block[i] = 0;
     groundChanged();
   }
   terrain.shaped++;
-  puff(b.cx, b.y + 1, b.cz, 18, '#b9a58a', 3);
+  puff(building.cx, building.y + 1, building.cz, 18, '#b9a58a', 3);
 }
 
 /**
@@ -187,11 +187,14 @@ export function removeBuilding(b) {
  */
 export function dropGood(c, r, k, n) {
   // onto the nearest heap, or a new one
-  let p = state.builds.find((b) => b.type === 'pile' && distance(b, { c, r }) < 7);
-  if (!p) p = addBuilding('pile', c, r, true);
-  add(p.stock, k, n);
+  let building = state.buildings.find(
+    (building) => building.type === 'pile' && distance(building, { c, r }) < 7,
+  );
+  if (!building) building = addBuilding('pile', c, r, true);
+  add(building.stock, k, n);
   recordFlow(k, n);
 }
 
 /** @type {(s: Site) => boolean} */
-export const isSupplied = (s) => Object.keys(s.need).every((r) => (s.stock[r] || 0) >= s.need[r]);
+export const isSupplied = (site) =>
+  Object.keys(site.need).every((good) => (site.stock[good] || 0) >= site.need[good]);

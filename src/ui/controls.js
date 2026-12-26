@@ -36,7 +36,7 @@ $('#again').onclick = () => {
     ui.picked = null;
     storeGame();
     say('A fresh valley');
-    for (const f of state.folk) f.body = null;
+    for (const person of state.folk) person.body = null;
     folkLayer.clear();
     goLook(60, 81, startH());
   } else {

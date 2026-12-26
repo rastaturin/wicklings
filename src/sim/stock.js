@@ -3,7 +3,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { hearth, state } from './state.js';
 
 /** @type {(b: Site, r: string) => number} */
-export const available = (b, r) => (b.stock[r] || 0) - (b.rsv[r] || 0);
+export const available = (site, good) => (site.stock[good] || 0) - (site.reserved[good] || 0);
 
 /** @type {(o: Record<string, number>, r: string | number, n: number) => void} */
 export const add = (o, r, n) => {
@@ -12,15 +12,15 @@ export const add = (o, r, n) => {
 
 // A running record of what was made and used over the last day, in ten slices
 /**
- * @param {string} r
+ * @param {string} good
  * @param {number} n
  */
-export function recordFlow(r, n) {
-  const q = (state.flow[r] = state.flow[r] || { up: Array(10).fill(0), down: Array(10).fill(0) }),
+export function recordFlow(good, n) {
+  const q = (state.flow[good] = state.flow[good] || { up: Array(10).fill(0), down: Array(10).fill(0) }),
     i = Math.floor(state.age / (DAY / 10)) % 10;
   if (n > 0) {
     q.up[i] += n;
-    state.made[r] = 1;
+    state.made[good] = 1;
   } else q.down[i] -= n;
 }
 
@@ -28,12 +28,12 @@ export function turnSlice() {
   const i = Math.floor(state.age / (DAY / 10));
   if (i === state.sliced) return;
   state.sliced = i;
-  for (const r in state.flow) state.flow[r].up[i % 10] = state.flow[r].down[i % 10] = 0;
+  for (const good in state.flow) state.flow[good].up[i % 10] = state.flow[good].down[i % 10] = 0;
 }
 
 /** @type {(r: string) => [made: number, used: number]} */
-export const flowPerDay = (r) => {
-  const q = state.flow[r],
+export const flowPerDay = (good) => {
+  const q = state.flow[good],
     a = (/** @type {number[]} */ v) => v.reduce((x, y) => x + y, 0);
   return q ? [a(q.up), a(q.down)] : [0, 0];
 };
@@ -41,13 +41,15 @@ export const flowPerDay = (r) => {
 export const mealsInStore = () => (hearth().stock.bread || 0) + (hearth().stock.berry || 0) * 0.5;
 
 /** @type {(r: string) => number} */
-export const totalOf = (r) =>
-  state.builds.reduce((n, b) => n + (b.done && b.type !== 'lantern' ? b.stock[r] || 0 : 0), 0) +
-  state.folk.reduce((n, f) => n + (f.carry === r ? f.n : 0), 0);
+export const totalOf = (good) =>
+  state.buildings.reduce(
+    (n, building) => n + (building.done && building.type !== 'lantern' ? building.stock[good] || 0 : 0),
+    0,
+  ) + state.folk.reduce((n, person) => n + (person.carry === good ? person.carryCount : 0), 0);
 
 // Until a woodcutter stands, the logs it takes to build one are spoken for. Without them nobody could ever fell a tree.
 const WOODCUTTER_LOGS = BUILDINGS.wood.cost?.log || 0;
-const woodcutterStands = () => state.builds.some((b) => b.type === 'wood' && b.done);
+const woodcutterStands = () => state.buildings.some((building) => building.type === 'wood' && building.done);
 export const shortOfLogs = () => !woodcutterStands() && totalOf('log') < WOODCUTTER_LOGS;
 /** @type {(uses: Goods) => boolean} */
 export const spendsLastLogs = (uses) =>

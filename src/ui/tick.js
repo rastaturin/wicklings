@@ -17,10 +17,10 @@ import { costHTML } from './toolbar.js';
 let saveT = 0;
 
 on('tick', () => {
-  const s = hearth().stock;
+  const store = hearth().stock;
   for (const k in GOODS) {
-    setText($('#g-' + k), s[k] || 0);
-    $('#s-' + k).hidden = !(state.made[k] || s[k]);
+    setText($('#g-' + k), store[k] || 0);
+    $('#s-' + k).hidden = !(state.made[k] || store[k]);
   }
   setText($('#g-coin'), state.coins);
   $('#s-coin').hidden = !(state.coins || hasBuilding('dock'));
@@ -37,16 +37,16 @@ on('tick', () => {
     if (!c) continue;
     b.classList.toggle(
       'poor',
-      Object.keys(c).some((r) => (s[r] || 0) < c[r]),
+      Object.keys(c).some((r) => (store[r] || 0) < c[r]),
     );
-    const h = costHTML(c, s),
+    const h = costHTML(c, store),
       e = b.lastElementChild;
     if (e.dataset.h !== h) {
       e.innerHTML = h;
       e.dataset.h = h;
     }
   }
-  const q = state.builds.reduce((n, b) => n + b.queue.length + (b.now ? 1 : 0), 0);
+  const q = state.buildings.reduce((n, building) => n + building.queue.length + (building.making ? 1 : 0), 0);
   setText($('#busy'), q ? q + ' going' : 'Tools, parts');
   drawBook();
   if (++saveT % 10 === 0) storeGame();

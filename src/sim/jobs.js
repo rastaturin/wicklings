@@ -8,69 +8,74 @@ import { pickIn, tierOf } from './tools.js';
 
 /* ---------- jobs ---------- */
 /** @type {(b: Building) => Folk[]} */
-export const crewOf = (b) => state.folk.filter((f) => f.job === b);
+export const crewOf = (building) => state.folk.filter((person) => person.job === building);
 
 /** @type {(f: Folk) => string} */
-export const jobName = (f) =>
-  f.job
-    ? /** @type {string} */ (BUILDINGS[f.job.type].job)
-    : f.role === 'carrier'
+export const jobName = (person) =>
+  person.job
+    ? /** @type {string} */ (BUILDINGS[person.job.type].job)
+    : person.role === 'carrier'
       ? 'Carrier'
-      : f.role === 'builder'
+      : person.role === 'builder'
         ? 'Builder'
         : 'Helper';
 
 /**
- * @param {Folk} f
+ * @param {Folk} person
  * @param {string | Building} to
  */
-export function assign(f, to) {
+export function assign(person, to) {
   // to: 'any', 'carrier', 'builder', or a workplace
-  if (f.job && f.job !== to) {
-    const b = f.job;
-    f.job = null;
-    if (f.pin && !crewOf(b).some((o) => o.pin)) b.want = Math.max(1, crewOf(b).length);
-    f.shy = b;
+  if (person.job && person.job !== to) {
+    const building = person.job;
+    person.job = null;
+    if (person.pin && !crewOf(building).some((person) => person.pin))
+      building.want = Math.max(1, crewOf(building).length);
+    person.shy = building;
   }
   if (typeof to === 'string') {
-    f.role = to;
-    f.pin = false;
+    person.role = to;
+    person.pin = false;
   } else {
-    const crew = crewOf(to).filter((o) => o !== f);
+    const crew = crewOf(to).filter((other) => other !== person);
     if (crew.length >= 2) {
-      const o = crew.find((o) => !o.pin) || crew[0];
-      o.job = null;
-      o.pin = false;
-      o.shy = to;
+      const person = crew.find((person) => !person.pin) || crew[0];
+      person.job = null;
+      person.pin = false;
+      person.shy = to;
     }
-    f.role = 'any';
-    f.job = to;
-    f.pin = true;
-    f.shy = null;
+    person.role = 'any';
+    person.job = to;
+    person.pin = true;
+    person.shy = null;
     to.want = Math.max(to.want, crewOf(to).length);
   }
-  if (f.task && !f.carry && !f.inside) dropTask(f);
-  f.wait = 0;
+  if (person.task && !person.carry && !person.inside) dropTask(person);
+  person.wait = 0;
 }
 
 // A workshop with nothing useful to do lets its worker go until stocks run down
 /**
- * @param {Building} b
+ * @param {Building} building
  * @param {number} share
  * @returns {boolean}
  */
-export function hasPlenty(b, share) {
-  const h = hearth().stock,
-    T = BUILDINGS[b.type],
-    low = (/** @type {string} */ r) => (h[r] || 0) < ENOUGH[r] * share;
-  if (b.type === 'field' && b.crop > 0 && b.crop < 1) return true;
-  if (b.type === 'field' && b.crop >= 1) return false;
-  if (b.type !== 'mine') return !low(b.type === 'wood' ? 'log' : /** @type {string} */ (T.out));
+export function hasPlenty(building, share) {
+  const store = hearth().stock,
+    spec = BUILDINGS[building.type],
+    low = (/** @type {string} */ good) => (store[good] || 0) < ENOUGH[good] * share;
+  if (building.type === 'field' && building.crop > 0 && building.crop < 1) return true;
+  if (building.type === 'field' && building.crop >= 1) return false;
+  if (building.type !== 'mine')
+    return !low(building.type === 'wood' ? 'log' : /** @type {string} */ (spec.out));
   let t = pickIn(1) ? 3 : 0;
   while (t > 0 && available(hearth(), 'pick' + t) <= 0) t--;
-  for (const f of state.folk) if (f.job === b || (share < 1 && !f.job)) t = Math.max(t, tierOf(f));
-  b.lack =
-    Object.values(b.left).some((n) => n > 0) &&
-    !Object.keys(b.veins).some((k) => b.left[k] > 0 && veinTier(k) <= t);
-  return !Object.keys(b.veins).some((k) => b.left[k] > 0 && veinTier(k) <= t && low(veinGood(k)));
+  for (const person of state.folk)
+    if (person.job === building || (share < 1 && !person.job)) t = Math.max(t, tierOf(person));
+  building.lack =
+    Object.values(building.left).some((n) => n > 0) &&
+    !Object.keys(building.veins).some((k) => building.left[k] > 0 && veinTier(k) <= t);
+  return !Object.keys(building.veins).some(
+    (k) => building.left[k] > 0 && veinTier(k) <= t && low(veinGood(k)),
+  );
 }

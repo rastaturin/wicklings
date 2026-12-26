@@ -200,15 +200,15 @@ stumpSet.frustumCulled = false;
 
 // Trees standing between the viewer and somebody (or a building) turn thin, so nobody is lost in the woods
 export function thinOut(watch, inv, dt) {
-  for (const t of state.trees) {
+  for (const tree of state.trees) {
     if (!watch.length) {
-      t.thin = 1;
+      tree.thin = 1;
       continue;
     }
-    _p.set(t.x, t.y + 3 * t.s, t.z).applyMatrix4(inv);
+    _p.set(tree.x, tree.y + 3 * tree.size, tree.z).applyMatrix4(inv);
     let to = 1;
-    const wide = 1.9 * t.s,
-      high = (t.v < 3 ? 2.3 : 2.9) * t.s;
+    const wide = 1.9 * tree.size,
+      high = (tree.kind < 3 ? 2.3 : 2.9) * tree.size;
     for (const w of watch) {
       const dx = Math.abs(w.x - _p.x),
         dy = w.y - _p.y;
@@ -216,7 +216,7 @@ export function thinOut(watch, inv, dt) {
         to = Math.min(to, w.k);
       }
     }
-    t.thin = t.thin === undefined ? to : lerp(t.thin, to, Math.min(1, dt * 5));
+    tree.thin = tree.thin === undefined ? to : lerp(tree.thin, to, Math.min(1, dt * 5));
   }
 }
 
@@ -224,25 +224,27 @@ export function dressTrees(see) {
   // only the ones in sight, with felled trunks coming down
   const n = TREE.map(() => 0);
   let s = 0;
-  for (const t of state.trees) {
-    if (!see(t.x, t.y, t.z, 7)) continue;
-    const falling = t.fell !== undefined && state.age - t.fell < 2.2 && state.age >= t.fell;
-    if ((t.g < 1 || falling) && s < 200) put(stumpSet, s++, t.x, t.y, t.z, t.x * 9, t.s);
-    let k = t.g,
+  for (const tree of state.trees) {
+    if (!see(tree.x, tree.y, tree.z, 7)) continue;
+    const falling = tree.fell !== undefined && state.age - tree.fell < 2.2 && state.age >= tree.fell;
+    if ((tree.grown < 1 || falling) && s < 200)
+      put(stumpSet, s++, tree.x, tree.y, tree.z, tree.x * 9, tree.size);
+    let k = tree.grown,
       rx = 0,
-      ry = t.x * 7.3 + t.z;
-    if (t.shake) ry += Math.sin(AIR.uTime.value * 26) * 0.012;
+      ry = tree.x * 7.3 + tree.z;
+    if (tree.shake) ry += Math.sin(AIR.uTime.value * 26) * 0.012;
     if (falling) {
-      const u = Math.min(1, (state.age - t.fell) / 1.3);
+      const u = Math.min(1, (state.age - tree.fell) / 1.3);
       k = 1;
       rx = u * u * 1.5;
-      ry = t.away || 0;
+      ry = tree.away || 0;
     }
-    if (k < 0.06 || n[t.v] >= MAXTREE) continue;
-    const z = t.s * (0.15 + 0.85 * k);
-    for (const m of treeSets[t.v]) put(m, n[t.v], t.x, t.y, t.z, ry, z, z, rx);
-    treeSets[t.v][1].geometry.attributes.aFade.array[n[t.v]] = t.thin === undefined ? 1 : t.thin;
-    n[t.v]++;
+    if (k < 0.06 || n[tree.kind] >= MAXTREE) continue;
+    const z = tree.size * (0.15 + 0.85 * k);
+    for (const m of treeSets[tree.kind]) put(m, n[tree.kind], tree.x, tree.y, tree.z, ry, z, z, rx);
+    treeSets[tree.kind][1].geometry.attributes.aFade.array[n[tree.kind]] =
+      tree.thin === undefined ? 1 : tree.thin;
+    n[tree.kind]++;
   }
   treeSets.forEach((p, i) =>
     p.forEach((m) => {

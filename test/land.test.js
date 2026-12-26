@@ -35,7 +35,7 @@ test('a steep trail takes ladders and leads up the cliff', () => {
   assert.ok(t.need.ladder > 0);
   assert.ok(play(300, () => !state.trails.includes(t)));
   assert.ok(reachable(38, 60));
-  assert.ok(play(120, () => !state.builds.some((b) => b.type === 'chest')));
+  assert.ok(play(120, () => !state.buildings.some((b) => b.type === 'chest')));
   assert.equal(state.coins, 20, 'and the chest is opened');
 });
 

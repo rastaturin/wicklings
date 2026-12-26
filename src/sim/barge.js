@@ -7,17 +7,17 @@ import { state } from './state.js';
 import { add, available, recordFlow } from './stock.js';
 
 /** @type {(r: string) => number} */
-export const marketRate = (r) => state.market[r] || 1;
+export const marketRate = (good) => state.market[good] || 1;
 /** @type {(r: string) => number} */
-export const sellAt = (r) => Math.max(1, Math.round(PRICE[r] * marketRate(r)));
+export const sellAt = (good) => Math.max(1, Math.round(PRICE[good] * marketRate(good)));
 /** @type {(r: string) => number} */
-export const buyAt = (r) => Math.ceil(PRICE[r] * marketRate(r) * 1.4) + 1;
+export const buyAt = (good) => Math.ceil(PRICE[good] * marketRate(good) * 1.4) + 1;
 
 /**
  * @param {number} dt
  */
 export function updateBarge(dt) {
-  const d = state.builds.find((b) => b.type === 'dock' && b.done);
+  const building = state.buildings.find((building) => building.type === 'dock' && building.done);
   state.boat.t -= dt;
   if (state.boat.on > 0) {
     state.boat.on -= dt;
@@ -25,34 +25,38 @@ export function updateBarge(dt) {
   }
   if (state.boat.t > 0) return;
   state.boat.t = BARGE_EVERY;
-  for (const r in PRICE)
-    state.market[r] = clamp(marketRate(r) + (1 - marketRate(r)) * 0.45 + (random() - 0.5) * 0.3, 0.35, 1.8);
-  if (!d) return;
+  for (const good in PRICE)
+    state.market[good] = clamp(
+      marketRate(good) + (1 - marketRate(good)) * 0.45 + (random() - 0.5) * 0.3,
+      0.35,
+      1.8,
+    );
+  if (!building) return;
   state.boat.on = BARGE_STAY;
   let got = 0,
     paid = 0;
-  for (const r in d.orders)
-    if (d.orders[r] < 0) {
-      let n = Math.min(-d.orders[r], available(d, r));
+  for (const good in building.orders)
+    if (building.orders[good] < 0) {
+      let n = Math.min(-building.orders[good], available(building, good));
       while (n-- > 0) {
-        got += sellAt(r);
-        add(d.stock, r, -1);
-        recordFlow(r, -1);
-        d.orders[r]++;
-        state.market[r] = Math.max(0.35, marketRate(r) - 0.035);
+        got += sellAt(good);
+        add(building.stock, good, -1);
+        recordFlow(good, -1);
+        building.orders[good]++;
+        state.market[good] = Math.max(0.35, marketRate(good) - 0.035);
       }
     }
   state.coins += got;
-  for (const r in d.orders)
-    while (d.orders[r] > 0 && state.coins >= buyAt(r)) {
-      paid += buyAt(r);
-      state.coins -= buyAt(r);
-      add(d.stock, r, 1);
-      recordFlow(r, 1);
-      d.orders[r]--;
-      state.market[r] = Math.min(1.8, marketRate(r) + 0.035);
+  for (const good in building.orders)
+    while (building.orders[good] > 0 && state.coins >= buyAt(good)) {
+      paid += buyAt(good);
+      state.coins -= buyAt(good);
+      add(building.stock, good, 1);
+      recordFlow(good, 1);
+      building.orders[good]--;
+      state.market[good] = Math.min(1.8, marketRate(good) + 0.035);
     }
-  for (const r in d.orders) if (!d.orders[r]) delete d.orders[r];
+  for (const good in building.orders) if (!building.orders[good]) delete building.orders[good];
   state.boat.note =
     got || paid
       ? `Last barge: earned ${got}, spent ${paid}.`

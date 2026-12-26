@@ -41,7 +41,7 @@ const unpackSparse = (o, a) => {
 
 export function makeSave() {
   const carried = {};
-  for (const f of state.folk) if (f.carry) add(carried, f.carry, f.n);
+  for (const person of state.folk) if (person.carry) add(carried, person.carry, person.carryCount);
   return {
     v: 4,
     rng: state.rng,
@@ -59,9 +59,32 @@ export function makeSave() {
     rungs: packSparse(ladder, null, 1),
     paved: packSparse(paved, null, 1),
     wear: packSparse(wear, null, 100),
-    trees: state.trees.map((t) => [t.c, t.r, t.v, Math.round(t.s * 100) / 100, Math.round(t.g * 100) / 100]),
-    builds: state.builds.map(
-      ({ type, c, r, y, stock, prog, done, want, queue, auto, orders, crop, left, deep, veins, full }) => ({
+    trees: state.trees.map((tree) => [
+      tree.c,
+      tree.r,
+      tree.kind,
+      Math.round(tree.size * 100) / 100,
+      Math.round(tree.grown * 100) / 100,
+    ]),
+    builds: state.buildings.map(
+      ({
+        type,
+        c,
+        r,
+        y,
+        stock,
+        progress: prog,
+        done,
+        want,
+        queue,
+        auto,
+        orders,
+        crop,
+        left,
+        deep,
+        veins,
+        full,
+      }) => ({
         type,
         c,
         r,
@@ -93,21 +116,21 @@ export function makeSave() {
       from,
       dust,
     })),
-    folk: state.folk.map((f) => ({
-      name: f.name,
-      c: f.c,
-      r: f.r,
-      role: f.role,
-      pin: f.pin,
-      pick: f.pick,
-      axe: f.axe,
-      barrow: f.barrow,
-      hammer: f.hammer,
-      scythe: f.scythe,
-      food: f.food,
-      rest: f.rest,
-      skill: f.skill,
-      job: f.job ? state.builds.indexOf(f.job) : -1,
+    folk: state.folk.map((person) => ({
+      name: person.name,
+      c: person.c,
+      r: person.r,
+      role: person.role,
+      pin: person.pin,
+      pick: person.pick,
+      axe: person.axe,
+      barrow: person.barrow,
+      hammer: person.hammer,
+      scythe: person.scythe,
+      food: person.food,
+      rest: person.rest,
+      skill: person.skill,
+      job: person.job ? state.buildings.indexOf(person.job) : -1,
     })),
   };
 }
@@ -136,23 +159,23 @@ export function loadSave(d) {
   unpackSparse(d.wear, wear);
   block.fill(0);
   for (let i = 0; i < CELL_COUNT; i++) reshaped.push(i);
-  state.builds = [];
-  for (const { type, c, r, done, ...o } of d.builds)
-    Object.assign(addBuilding(type, c, r, done), JSON.parse(JSON.stringify(o)));
-  for (const r in d.carried) add(hearth().stock, r, d.carried[r]);
-  for (const b of state.builds) if (b.now) b.now = null;
+  state.buildings = [];
+  for (const { type, c, r, done, prog, ...o } of d.builds)
+    Object.assign(addBuilding(type, c, r, done), JSON.parse(JSON.stringify(o)), { progress: prog });
+  for (const good in d.carried) add(hearth().stock, good, d.carried[good]);
+  for (const building of state.buildings) if (building.making) building.making = null;
   state.trails = d.trails.map((/** @type {any} */ t) => ({
     ...t,
-    id: state.uid++,
-    rsv: {},
-    inc: {},
+    id: state.nextId++,
+    reserved: {},
+    incoming: {},
     crew: 0,
     t: 0,
   }));
   state.trees = d.trees.map((/** @type {Parameters<typeof makeTree>} */ q) => makeTree(...q));
   state.folk = [];
   for (const { c, r, name, job, ...o } of d.folk)
-    Object.assign(addFolk(c, r, name), o, { job: state.builds[job] || null });
+    Object.assign(addFolk(c, r, name), o, { job: state.buildings[job] || null });
   terrain.shaped++;
   groundChanged();
 }
@@ -163,12 +186,12 @@ export function loadSave(d) {
  */
 export function importOldSave(d) {
   newWorld(freshSeed());
-  const h = hearth().stock,
+  const store = hearth().stock,
     home = d.builds.find((/** @type {any} */ b) => b.type === 'hearth'),
     put = (/** @type {Goods} */ o) => {
-      for (const r in o) {
-        const g = r === 'pie' ? 'bread' : r;
-        if (GOODS[g]) add(h, g, o[r]);
+      for (const good in o) {
+        const item = good === 'pie' ? 'bread' : good;
+        if (GOODS[item]) add(store, item, o[good]);
       }
     };
   for (const b of d.builds) {
@@ -179,7 +202,7 @@ export function importOldSave(d) {
   }
   put(d.carried || {});
   state.coins = d.coins || 0;
-  for (const r in h) state.made[r] = 1;
+  for (const good in store) state.made[good] = 1;
   state.folk = [];
   d.folk
     .slice(
@@ -195,12 +218,12 @@ export function importOldSave(d) {
         p =
           nearestStandable(F.x + Math.cos(a) * (2 + (i >> 3)), F.z + Math.sin(a) * (2 + (i >> 3)), 3) ||
           hearth(),
-        f = addFolk(p.c, p.r, o.name);
-      f.skill = o.skill || {};
-      f.pick = o.pick || null;
-      f.axe = o.axe || 0;
-      f.barrow = !!o.barrow;
-      f.hammer = o.hammer || 0;
-      f.scythe = o.scythe || 0;
+        person = addFolk(p.c, p.r, o.name);
+      person.skill = o.skill || {};
+      person.pick = o.pick || null;
+      person.axe = o.axe || 0;
+      person.barrow = !!o.barrow;
+      person.hammer = o.hammer || 0;
+      person.scythe = o.scythe || 0;
     });
 }

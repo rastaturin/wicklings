@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { PRICE } from '../src/data/goods.js';
-import { RECIPES, recipe } from '../src/data/recipes.js';
+import { RECIPES, recipeFor } from '../src/data/recipes.js';
 import { buyAt, sellAt } from '../src/sim/barge.js';
 import { cancelCraft } from '../src/sim/crafting.js';
 import { removeBuilding } from '../src/sim/buildings.js';
@@ -17,18 +17,18 @@ function quietGame(goods) {
 }
 
 for (const r of RECIPES)
-  test(`${r.id}: takes exactly what the recipe says and makes ${r.n}`, () => {
+  test(`${r.id}: takes exactly what the recipe says and makes ${r.makes}`, () => {
     quietGame();
     const at = r.at === 'hearth' ? hearth() : ready(r.at);
     const before = { ...hearth().stock };
     give(r.in);
     at.queue.push(r.id);
     assert.ok(
-      play(120, () => (at.stock[r.id] || 0) + totalOf(r.id) >= r.n + (before[r.id] || 0)),
+      play(120, () => (at.stock[r.id] || 0) + totalOf(r.id) >= r.makes + (before[r.id] || 0)),
       'not made within two minutes',
     );
     play(30); // time to carry it home
-    assert.equal(hearth().stock[r.id], (before[r.id] || 0) + r.n);
+    assert.equal(hearth().stock[r.id], (before[r.id] || 0) + r.makes);
     for (const k in r.in) if (k !== r.id) assert.equal(totalOf(k), before[k] || 0, `${k} left over`);
   });
 
@@ -50,7 +50,7 @@ test('a cancelled order gives back what it had set aside', () => {
   assert.equal(totalOf('stone'), 2);
   assert.equal(totalOf('plank'), 1);
   assert.equal(totalOf('pick1'), 0);
-  assert.equal(bench.now, null);
+  assert.equal(bench.making, null);
 });
 
 test('"always keep" makes up to that number and then stops', () => {
@@ -83,7 +83,7 @@ test('taking down a building that is not finished gives everything back', () => 
 });
 
 test('a sawmill gets more planks from a log than splitting by hand', () => {
-  assert.ok(BUILDINGS.saw.n > recipe('plank').n);
+  assert.ok(BUILDINGS.saw.makes > recipeFor('plank').makes);
 });
 
 /* ---------- the river barge ---------- */

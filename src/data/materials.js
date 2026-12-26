@@ -9,11 +9,11 @@ export const SAND = 6;
 
 /** @type {Material[]} */
 export const MATERIALS = [
-  { n: 'soil', tier: 0 },
-  { n: 'clay', tier: 0, gives: 'clay', per: 2 },
-  { n: 'limestone', tier: 1, gives: 'stone', per: 3 },
-  { n: 'coal', tier: 1, gives: 'coal', per: 2 },
-  { n: 'iron ore', tier: 1, gives: 'ore', per: 2 },
-  { n: 'granite', tier: 3, gives: 'stone', per: 5 },
-  { n: 'sand', tier: 0, gives: 'sand', per: 2 },
+  { name: 'soil', tier: 0 },
+  { name: 'clay', tier: 0, gives: 'clay', per: 2 },
+  { name: 'limestone', tier: 1, gives: 'stone', per: 3 },
+  { name: 'coal', tier: 1, gives: 'coal', per: 2 },
+  { name: 'iron ore', tier: 1, gives: 'ore', per: 2 },
+  { name: 'granite', tier: 3, gives: 'stone', per: 5 },
+  { name: 'sand', tier: 0, gives: 'sand', per: 2 },
 ];

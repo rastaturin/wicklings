@@ -14,10 +14,10 @@ export const isHome = (p) => distancesFrom(hearth().c, hearth().r)[ix(p.c, p.r)]
 // The first open cell beside something, nearest its south-east, and the way to turn once there
 /**
  * @param {Cell} p
- * @param {Folk} f
+ * @param {Folk} person
  * @returns {Cell | null}
  */
-export function cellBeside(p, f) {
+export function cellBeside(p, person) {
   for (const [a, b] of [
     [1, 0],
     [0, 1],
@@ -27,25 +27,25 @@ export function cellBeside(p, f) {
     [-1, 1],
   ]) {
     const q = { c: p.c + a, r: p.r + b };
-    if (canStand(q.c, q.r) && canReach(f, q)) return q;
+    if (canStand(q.c, q.r) && canReach(person, q)) return q;
   }
   return null;
 }
 
 // Somewhere to stand inside an open plot, and around a building site
 /**
- * @param {Building} b
- * @param {Folk} f
+ * @param {Building} building
+ * @param {Folk} person
  * @returns {Cell}
  */
-export function spotIn(b, f) {
-  const n = b.d - 2;
+export function spotIn(building, person) {
+  const n = building.d - 2;
   for (let k = 0; k < 8; k++) {
     const q = {
-      c: b.c - (b.w >> 1) + 1 + Math.floor(random() * (b.w - 2)),
-      r: b.r - 2 - Math.floor(random() * n),
+      c: building.c - (building.w >> 1) + 1 + Math.floor(random() * (building.w - 2)),
+      r: building.r - 2 - Math.floor(random() * n),
     };
-    if (canReach(f, q)) return q;
+    if (canReach(person, q)) return q;
   }
-  return b;
+  return building;
 }

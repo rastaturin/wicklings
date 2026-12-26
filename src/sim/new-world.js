@@ -15,33 +15,33 @@ import { hearth, state } from './state.js';
 export function newWorld(seed = 1) {
   resetGround();
   state.folk = [];
-  state.builds = [];
+  state.buildings = [];
   state.trails = [];
   state.trees = [];
-  state.parts = [];
+  state.particles = [];
   state.made = {};
   state.clock = 0.3;
   state.age = 0;
   state.won = false;
-  state.uid = 1;
+  state.nextId = 1;
   state.rng = seed;
   state.coins = 0;
   state.market = {};
   state.flow = {};
   state.sliced = 0;
-  state.slow = 0;
+  state.slowTimer = 0;
   state.wanted = new Set();
-  state.fire = 0;
+  state.firewoodOwed = 0;
   state.boat = { t: 150, on: 0, note: '' };
   const flat = (/** @type {string} */ type, /** @type {number} */ c, /** @type {number} */ r) => {
     const y = ground[ix(c, r)];
     for (const [i] of plot(type, c, r)) setGround(i, y);
     return addBuilding(type, c, r, type === 'hearth');
   };
-  const h = flat('hearth', 62, 78);
-  h.stock = { log: 14, plank: 6, stone: 6, berry: 14, firewood: 4 };
-  h.auto.plank = 12;
-  h.auto.firewood = 8;
+  const building = flat('hearth', 62, 78);
+  building.stock = { log: 14, plank: 6, stone: 6, berry: 14, firewood: 4 };
+  building.auto.plank = 12;
+  building.auto.firewood = 8;
   flat('lantern', 134, 24);
   addBuilding('chest', MESA.c, MESA.r);
   // woods: thin on the meadow, thick across the river
@@ -49,7 +49,13 @@ export function newWorld(seed = 1) {
     canStand(c, r) &&
     ground[ix(c, r)] > 3 &&
     mat[ix(c, r)] !== GRANITE &&
-    !state.builds.some((b) => Math.abs(b.x - c) < b.w / 2 + 2.5 && c && r > b.r - b.d - 2 && r < b.r + 5) &&
+    !state.buildings.some(
+      (building) =>
+        Math.abs(building.x - c) < building.w / 2 + 2.5 &&
+        c &&
+        r > building.r - building.d - 2 &&
+        r < building.r + 5,
+    ) &&
     Math.hypot(c - 57, r - 80) > 6;
   for (let r = 20; r < 112; r += 2)
     for (let c = 18; c < 160; c += 2) {
@@ -79,8 +85,8 @@ export function newWorld(seed = 1) {
     const a = (i / 5) * 6.28,
       F = campfire(),
       p = nearestStandable(F.x + Math.cos(a) * 2, F.z + Math.sin(a) * 2, 2) || hearth(),
-      f = addFolk(p.c, p.r);
-    f.yaw = f.turn = Math.atan2(F.x - f.x, F.z - f.z);
+      person = addFolk(p.c, p.r);
+    person.yaw = person.turn = Math.atan2(F.x - person.x, F.z - person.z);
   }
   terrain.shaped++;
 }
@@ -92,7 +98,7 @@ export const makeTree = (c, r, v, s, g) => ({
   x: c + 0.5 + (hash(c * 5.1 + r) - 0.5) * 0.5,
   z: r + 0.5 + (hash(r * 3.3 + c) - 0.5) * 0.5,
   y: ground[ix(c, r)],
-  v,
-  s,
-  g,
+  kind: v,
+  size: s,
+  grown: g,
 });

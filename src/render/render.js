@@ -28,9 +28,10 @@ function watched() {
       _v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       L.push({ x: _v.x, y: _v.y, z: _v.z, r, k });
     };
-  for (const f of state.folk) if (!f.inside) add1(f.x, f.y + 0.9, f.z, 0.25, 0.14);
-  for (const b of state.builds)
-    if (b.type !== 'field' && b.type !== 'farm') add1(b.cx, b.y + 1, b.cz, 0.8, 0.4);
+  for (const person of state.folk) if (!person.inside) add1(person.x, person.y + 0.9, person.z, 0.25, 0.14);
+  for (const building of state.buildings)
+    if (building.type !== 'field' && building.type !== 'farm')
+      add1(building.cx, building.y + 1, building.cz, 0.8, 0.4);
   return L;
 }
 
@@ -55,17 +56,17 @@ export function render(dt, tool, ghost) {
       1,
     );
   });
-  for (const f of state.folk)
-    if (!f.body) {
-      const b = embody(f);
+  for (const person of state.folk)
+    if (!person.body) {
+      const b = embody(person);
       folkLayer.add(b.g);
     }
   for (const g of folkLayer.children.slice())
-    if (!state.folk.some((f) => f.body.g === g)) folkLayer.remove(g);
-  for (const f of state.folk) {
-    const on = moveBody(f, dt) && sees(f.x, f.y, f.z, 3);
-    f.body.g.visible = on;
-    if (on) pose(f, dt, view.time);
+    if (!state.folk.some((person) => person.body.g === g)) folkLayer.remove(g);
+  for (const person of state.folk) {
+    const on = moveBody(person, dt) && sees(person.x, person.y, person.z, 3);
+    person.body.g.visible = on;
+    if (on) pose(person, dt, view.time);
   }
   for (const g in goodSets) goodSets[g].instanceMatrix.needsUpdate = true;
   sailBarge();

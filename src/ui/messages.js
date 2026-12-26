@@ -30,8 +30,8 @@ on('say', (m) => {
 on('win', () => {
   emit('sound', 'win');
   state.clock = 0.9;
-  const l = state.builds.find((b) => b.type === 'lantern');
-  goLook(l.x, l.z, 34);
+  const building = state.buildings.find((building) => building.type === 'lantern');
+  goLook(building.x, building.z, 34);
   setTimeout(() => {
     $('#win').hidden = false;
   }, 5000);

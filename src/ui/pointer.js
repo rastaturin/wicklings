@@ -25,7 +25,7 @@ let pinch = null;
 
 export const trailNeeds = (p) => {
   const n = Object.keys(p.need).map(
-    (k) => `${p.need[k]} ${GOODS[k].toLowerCase().replace(/s$/, p.need[k] > 1 ? 's' : '')}`,
+    (good) => `${p.need[good]} ${GOODS[good].toLowerCase().replace(/s$/, p.need[good] > 1 ? 's' : '')}`,
   );
   if (p.tier) n.push(`${p.tier === 3 ? 'an' : 'a'} ${PICK[p.tier].n}`);
   return n.length ? 'Needs ' + n.join(', ') : 'Hands are enough';
@@ -107,13 +107,13 @@ function pickAt(x, y) {
   // the person under the finger, or else the building
   let best = null,
     bd = Math.max(20, zoom() * 0.75);
-  for (const f of state.folk)
-    if (!f.inside && f.body) {
-      const q = toScreen(f.body.x, f.body.y + 0.9, f.body.z),
+  for (const person of state.folk)
+    if (!person.inside && person.body) {
+      const q = toScreen(person.body.x, person.body.y + 0.9, person.body.z),
         d = Math.hypot(q[0] - x, (q[1] - y) * 0.7);
       if (d < bd) {
         bd = d;
-        best = f;
+        best = person;
       }
     }
   if (best) return { kind: 'folk', o: best };
@@ -122,10 +122,10 @@ function pickAt(x, y) {
     d = viewDirection().clone().multiplyScalar(-1);
   let hit = null,
     near0 = 1e9;
-  for (const b of state.builds) {
-    const h = b.done || b.type === 'lantern' ? TALL[b.type] * 0.85 : 1.2,
-      lo = [b.cx - b.w / 2, b.y - 0.4, b.cz - b.d / 2],
-      hi = [b.cx + b.w / 2, b.y + h, b.cz + b.d / 2 + 0.6];
+  for (const building of state.buildings) {
+    const h = building.done || building.type === 'lantern' ? TALL[building.type] * 0.85 : 1.2,
+      lo = [building.cx - building.w / 2, building.y - 0.4, building.cz - building.d / 2],
+      hi = [building.cx + building.w / 2, building.y + h, building.cz + building.d / 2 + 0.6];
     let t0 = -1e9,
       t1 = 1e9;
     [
@@ -140,7 +140,7 @@ function pickAt(x, y) {
     });
     if (t0 < t1 && t0 < near0) {
       near0 = t0;
-      hit = b;
+      hit = building;
     }
   }
   return hit ? { kind: 'build', o: hit } : null;
@@ -170,9 +170,9 @@ function pointerUp(e) {
       ui.toastT = 1e9;
       return;
     }
-    const t = addTrail(p);
+    const trail = addTrail(p);
     pickTool(null);
-    say('Trail planned. ' + trailNeeds(p), () => cancelTrail(t));
+    say('Trail planned. ' + trailNeeds(p), () => cancelTrail(trail));
     ping(440, 0.15);
     return;
   }
@@ -185,12 +185,15 @@ function pointerUp(e) {
       return;
     }
     const k = ui.tool,
-      b = placeBuilding(k, p);
+      building = placeBuilding(k, p);
     pickTool(null);
     ui.ghost = null;
-    say(BUILDINGS[k].name + (isHome(b) ? ' planned' : ' planned, but there is no trail to it yet'), () => {
-      if (!b.done && !b.gone) removeBuilding(b);
-    });
+    say(
+      BUILDINGS[k].name + (isHome(building) ? ' planned' : ' planned, but there is no trail to it yet'),
+      () => {
+        if (!building.done && !building.gone) removeBuilding(building);
+      },
+    );
     ping(440, 0.15);
     return;
   }

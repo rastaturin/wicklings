@@ -5,7 +5,7 @@ import { totalOf } from './stock.js';
 
 /* ---------- goals ---------- */
 /** @type {(k: string) => boolean} */
-export const hasBuilding = (k) => state.builds.some((b) => b.type === k && b.done);
+export const hasBuilding = (k) => state.buildings.some((building) => building.type === k && building.done);
 
 /** @type {(x: number, z: number) => boolean} */
 const isReachable = (x, z) => {

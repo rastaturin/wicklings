@@ -75,20 +75,20 @@ export const bargeMesh = (() => {
 })();
 
 export function sailBarge() {
-  const d = state.builds.find((b) => b.type === 'dock' && b.done);
+  const building = state.buildings.find((building) => building.type === 'dock' && building.done);
   let away = 1;
-  if (d) {
+  if (building) {
     if (state.boat.on > 0) away = 0;
     else if (state.boat.t < 14) away = ease(state.boat.t / 14);
     else if (state.boat.t > BARGE_EVERY - BARGE_STAY - 16 && state.boat.note)
       away = ease(clamp((BARGE_EVERY - BARGE_STAY - state.boat.t) / 16, 0, 1));
   }
-  bargeMesh.visible = !!d && away < 1;
+  bargeMesh.visible = !!building && away < 1;
   if (!bargeMesh.visible) return;
-  const z0 = d.b0 || (d.b0 = d.cz),
+  const z0 = building.bargeZ || (building.bargeZ = building.cz),
     z = lerp(z0, 118, away),
-    side = nearRiver(d.c, d.r - 2),
-    x = lerp(river(z), lerp(d.cx + side * 5, river(z0), 0.25), 1 - away);
+    side = nearRiver(building.c, building.r - 2),
+    x = lerp(river(z), lerp(building.cx + side * 5, river(z0), 0.25), 1 - away);
   bargeMesh.position.set(x, 0.02 + Math.sin(view.time * 1.2) * 0.04, z);
   const k = river(z + 1) - river(z - 1);
   bargeMesh.rotation.set(

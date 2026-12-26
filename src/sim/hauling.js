@@ -1,6 +1,6 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS, HEAVY } from '../data/goods.js';
-import { recipe } from '../data/recipes.js';
+import { recipeFor } from '../data/recipes.js';
 import { nearestStandable } from '../world/paths.js';
 import { nextRecipe } from './crafting.js';
 import { canReach, distance } from './geometry.js';
@@ -10,43 +10,43 @@ import { add, available, recordFlow, shortOfLogs, totalOf } from './stock.js';
 import { pickIn } from './tools.js';
 
 /**
- * @param {Folk} f
- * @param {string} r
+ * @param {Folk} person
+ * @param {string} good
  * @param {Building} src
  * @param {Building | Trail} dst
  * @param {number} want
  */
-function startHaul(f, r, src, dst, want) {
-  const n = Math.max(1, Math.min(f.barrow ? 8 : HEAVY[r] ? 2 : 4, available(src, r), want));
-  add(src.rsv, r, n);
-  add(dst.inc, r, n);
+function startHaul(person, good, src, dst, want) {
+  const n = Math.max(1, Math.min(person.barrow ? 8 : HEAVY[good] ? 2 : 4, available(src, good), want));
+  add(src.reserved, good, n);
+  add(dst.incoming, good, n);
   let took = false,
     gave = false;
-  f.task = {
+  person.task = {
     refs: [src, dst],
-    says: `Carrying ${GOODS[r].toLowerCase()} to ${'cells' in dst ? 'a trail' : 'the ' + BUILDINGS[dst.type].name.toLowerCase()}`,
+    says: `Carrying ${GOODS[good].toLowerCase()} to ${'cells' in dst ? 'a trail' : 'the ' + BUILDINGS[dst.type].name.toLowerCase()}`,
     undo() {
-      if (!took) add(src.rsv, r, -n);
-      if (!gave) add(dst.inc, r, -n);
+      if (!took) add(src.reserved, good, -n);
+      if (!gave) add(dst.incoming, good, -n);
     },
     steps: [
       { go: src },
       {
         do() {
           took = true;
-          add(src.rsv, r, -n);
-          add(src.stock, r, -n);
-          f.carry = r;
-          f.n = n;
+          add(src.reserved, good, -n);
+          add(src.stock, good, -n);
+          person.carry = good;
+          person.carryCount = n;
         },
       },
       { go: dst },
       {
         do() {
           gave = true;
-          add(dst.inc, r, -n);
-          add(dst.stock, r, n);
-          f.carry = null;
+          add(dst.incoming, good, -n);
+          add(dst.stock, good, n);
+          person.carry = null;
         },
       },
     ],
@@ -54,60 +54,60 @@ function startHaul(f, r, src, dst, want) {
 }
 
 /** @type {(b: Building, r: string) => boolean} */
-const canTakeFrom = (b, r) => {
-  const t = BUILDINGS[b.type];
+const canTakeFrom = (building, good) => {
+  const spec = BUILDINGS[building.type];
   return (
-    b.type === 'hearth' ||
-    b.type === 'pile' ||
-    (b.type === 'dock'
-      ? !(b.orders[r] < 0)
-      : t.station
-        ? !(b.now && recipe(b.now).in[r])
-        : !(t.in && t.in[r]))
+    building.type === 'hearth' ||
+    building.type === 'pile' ||
+    (building.type === 'dock'
+      ? !(building.orders[good] < 0)
+      : spec.station
+        ? !(building.making && recipeFor(building.making).in[good])
+        : !(spec.in && spec.in[good]))
   );
 };
 
 /**
- * @param {Folk} f
- * @param {string} r
+ * @param {Folk} person
+ * @param {string} good
  * @param {Site} dst
  * @returns {Building | null}
  */
-function findSource(f, r, dst) {
+function findSource(person, good, dst) {
   let best = null,
     bd = 1e9;
-  for (const b of state.builds)
+  for (const building of state.buildings)
     if (
-      b !== dst &&
-      b.done &&
-      b.type !== 'lantern' &&
-      canTakeFrom(b, r) &&
-      available(b, r) > 0 &&
-      canReach(f, b)
+      building !== dst &&
+      building.done &&
+      building.type !== 'lantern' &&
+      canTakeFrom(building, good) &&
+      available(building, good) > 0 &&
+      canReach(person, building)
     ) {
-      const d = distance(b, dst) + distance(f, b) * 0.5;
+      const d = distance(building, dst) + distance(person, building) * 0.5;
       if (d < bd) {
         bd = d;
-        best = b;
+        best = building;
       }
     }
   return best;
 }
 
 /**
- * @param {Folk} f
+ * @param {Folk} person
  * @param {Building | Trail} site
  * @param {Goods} lim
  * @returns {boolean}
  */
-function supplySite(f, site, lim) {
-  if (!canReach(f, site)) return false;
-  for (const r in lim) {
-    const w = lim[r] - (site.stock[r] || 0) - (site.inc[r] || 0);
+function supplySite(person, site, lim) {
+  if (!canReach(person, site)) return false;
+  for (const good in lim) {
+    const w = lim[good] - (site.stock[good] || 0) - (site.incoming[good] || 0);
     if (w > 0) {
-      const s = findSource(f, r, site);
-      if (s) {
-        startHaul(f, r, s, site, w);
+      const building = findSource(person, good, site);
+      if (building) {
+        startHaul(person, good, building, site, w);
         return true;
       }
     }
@@ -116,65 +116,73 @@ function supplySite(f, site, lim) {
 }
 
 /**
- * @param {Folk} f
+ * @param {Folk} person
  * @returns {boolean}
  */
-export function carrying(f) {
-  const h = hearth();
-  if (f.role === 'carrier' && !f.barrow && available(h, 'barrow') > 0) {
-    add(h.stock, 'barrow', -1);
-    f.barrow = true;
+export function carrying(person) {
+  const home = hearth();
+  if (person.role === 'carrier' && !person.barrow && available(home, 'barrow') > 0) {
+    add(home.stock, 'barrow', -1);
+    person.barrow = true;
   }
-  for (const t of state.trails) if (supplySite(f, t, t.need)) return true;
-  for (const b of state.builds)
-    if (!b.done && b.type !== 'chest' && b.type !== 'lantern' && supplySite(f, b, b.need)) return true;
-  for (const b of state.builds)
-    if (b.done) {
-      const T = BUILDINGS[b.type];
-      if (T.station) {
-        const r = nextRecipe(b);
-        if (r && supplySite(f, b, r.in)) return true;
-      } else if (T.in) {
+  for (const trail of state.trails) if (supplySite(person, trail, trail.need)) return true;
+  for (const building of state.buildings)
+    if (
+      !building.done &&
+      building.type !== 'chest' &&
+      building.type !== 'lantern' &&
+      supplySite(person, building, building.need)
+    )
+      return true;
+  for (const building of state.buildings)
+    if (building.done) {
+      const spec = BUILDINGS[building.type];
+      if (spec.station) {
+        const recipe = nextRecipe(building);
+        if (recipe && supplySite(person, building, recipe.in)) return true;
+      } else if (spec.in) {
         /** @type {Goods} */
         const lim = {};
-        for (const r in T.in) lim[r] = T.in[r] * 2;
-        if (supplySite(f, b, lim)) return true;
+        for (const good in spec.in) lim[good] = spec.in[good] * 2;
+        if (supplySite(person, building, lim)) return true;
       }
     }
-  for (const b of state.builds) if (!b.done && b.type === 'lantern' && supplySite(f, b, b.need)) return true;
-  for (const b of state.builds)
-    if (b.type === 'dock' && b.done) {
+  for (const building of state.buildings)
+    if (!building.done && building.type === 'lantern' && supplySite(person, building, building.need))
+      return true;
+  for (const building of state.buildings)
+    if (building.type === 'dock' && building.done) {
       /** @type {Goods} */
       const lim = {};
-      for (const r in b.orders) if (b.orders[r] < 0) lim[r] = -b.orders[r];
-      if (supplySite(f, b, lim)) return true;
+      for (const good in building.orders) if (building.orders[good] < 0) lim[good] = -building.orders[good];
+      if (supplySite(person, building, lim)) return true;
     }
   let best = null,
     n = 0,
     good = '';
-  for (const b of state.builds)
-    if (b.done && b !== h && b.type !== 'lantern')
-      for (const r in b.stock)
+  for (const building of state.buildings)
+    if (building.done && building !== home && building.type !== 'lantern')
+      for (const item in building.stock)
         if (
-          canTakeFrom(b, r) &&
-          available(b, r) > 0 &&
-          available(b, r) + (BUILDINGS[b.type].station ? 20 : 0) > n &&
-          canReach(f, b)
+          canTakeFrom(building, item) &&
+          available(building, item) > 0 &&
+          available(building, item) + (BUILDINGS[building.type].station ? 20 : 0) > n &&
+          canReach(person, building)
         ) {
-          n = available(b, r) + (BUILDINGS[b.type].station ? 20 : 0); // finished gear comes home first
-          best = b;
-          good = r;
+          n = available(building, item) + (BUILDINGS[building.type].station ? 20 : 0); // finished gear comes home first
+          best = building;
+          good = item;
         }
   if (best) {
-    startHaul(f, good, best, h, 9);
+    startHaul(person, good, best, home, 9);
     return true;
   }
   // never let a village run dry of wood
-  if (shortOfLogs() && !state.folk.some((o) => o.task && o.task.twig)) {
+  if (shortOfLogs() && !state.folk.some((person) => person.task && person.task.twig)) {
     const a = random() * 6.3,
-      p = nearestStandable(h.x + Math.cos(a) * 12, h.z + Math.sin(a) * 12, 4);
-    if (p && canReach(f, p)) {
-      f.task = {
+      p = nearestStandable(home.x + Math.cos(a) * 12, home.z + Math.sin(a) * 12, 4);
+    if (p && canReach(person, p)) {
+      person.task = {
         twig: true,
         refs: [],
         says: 'Gathering fallen wood',
@@ -183,15 +191,15 @@ export function carrying(f) {
           { work: 4, act: 'tend' },
           {
             do() {
-              f.carry = 'log';
-              f.n = 1;
+              person.carry = 'log';
+              person.carryCount = 1;
             },
           },
-          { go: h },
+          { go: home },
           {
             do() {
-              f.carry = null;
-              add(h.stock, 'log', 1);
+              person.carry = null;
+              add(home.stock, 'log', 1);
             },
           },
         ],
@@ -203,12 +211,12 @@ export function carrying(f) {
   if (
     totalOf('stone') < 2 &&
     !pickIn(1) &&
-    !state.folk.some((o) => o.pick) &&
-    !state.folk.some((o) => o.task && o.task.twig)
+    !state.folk.some((person) => person.pick) &&
+    !state.folk.some((person) => person.task && person.task.twig)
   ) {
     const p = nearestStandable(74 + random() * 4 - 2, 60 + random() * 4 - 2, 4);
-    if (p && canReach(f, p)) {
-      f.task = {
+    if (p && canReach(person, p)) {
+      person.task = {
         twig: true,
         refs: [],
         says: 'Gathering fieldstones',
@@ -217,15 +225,15 @@ export function carrying(f) {
           { work: 4, act: 'tend' },
           {
             do() {
-              f.carry = 'stone';
-              f.n = 2;
+              person.carry = 'stone';
+              person.carryCount = 2;
             },
           },
-          { go: h },
+          { go: home },
           {
             do() {
-              f.carry = null;
-              add(h.stock, 'stone', 2);
+              person.carry = null;
+              add(home.stock, 'stone', 2);
               recordFlow('stone', 2);
             },
           },

@@ -22,31 +22,32 @@ export function lightLamps() {
     F = campfire(),
     flick = 1 + Math.sin(view.time * 11) * 0.08 + Math.sin(view.time * 17.3) * 0.06;
   L.push([F.x, landAt(F.x, F.z) + 0.9, F.z, (4 + sky.night * 22) * flick, '#ff8a3c']);
-  for (const b of state.builds) {
-    if (!b.done || !sees(b.cx, b.y, b.cz, 9)) continue;
-    const p = planGeo[b.type];
-    if (b.type === 'lamp' && sky.night > 0.05)
-      L.push([b.cx + 0.5, b.y + 2.2, b.cz, sky.night * 26, '#ffb060']);
-    const v = shownB.get(b);
+  for (const building of state.buildings) {
+    if (!building.done || !sees(building.cx, building.y, building.cz, 9)) continue;
+    const p = planGeo[building.type];
+    if (building.type === 'lamp' && sky.night > 0.05)
+      L.push([building.cx + 0.5, building.y + 2.2, building.cz, sky.night * 26, '#ffb060']);
+    const v = shownB.get(building);
     if (p && p.fireAt && v && v.heat > 0.05)
       L.push([
-        b.cx + p.fireAt[0],
-        b.y + p.fireAt[1] + 0.3,
-        b.cz + p.fireAt[2] + 0.5,
+        building.cx + p.fireAt[0],
+        building.y + p.fireAt[1] + 0.3,
+        building.cz + p.fireAt[2] + 0.5,
         v.heat * (6 + sky.night * 12) * flick,
         '#ff7a2c',
       ]);
-    if (b.type === 'hearth' && sky.night > 0.05)
-      L.push([b.cx + 1, b.y + 1.6, b.z + 0.6, sky.night * 9, '#ffb060']);
-    if (b.type === 'lantern' && state.won) L.push([b.cx, b.y + 9, b.cz + 1, 160, '#ffcf80']);
+    if (building.type === 'hearth' && sky.night > 0.05)
+      L.push([building.cx + 1, building.y + 1.6, building.z + 0.6, sky.night * 9, '#ffb060']);
+    if (building.type === 'lantern' && state.won)
+      L.push([building.cx, building.y + 9, building.cz + 1, 160, '#ffcf80']);
   }
   if (sky.night > 0.05)
-    for (const f of state.folk)
-      if (!f.inside && f.body && sees(f.x, f.y, f.z))
+    for (const person of state.folk)
+      if (!person.inside && person.body && sees(person.x, person.y, person.z))
         L.push([
-          f.body.x + Math.cos(f.body.yaw) * 0.3,
-          f.body.y + 1,
-          f.body.z - Math.sin(f.body.yaw) * 0.3,
+          person.body.x + Math.cos(person.body.yaw) * 0.3,
+          person.body.y + 1,
+          person.body.z - Math.sin(person.body.yaw) * 0.3,
           sky.night * 2.6,
           '#ffae5c',
         ]);

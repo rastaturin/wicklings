@@ -2,10 +2,13 @@ import { clamp } from '../util/math.js';
 import { state } from './state.js';
 
 /** @type {(f: Folk) => boolean} */
-export const isInDark = (f) =>
+export const isInDark = (person) =>
   nightLevel() > 0.5 &&
-  !state.builds.some(
-    (b) => (b.type === 'lamp' || b.type === 'hearth') && b.done && Math.hypot(b.x - f.x, b.z - f.z) < 9.5,
+  !state.buildings.some(
+    (building) =>
+      (building.type === 'lamp' || building.type === 'hearth') &&
+      building.done &&
+      Math.hypot(building.x - person.x, building.z - person.z) < 9.5,
   );
 
 export const nightLevel = () =>

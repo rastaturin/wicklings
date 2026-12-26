@@ -24,7 +24,7 @@ test('with every shelf bare, a first pick can still be made', () => {
   newGame();
   store({});
   plan('wood', 46, 86);
-  assert.ok(play(600, () => state.builds.some((b) => b.type === 'wood' && b.done)));
+  assert.ok(play(600, () => state.buildings.some((b) => b.type === 'wood' && b.done)));
   const bench = plan('bench', 70, 74);
   assert.ok(play(600, () => bench.done));
   bench.queue.push('pick1');

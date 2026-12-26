@@ -54,7 +54,7 @@ export const plan = (type, x = 60, z = 90) => placeBuilding(type, findPlace(type
 export function ready(type, x = 60, z = 90) {
   const b = plan(type, x, z);
   b.done = true;
-  b.prog = 1;
+  b.progress = 1;
   if (type === 'mine') deepenQuarry(b);
   return b;
 }

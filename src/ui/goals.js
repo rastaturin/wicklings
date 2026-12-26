@@ -13,11 +13,11 @@ export function showGoal() {
   goal = GOALS.indexOf(g);
   let d = g.d;
   if (!d) {
-    const l = state.builds.find((b) => b.type === 'lantern');
+    const building = state.buildings.find((building) => building.type === 'lantern');
     d =
       'Bring ' +
-      Object.keys(l.need)
-        .map((r) => `${l.stock[r] || 0}/${l.need[r]} ${GOODS[r].toLowerCase()}`)
+      Object.keys(building.need)
+        .map((good) => `${building.stock[good] || 0}/${building.need[good]} ${GOODS[good].toLowerCase()}`)
         .join(', ') +
       '.' +
       (state.made.lens ? '' : ' The lens needs glass, melted from beach sand.');
