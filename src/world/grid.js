@@ -36,11 +36,9 @@ export function resetGround() {
   groundChanged();
 }
 
-export const distanceCache = new Map();
-
+/** Has to be called after any change to the ground, bridges, ladders or what stands in the way */
 export function groundChanged() {
   terrain.version++;
-  distanceCache.clear();
 }
 
 /** @type {(i: number) => number} */

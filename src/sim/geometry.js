@@ -1,15 +1,14 @@
 import { canStand } from '../world/grid.js';
-import { ix } from '../world/map.js';
-import { distancesFrom } from '../world/paths.js';
+import { isConnected } from '../world/paths.js';
 import { random } from './random.js';
 import { hearth } from './state.js';
 
 /** @type {(a: Cell, b: Cell) => number} */
 export const distance = (a, b) => Math.hypot(a.c - b.c, a.r - b.r);
 /** @type {(f: Cell, p: Cell) => boolean} */
-export const canReach = (f, p) => distancesFrom(p.c, p.r)[ix(f.c, f.r)] >= 0;
+export const canReach = (f, p) => isConnected(f, p);
 /** @type {(p: Cell) => boolean} */
-export const isHome = (p) => distancesFrom(hearth().c, hearth().r)[ix(p.c, p.r)] >= 0;
+export const isHome = (p) => isConnected(p, hearth());
 
 // The first open cell beside something, nearest its south-east, and the way to turn once there
 /**
