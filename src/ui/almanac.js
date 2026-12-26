@@ -89,7 +89,7 @@ function drawAlmanac() {
     h = '';
   if (kind === 'good') {
     t = `<img src="${goodPic[id]}" alt="">${GOODS[id]}`;
-    const recipe = RECIPES.find((recipe) => recipe.id === id),
+    const recipe = RECIPES.find((other) => other.id === id),
       building = recipe && stationFor(id);
     h =
       `<p>${ABOUT[id]}</p>${flowText(id)}` +
@@ -130,7 +130,7 @@ function drawAlmanac() {
       );
   }
   if (kind === 'trade') {
-    const building = state.buildings.find((building) => building.type === 'dock' && building.done),
+    const building = state.buildings.find((other) => other.type === 'dock' && other.done),
       q = building ? building.orders : {};
     t = `<img src="${coinPic}" alt="">River trade`;
     h = building
@@ -197,7 +197,7 @@ $('#alm').onclick = (e) => {
     goLook(86, 84, 24);
     return;
   }
-  const building = state.buildings.find((building) => building.type === 'dock' && building.done),
+  const building = state.buildings.find((other) => other.type === 'dock' && other.done),
     r = d.sell || d.buy;
   if (r && building) {
     const n = (building.orders[r] || 0) + (d.sell ? -1 : 1);

@@ -10,6 +10,58 @@ export const add = (o, r, n) => {
   o[r] = (o[r] || 0) + n;
 };
 
+/** @type {(good: string) => number} */
+export const inStore = (good) => hearth().stock[good] || 0;
+
+/** @type {(goods: Goods) => number} */
+export const sumOf = (goods) => Object.values(goods).reduce((sum, n) => sum + n, 0);
+
+/* ---------- goods that somebody is about to use ---------- */
+
+/** @type {(site: Site, goods: Goods) => boolean} */
+export const hasAll = (site, goods) =>
+  Object.keys(goods).every((good) => available(site, good) >= goods[good]);
+
+/**
+ * Promises goods to a task, so that nobody else takes them
+ * @param {Site} site
+ * @param {Goods} goods
+ */
+export function reserve(site, goods) {
+  for (const good in goods) add(site.reserved, good, goods[good]);
+}
+
+/**
+ * Gives back what reserve() promised
+ * @param {Site} site
+ * @param {Goods} goods
+ */
+export function release(site, goods) {
+  for (const good in goods) add(site.reserved, good, -goods[good]);
+}
+
+/**
+ * Takes away what reserve() promised, to be carried or worn
+ * @param {Site} site
+ * @param {Goods} goods
+ */
+export function takeOut(site, goods) {
+  release(site, goods);
+  for (const good in goods) add(site.stock, good, -goods[good]);
+}
+
+/**
+ * Takes away what reserve() promised, for good
+ * @param {Site} site
+ * @param {Goods} goods
+ */
+export function useUp(site, goods) {
+  takeOut(site, goods);
+  for (const good in goods) recordFlow(good, -goods[good]);
+}
+
+/* ---------- what was made and used ---------- */
+
 // A running record of what was made and used over the last day, in ten slices
 /**
  * @param {string} good

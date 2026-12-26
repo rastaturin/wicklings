@@ -2,52 +2,73 @@ import { PICK } from '../data/goods.js';
 import { emit } from './events.js';
 import { canReach } from './geometry.js';
 import { hearth } from './state.js';
-import { add, available, recordFlow } from './stock.js';
+import { available, recordFlow, release, reserve, takeOut } from './stock.js';
 
-/** @type {(tier: number) => number} */
+/**
+ * The simplest pick in store that is good enough, or 0
+ * @type {(tier: number) => number}
+ */
 export const pickIn = (tier) => {
   for (let k = Math.max(1, tier); k <= 3; k++) if (available(hearth(), 'pick' + k) > 0) return k;
   return 0;
 };
 
-/** @type {(f?: Folk) => number} */
+/** The best pick in store, or 0 */
+export const bestPickInStore = () => [3, 2, 1].find((k) => available(hearth(), 'pick' + k) > 0) || 0;
+
+/** @type {(person?: Folk) => number} */
 export const tierOf = (person) => (person && person.pick ? person.pick.t : 0);
 
 /**
+ * Sends somebody to the hearth for a tool
  * @param {Folk} person
- * @param {number} tier
- * @param {() => void} [then]
- * @returns {boolean}
+ * @param {string} good
+ * @param {string} says
+ * @param {() => void} onTake
+ * @param {() => void} [onDrop]
+ * @returns {boolean} whether they can get there
  */
-export function fetchPick(person, tier, then) {
-  // the steps to swap for a good enough pick at the hearth
-  const k = pickIn(tier);
-  if (!k || !canReach(person, hearth())) return false;
-  const good = 'pick' + k,
-    home = hearth();
-  add(home.reserved, good, 1);
+function fetchTool(person, good, says, onTake, onDrop) {
+  const home = hearth();
+  if (!canReach(person, home)) return false;
+  reserve(home, { [good]: 1 });
   let took = false;
   person.task = {
     refs: [],
-    says: 'Fetching a ' + PICK[k].n,
+    says,
     undo() {
-      if (!took) add(home.reserved, good, -1);
-      then && then();
+      if (!took) release(home, { [good]: 1 });
+      onDrop?.();
     },
     steps: [
       { go: home },
       {
         do() {
           took = true;
-          add(home.reserved, good, -1);
-          add(home.stock, good, -1);
-          person.pick = { t: k, n: PICK[k].uses };
-          then && then();
+          takeOut(home, { [good]: 1 });
+          onTake();
         },
       },
     ],
   };
   return true;
+}
+
+/**
+ * Somebody goes to swap for a good enough pick
+ * @param {Folk} person
+ * @param {number} tier
+ * @param {() => void} [then] called when they have it, and when they give up
+ * @returns {boolean}
+ */
+export function fetchPick(person, tier, then) {
+  const k = pickIn(tier);
+  if (!k) return false;
+  const take = () => {
+    person.pick = { t: k, n: PICK[k].uses };
+    then?.();
+  };
+  return fetchTool(person, 'pick' + k, 'Fetching a ' + PICK[k].n, take, then);
 }
 
 /**
@@ -62,34 +83,15 @@ export function wearPick(person, n) {
 }
 
 /**
+ * Somebody goes for a tool that wears out with use
  * @param {Folk} person
- * @param {'axe' | 'hammer' | 'scythe'} g
+ * @param {'axe' | 'hammer' | 'scythe'} tool
  * @param {number} uses
  * @returns {boolean}
  */
-export function takeGear(person, g, uses) {
-  const home = hearth();
-  if (!canReach(person, home)) return false;
-  add(home.reserved, g, 1);
-  let took = false;
-  person.task = {
-    refs: [],
-    says: 'Fetching ' + (g === 'axe' ? 'an axe' : 'a ' + g),
-    undo() {
-      if (!took) add(home.reserved, g, -1);
-    },
-    steps: [
-      { go: home },
-      {
-        do() {
-          took = true;
-          add(home.reserved, g, -1);
-          add(home.stock, g, -1);
-          recordFlow(g, -1);
-          person[g] = uses;
-        },
-      },
-    ],
-  };
-  return true;
+export function takeGear(person, tool, uses) {
+  return fetchTool(person, tool, 'Fetching ' + (tool === 'axe' ? 'an axe' : 'a ' + tool), () => {
+    recordFlow(tool, -1);
+    person[tool] = uses;
+  });
 }

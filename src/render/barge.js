@@ -75,7 +75,7 @@ export const bargeMesh = (() => {
 })();
 
 export function sailBarge() {
-  const building = state.buildings.find((building) => building.type === 'dock' && building.done);
+  const building = state.buildings.find((other) => other.type === 'dock' && other.done);
   let away = 1;
   if (building) {
     if (state.boat.on > 0) away = 0;

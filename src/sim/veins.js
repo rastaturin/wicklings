@@ -2,7 +2,7 @@ import { CLAY, MATERIALS, SOIL, STONE } from '../data/materials.js';
 import { ground, groundChanged, mat, setGround, wear } from '../world/grid.js';
 import { inside, ix } from '../world/map.js';
 import { HOLLOW } from '../world/shape.js';
-import { plot } from './buildings.js';
+import { plot } from './plot.js';
 import { add } from './stock.js';
 
 // What a quarry standing here could bring up: material -> share

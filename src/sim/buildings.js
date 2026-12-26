@@ -15,7 +15,8 @@ import {
 import { inside, ix } from '../world/map.js';
 import { puff } from './effects.js';
 import { distance } from './geometry.js';
-import { deposits, veinNames } from './quarry.js';
+import { plot } from './plot.js';
+import { deposits, veinNames } from './veins.js';
 import { hearth, state } from './state.js';
 import { add, recordFlow } from './stock.js';
 
@@ -71,16 +72,6 @@ export function addBuilding(type, c, r, done) {
   state.buildings.push(b);
   return b;
 }
-
-/** @type {(type: string, c: number, r: number) => [i: number, c: number, r: number][]} */
-export const plot = (type, c, r) => {
-  const { w, d } = BUILDINGS[type],
-    a = c - (w >> 1);
-  /** @type {[number, number, number][]} */
-  const o = [];
-  for (let j = r - d; j < r; j++) for (let i = a; i < a + w; i++) o.push([ix(i, j), i, j]);
-  return o;
-};
 
 /**
  * @param {string} type
@@ -187,9 +178,7 @@ export function removeBuilding(building) {
  */
 export function dropGood(c, r, k, n) {
   // onto the nearest heap, or a new one
-  let building = state.buildings.find(
-    (building) => building.type === 'pile' && distance(building, { c, r }) < 7,
-  );
+  let building = state.buildings.find((other) => other.type === 'pile' && distance(other, { c, r }) < 7);
   if (!building) building = addBuilding('pile', c, r, true);
   add(building.stock, k, n);
   recordFlow(k, n);

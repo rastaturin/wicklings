@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { importOldSave, loadSave, makeSave } from '../src/sim/save.js';
+import { importOldSave } from '../src/sim/old-save.js';
+import { loadSave, makeSave } from '../src/sim/save.js';
 import { ground } from '../src/world/grid.js';
 import { give, hearth, newGame, plan, play, ready, startTrail, state } from './helpers.js';
 

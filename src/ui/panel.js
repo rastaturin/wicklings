@@ -4,11 +4,11 @@ import { MATERIALS } from '../data/materials.js';
 import { RANKS, TRADES } from '../data/people.js';
 import { recipeFor } from '../data/recipes.js';
 import { removeBuilding } from '../sim/buildings.js';
-import { craftList } from '../sim/crafting.js';
+import { craftList } from '../sim/craft-list.js';
 import { rank } from '../sim/folk.js';
 import { assign, crewOf } from '../sim/jobs.js';
 import { bedOf } from '../sim/needs.js';
-import { veinGood, veinTier } from '../sim/quarry.js';
+import { veinGood, veinTier } from '../sim/veins.js';
 import { hearth, state } from '../sim/state.js';
 import { buildingStatus } from '../sim/status.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
@@ -114,7 +114,7 @@ export function drawPanel() {
     if (o.type === 'dock' && o.done)
       h += `<p>${state.coins} coins. ${state.boat.on > 0 ? 'The barge is here.' : `Next barge in ${Math.max(0, Math.ceil(state.boat.t / 5) * 5)} seconds.`}</p><button class="btn go" data-page="trade">Trade</button> `;
     if (o.done && (spec.station || o.type === 'hearth')) {
-      const l = craftList().filter((m) => m.b === o);
+      const l = craftList().filter((m) => m.building === o);
       h += `<h3>Being made here</h3>${l.length ? l.map((m) => `<div class="job ${m.state}"><i class="ring" ${ring(Math.round(m.part * 20) / 20)}><img src="${goodPic[m.id]}" alt=""></i><span><b>${oneName(recipeFor(m.id))}</b><small>${m.text}</small></span></div>`).join('') : '<p>Nothing at the moment.</p>'}`;
     }
     if (o.done && spec.job) {

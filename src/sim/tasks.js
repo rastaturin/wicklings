@@ -1,8 +1,20 @@
 import { hearth } from './state.js';
 import { add } from './stock.js';
 
-/* A task is a list of steps: {go}, {work, act}, {do}, {site}, {trail}. */
 /**
+ * Goes on to the next step, or is done
+ * @param {Folk} person
+ * @param {Task} task
+ */
+export function finishStep(person, task) {
+  task.steps.shift();
+  if (task.steps.length) return;
+  person.task = null;
+  person.wait = 0;
+}
+
+/**
+ * Gives up what somebody is doing. What they carry goes to the hearth.
  * @param {Folk} person
  */
 export function dropTask(person) {

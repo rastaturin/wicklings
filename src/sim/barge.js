@@ -17,7 +17,7 @@ export const buyAt = (good) => Math.ceil(PRICE[good] * marketRate(good) * 1.4) +
  * @param {number} dt
  */
 export function updateBarge(dt) {
-  const building = state.buildings.find((building) => building.type === 'dock' && building.done);
+  const building = state.buildings.find((other) => other.type === 'dock' && other.done);
   state.boat.t -= dt;
   if (state.boat.on > 0) {
     state.boat.on -= dt;

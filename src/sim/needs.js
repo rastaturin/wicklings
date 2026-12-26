@@ -4,7 +4,7 @@ import { nearestStandable } from '../world/paths.js';
 import { nightLevel } from './daylight.js';
 import { canReach, isHome } from './geometry.js';
 import { hearth, state } from './state.js';
-import { add, available, recordFlow } from './stock.js';
+import { add, available, recordFlow, release, reserve, useUp } from './stock.js';
 
 /* ---------- eating and sleeping ---------- */
 /**
@@ -23,120 +23,150 @@ export function bedOf(person) {
   return hearth();
 }
 
+const HUNGRY = 0.4;
+const TIRED = 0.25;
+const TIRED_AT_NIGHT = 0.55;
+
 /**
+ * Sends somebody to eat or to sleep, if it is time
  * @param {Folk} person
  * @returns {boolean}
  */
 export function meetNeeds(person) {
-  const home = hearth();
-  if (person.food < 0.4 && canReach(person, home)) {
-    const good = ['bread', 'berry'].find((good) => available(home, good) > 0);
-    if (good) {
-      add(home.reserved, good, 1);
-      let took = false;
-      person.task = {
-        refs: [],
-        says: 'Going for a meal',
-        undo() {
-          if (!took) add(home.reserved, good, -1);
-        },
-        steps: [
-          { go: home },
-          {
-            do() {
-              took = true;
-              add(home.reserved, good, -1);
-              add(home.stock, good, -1);
-              recordFlow(good, -1);
-              person.snack = good;
-              if (person.task) person.task.says = 'Eating ' + GOODS[good].toLowerCase();
-            },
-          },
-          { work: 3, act: 'eat' },
-          {
-            do() {
-              person.food = Math.min(1, person.food + MEAL[good]);
-              person.snack = null;
-            },
-          },
-        ],
-      };
-      return true;
-    }
-  }
-  if (person.rest < 0.25 || (nightLevel() > 0.6 && person.rest < 0.55)) {
-    let building = bedOf(person);
-    if (!canReach(person, building)) building = home;
-    if (!canReach(person, building)) return false;
-    person.task = {
-      refs: [building],
-      says: 'Going to bed',
-      undo() {
-        person.inside = null;
-      },
-      steps: [
-        { go: building },
-        {
-          do() {
-            person.inside = building;
-            if (person.task) person.task.says = 'Asleep';
-            state.firewoodOwed += building.type === 'house' ? 0.15 : 0.3;
-            person.cold = false;
-            if (state.firewoodOwed >= 1) {
-              if (available(home, 'firewood') > 0) {
-                state.firewoodOwed -= 1;
-                add(home.stock, 'firewood', -1);
-                recordFlow('firewood', -1);
-              } else person.cold = true;
-            }
-          },
-        },
-        { work: 24, act: 'sleep' },
-        {
-          do() {
-            person.inside = null;
-            person.rest = person.cold ? 0.6 : 1;
-            state.firewoodOwed = Math.min(state.firewoodOwed, 3);
-          },
-        },
-      ],
-    };
-    return true;
-  }
-  return false;
+  if (person.food < HUNGRY && goEat(person)) return true;
+  const tired = person.rest < TIRED || (nightLevel() > 0.6 && person.rest < TIRED_AT_NIGHT);
+  return tired && goSleep(person);
 }
-
-export const campfire = () => ({ x: hearth().x - 5, z: hearth().z + 1.5 }); // the campfire, where everybody waits
 
 /**
  * @param {Folk} person
+ * @returns {boolean}
+ */
+function goEat(person) {
+  const home = hearth(),
+    meal = ['bread', 'berry'].find((good) => available(home, good) > 0);
+  if (!meal || !canReach(person, home)) return false;
+  reserve(home, { [meal]: 1 });
+  let took = false;
+  /** @type {Task} */
+  const task = {
+    refs: [],
+    says: 'Going for a meal',
+    undo() {
+      if (!took) release(home, { [meal]: 1 });
+    },
+    steps: [
+      { go: home },
+      {
+        do() {
+          took = true;
+          useUp(home, { [meal]: 1 });
+          person.snack = meal;
+          task.says = 'Eating ' + GOODS[meal].toLowerCase();
+        },
+      },
+      { work: 3, act: 'eat' },
+      {
+        do() {
+          person.food = Math.min(1, person.food + MEAL[meal]);
+          person.snack = null;
+        },
+      },
+    ],
+  };
+  person.task = task;
+  return true;
+}
+
+/**
+ * @param {Folk} person
+ * @returns {boolean}
+ */
+function goSleep(person) {
+  const place = [bedOf(person), hearth()].find((building) => canReach(person, building));
+  if (!place) return false;
+  /** @type {Task} */
+  const task = {
+    refs: [place],
+    says: 'Going to bed',
+    undo() {
+      person.inside = null;
+    },
+    steps: [
+      { go: place },
+      {
+        do() {
+          person.inside = place;
+          task.says = 'Asleep';
+          person.cold = !heatFor(place);
+        },
+      },
+      { work: 24, act: 'sleep' },
+      {
+        do() {
+          person.inside = null;
+          person.rest = person.cold ? 0.6 : 1;
+          state.firewoodOwed = Math.min(state.firewoodOwed, 3);
+        },
+      },
+    ],
+  };
+  person.task = task;
+  return true;
+}
+
+/**
+ * Burns firewood for one sleeper, less in a brick house. False when there is none left.
+ * @param {Building} place
+ * @returns {boolean}
+ */
+function heatFor(place) {
+  state.firewoodOwed += place.type === 'house' ? 0.15 : 0.3;
+  if (state.firewoodOwed < 1) return true;
+  if (available(hearth(), 'firewood') <= 0) return false;
+  state.firewoodOwed -= 1;
+  add(hearth().stock, 'firewood', -1);
+  recordFlow('firewood', -1);
+  return true;
+}
+
+/** The campfire, where everybody waits */
+export const campfire = () => ({ x: hearth().x - 5, z: hearth().z + 1.5 });
+
+/**
+ * Nobody marches off: with nothing to do they go home and sit by the fire
+ * @param {Folk} person
  */
 export function restByFire(person) {
-  // nobody marches off: with nothing to do they go home and sit by the fire
+  const seat = seatFor(person);
+  if (!seat || !canReach(person, seat)) {
+    const says = isHome(person) ? 'Resting' : 'Waiting for a trail home';
+    person.task = { idle: true, refs: [], says, steps: [{ work: 1.5, act: 'sit' }] };
+    return;
+  }
+  const isThere = person.c === seat.c && person.r === seat.r,
+    sit = { work: 2.5, act: 'sit', at: campfire() };
+  person.task = {
+    idle: true,
+    refs: [],
+    says: 'Resting by the fire',
+    steps: isThere ? [sit] : [{ go: seat }, sit],
+  };
+}
+
+/**
+ * Everybody has a place of their own: eight in the first ring, fourteen in the next
+ * @param {Folk} person
+ * @returns {Cell | null}
+ */
+function seatFor(person) {
   const i = state.folk.indexOf(person),
-    F = campfire(),
-    n = i < 8 ? 8 : 14,
-    a = ((i % n) / n) * 6.283 + 0.5,
-    d = i < 8 ? 2 : 3.4,
-    seat = nearestStandable(F.x + Math.cos(a) * d, F.z + Math.sin(a) * d, 1.5);
-  if (seat && canReach(person, seat))
-    person.task = {
-      idle: true,
-      refs: [],
-      says: 'Resting by the fire',
-      steps: [
-        ...(person.c !== seat.c || person.r !== seat.r ? [{ go: seat }] : []),
-        { work: 2.5, act: 'sit', at: F },
-      ],
-    };
-  else
-    person.task = {
-      idle: true,
-      refs: [],
-      says: isHome(person) ? 'Resting' : 'Waiting for a trail home',
-      steps: [{ work: 1.5, act: 'sit' }],
-    };
+    fire = campfire(),
+    seats = i < 8 ? 8 : 14,
+    far = i < 8 ? 2 : 3.4,
+    angle = ((i % seats) / seats) * 6.283 + 0.5;
+  return nearestStandable(fire.x + Math.cos(angle) * far, fire.z + Math.sin(angle) * far, 1.5);
 }
 
 export const bedCount = () =>
-  state.buildings.reduce((n, building) => n + ((building.done && BUILDINGS[building.type].beds) || 0), 0);
+  state.buildings.reduce((sum, b) => sum + ((b.done && BUILDINGS[b.type].beds) || 0), 0);

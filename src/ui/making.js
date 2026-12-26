@@ -1,6 +1,6 @@
 import { GOODS } from '../data/goods.js';
 import { recipeFor } from '../data/recipes.js';
-import { craftList } from '../sim/crafting.js';
+import { craftList } from '../sim/craft-list.js';
 import { $ } from '../util/dom.js';
 import { openBook } from './craft-book.js';
 import { goodPic } from './pictures.js';
@@ -15,7 +15,7 @@ export const ring = (p) => `style="background:conic-gradient(var(--sun) ${Math.r
 export function makeList() {
   // the short list that is always on screen
   const l = craftList(),
-    key = l.map((m) => m.b.id + m.id + m.i + m.state + m.text).join('|'),
+    key = l.map((m) => m.building.id + m.id + m.place + m.state + m.text).join('|'),
     e = $('#make');
   if (key !== makeAt) {
     makeAt = key;

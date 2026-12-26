@@ -5,7 +5,7 @@ import { emit } from '../sim/events.js';
 import { rank } from '../sim/folk.js';
 import { assign, crewOf, jobName } from '../sim/jobs.js';
 import { bedCount } from '../sim/needs.js';
-import { veinNames } from '../sim/quarry.js';
+import { veinNames } from '../sim/veins.js';
 import { state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { closeAll } from './craft-book.js';
@@ -92,8 +92,8 @@ export function jobCards(f) {
 }
 
 export function giveJob(id, key) {
-  const person = state.folk.find((person) => person.id === +id),
-    building = state.buildings.find((building) => building.id === +key);
+  const person = state.folk.find((other) => other.id === +id),
+    building = state.buildings.find((other) => other.id === +key);
   if (!person) return;
   const before = building && crewOf(building).length > 1 ? crewOf(building).slice() : null;
   assign(person, building || key);
@@ -159,7 +159,7 @@ $('#ppl').onclick = (e) => {
     drawPeople();
   }
   if (d.find) {
-    const person = state.folk.find((person) => person.id === +d.find);
+    const person = state.folk.find((other) => other.id === +d.find);
     $('#ppl').hidden = true;
     ui.picked = { kind: 'folk', o: person };
     goLook(person.x, person.z, 15);

@@ -13,7 +13,7 @@ export function showGoal() {
   goal = GOALS.indexOf(g);
   let d = g.d;
   if (!d) {
-    const building = state.buildings.find((building) => building.type === 'lantern');
+    const building = state.buildings.find((other) => other.type === 'lantern');
     d =
       'Bring ' +
       Object.keys(building.need)

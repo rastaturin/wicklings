@@ -27,3 +27,17 @@ export function puff(x, y, z, n, col, w = 1) {
       col,
     });
 }
+
+/**
+ * @param {number} dt
+ */
+export function moveParticles(dt) {
+  for (const speck of state.particles) {
+    speck.t -= dt * 1.1;
+    speck.x += speck.vx * dt;
+    speck.y += speck.vy * dt;
+    speck.z += speck.vz * dt;
+    speck.vy -= 4 * dt;
+  }
+  state.particles = state.particles.filter((speck) => speck.t > 0);
+}

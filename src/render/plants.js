@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COAL, GRANITE, ORE, SOIL, STONE } from '../data/materials.js';
-import { plot } from '../sim/buildings.js';
+import { plot } from '../sim/plot.js';
 import { state } from '../sim/state.js';
 import { TAU, hash, valueNoise } from '../util/math.js';
 import { deck, landAt, mat, wear } from '../world/grid.js';

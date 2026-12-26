@@ -1,7 +1,9 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { RECIPES, recipeFor } from '../data/recipes.js';
-import { cancelCraft, craftList, planMissingParts, stationFor } from '../sim/crafting.js';
+import { craftList } from '../sim/craft-list.js';
+import { cancelCraft, stationFor } from '../sim/crafting.js';
+import { planMissingParts } from '../sim/missing-parts.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { closePage, openPage } from './almanac.js';
@@ -19,15 +21,15 @@ export function drawBook() {
   if ($('#book').hidden) return;
   const store = hearth().stock,
     l = craftList();
-  let h = `<section class="now"><h3>Being made now</h3>${l.length ? l.map((m) => `<div class="job ${m.state}"><i class="ring" ${ring(Math.round(m.part * 20) / 20)}><img src="${goodPic[m.id]}" alt=""></i><span><b>${oneName(recipeFor(m.id))}</b><small>${BUILDINGS[m.b.type].name}. ${m.text}</small></span><button data-stop="${m.b.id}:${m.i}" aria-label="Cancel ${oneName(recipeFor(m.id))}">Cancel</button></div>`).join('') : '<p>Nothing yet. Tap Make on anything below and a free helper will start on it.</p>'}</section>`;
+  let h = `<section class="now"><h3>Being made now</h3>${l.length ? l.map((m) => `<div class="job ${m.state}"><i class="ring" ${ring(Math.round(m.part * 20) / 20)}><img src="${goodPic[m.id]}" alt=""></i><span><b>${oneName(recipeFor(m.id))}</b><small>${BUILDINGS[m.building.type].name}. ${m.text}</small></span><button data-stop="${m.building.id}:${m.place}" aria-label="Cancel ${oneName(recipeFor(m.id))}">Cancel</button></div>`).join('') : '<p>Nothing yet. Tap Make on anything below and a free helper will start on it.</p>'}</section>`;
   for (const [at, title] of [
     ['hearth', 'By hand, at the hearth'],
     ['bench', 'Workbench'],
     ['kiln', 'Kiln'],
     ['forge', 'Smithy'],
   ]) {
-    const building = state.buildings.find((building) => building.type === at && building.done),
-      soon = state.buildings.some((building) => building.type === at);
+    const building = state.buildings.find((other) => other.type === at && other.done),
+      soon = state.buildings.some((other) => other.type === at);
     h +=
       `<section><h3>${title}${building ? '' : soon ? '<small>Being built</small>' : `<button class="btn" data-build="${at}">Build one first</button>`}</h3><div class="cards">` +
       RECIPES.filter((recipe) => recipe.at === at)
@@ -84,7 +86,7 @@ $('#book').onclick = (e) => {
   }
   if (d.stop) {
     const [id, i] = d.stop.split(':'),
-      building = state.buildings.find((building) => building.id === +id);
+      building = state.buildings.find((each) => each.id === +id);
     if (building) cancelCraft(building, i === 'now' ? 'now' : +i);
   }
   const other = stationFor(d.make || d.keep || 'plank');

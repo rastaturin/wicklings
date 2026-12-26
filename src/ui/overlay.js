@@ -4,10 +4,10 @@ import { cam, sees, toScreen, view } from '../render/camera.js';
 import { ellipse, poly, roundRect } from '../render/canvas.js';
 import { drawGood } from '../render/good-icons.js';
 import { pen } from '../render/screen.js';
-import { craftList } from '../sim/crafting.js';
+import { craftList } from '../sim/craft-list.js';
 import { isHome } from '../sim/geometry.js';
 import { jobName } from '../sim/jobs.js';
-import { veinTier } from '../sim/quarry.js';
+import { veinTier } from '../sim/veins.js';
 import { hearth, state } from '../sim/state.js';
 import { trailLacks, trailTip } from '../sim/trails.js';
 import { $ } from '../util/dom.js';
@@ -140,7 +140,7 @@ export function overlay() {
     pen.stroke();
   }
   const busy = new Map();
-  for (const m of craftList()) if (!busy.has(m.b)) busy.set(m.b, m);
+  for (const m of craftList()) if (!busy.has(m.building)) busy.set(m.building, m);
   for (const building of state.buildings) {
     if (!sees(building.cx, building.y, building.cz, 5)) continue;
     const p = toScreen(

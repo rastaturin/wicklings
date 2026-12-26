@@ -191,8 +191,31 @@ interface Task {
   /** gives back what the task had reserved, if it is dropped */
   undo?: () => void;
   idle?: boolean;
-  twig?: boolean;
+  /** picking up wood or stones; one person at a time does that */
+  gathers?: boolean;
   craft?: Building;
+}
+
+/** One kind of work at a workplace: a module in src/sim/work/ */
+interface Work {
+  /** Gives the person their next round of work. False when there is nothing to do or they cannot get there. */
+  startWork(person: Folk, building: Building): boolean;
+  /** Whether the village has enough of what is made here. With a share of 0.7, whether it has 70% of enough. */
+  hasPlenty(building: Building, share: number): boolean;
+}
+
+/** Something ordered or being made, for the lists on screen */
+interface CraftEntry {
+  building: Building;
+  /** the good */
+  id: string;
+  /** the place in the queue, or 'now' */
+  place: number | 'now';
+  /** how far it is, 0 to 1 */
+  part: number;
+  state: 'work' | 'wait' | 'next' | 'short';
+  /** what is going on, for the player */
+  text: string;
 }
 
 interface Folk extends Cell {

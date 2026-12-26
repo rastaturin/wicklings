@@ -2,8 +2,9 @@
 import { updateWorld } from '../src/sim/update.js';
 import { newWorld } from '../src/sim/new-world.js';
 import { hearth, state } from '../src/sim/state.js';
-import { addBuilding, canBuild, placeBuilding, plot } from '../src/sim/buildings.js';
-import { deepenQuarry } from '../src/sim/quarry.js';
+import { addBuilding, canBuild, placeBuilding } from '../src/sim/buildings.js';
+import { plot } from '../src/sim/plot.js';
+import { deepenQuarry } from '../src/sim/veins.js';
 import { addTrail } from '../src/sim/trails.js';
 import { distancesFrom } from '../src/world/paths.js';
 import { planTrail } from '../src/world/trail-plan.js';

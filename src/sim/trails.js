@@ -1,8 +1,9 @@
 import { MATERIALS } from '../data/materials.js';
 import { mat } from '../world/grid.js';
 import { cellsToCut } from '../world/trail-plan.js';
+import { emit } from './events.js';
 import { hearth, state } from './state.js';
-import { add } from './stock.js';
+import { add, recordFlow } from './stock.js';
 import { pickIn, tierOf } from './tools.js';
 
 /**
@@ -35,10 +36,41 @@ export function addTrail(plan) {
 /**
  * @param {Trail} trail
  */
-export function refund(trail) {
+function refund(trail) {
   const store = hearth().stock;
   add(store, 'plank', Math.max(0, (trail.stock.plank || 0) - trail.used));
   add(store, 'ladder', Math.max(0, (trail.stock.ladder || 0) - trail.usedL));
+}
+
+/**
+ * @param {Trail} trail
+ */
+export function finishTrail(trail) {
+  state.trails = state.trails.filter((other) => other !== trail);
+  refund(trail);
+  emit('say', 'Trail finished');
+  emit('sound', 'done');
+}
+
+/**
+ * Two planks bridge three cells
+ * @param {Trail} trail
+ */
+export function usePlank(trail) {
+  trail.laid++;
+  const used = Math.ceil(trail.laid / 1.5);
+  if (used === trail.used) return;
+  recordFlow('plank', trail.used - used);
+  trail.used = used;
+}
+
+/**
+ * @param {Trail} trail
+ * @param {number} n
+ */
+export function useRungs(trail, n) {
+  trail.usedL += n;
+  recordFlow('ladder', -n);
 }
 
 /**
