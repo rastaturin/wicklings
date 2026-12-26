@@ -29,6 +29,12 @@ export function keepSaying(text) {
   ui.toastT = 1e9;
 }
 
+export function fadeMessage(dt) {
+  if (ui.toastT > 1e8) return;
+  ui.toastT -= dt;
+  if (ui.toastT <= 0) $('#tip').hidden = true;
+}
+
 on('say', (m) => {
   if (!ui.tool) say(m);
 });

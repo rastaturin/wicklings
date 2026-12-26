@@ -124,24 +124,55 @@ export const HIP = 0.9;
 export const UPPER = 0.29;
 export const FORE = 0.27;
 export const SPINE = 0.5;
-const kinds = {};
+const hide = '#4a3322'; // belts and boots
+const bodies = {};
 
-export function body(n) {
-  // the parts of one person, by how they look
-  if (kinds[n]) return kinds[n];
+/** How the nth person looks */
+function lookOf(n) {
   const woman = n % 2 === 1,
-    skin = SKIN[(n * 5 + 1) % 4],
-    hair = n % 9 === 6 ? HAIR[4] : HAIR[[1, 2, 0, 5, 3][n % 5]],
-    [topC, over, legC] = DRESS[n % 9].map((k) => CLOTH[k]),
-    stout = [1, 0.95, 1.1, 1, 0.93, 1.05, 0.97][(n * 3) % 7],
-    hide = '#4a3322',
-    b = { woman, tall: [1, 0.95, 1.03, 0.94, 0.99, 0.97, 1.02][n % 7] },
-    s = stout;
-  // torso, from the hips at 0 to the collar; a waistcoat or bodice over the shirt
-  const vest = over,
-    sh = woman ? 0.165 : 0.195,
-    bust = woman ? 0.125 : 0.118;
-  b.torso = fuse([
+    [shirt, over, legs] = DRESS[n % 9].map((name) => CLOTH[name]);
+  return {
+    n,
+    woman,
+    skin: SKIN[(n * 5 + 1) % 4],
+    hair: n % 9 === 6 ? HAIR[4] : HAIR[[1, 2, 0, 5, 3][n % 5]],
+    topC: shirt,
+    vest: over,
+    legC: legs,
+    /** how broad they are */
+    s: [1, 0.95, 1.1, 1, 0.93, 1.05, 0.97][(n * 3) % 7],
+    /** half the width of the shoulders */
+    sh: woman ? 0.165 : 0.195,
+  };
+}
+
+/** The parts of one person, by how they look. Each part starts at the joint it hangs from. */
+export function body(n) {
+  if (bodies[n]) return bodies[n];
+  const look = lookOf(n),
+    parts = {
+      torso: torso(look),
+      skirt: skirt(look),
+      head: head(look),
+      arm: upperArm(look),
+      fore: forearm(look),
+      thigh: thigh(look),
+      shin: shin(look),
+      foot: foot(),
+    };
+  for (const name in parts) if (parts[name].index) parts[name] = parts[name].toNonIndexed();
+  return (bodies[n] = {
+    ...parts,
+    woman: look.woman,
+    tall: [1, 0.95, 1.03, 0.94, 0.99, 0.97, 1.02][n % 7],
+    shoulder: look.sh * 0.92,
+  });
+}
+
+/** From the hips at 0 to the collar, with a waistcoat or bodice over the shirt */
+function torso({ woman, s, sh, topC, vest, skin }) {
+  const bust = woman ? 0.125 : 0.118;
+  return fuse([
     [
       loft(
         [
@@ -174,10 +205,12 @@ export function body(n) {
     [ball(0.062, 10, 8), sh * 0.86, 0.43, -0.004, 0, 0, 0, topC],
     [ball(0.062, 10, 8), -sh * 0.86, 0.43, -0.004, 0, 0, 0, topC],
   ]);
-  b.shoulder = sh * 0.92;
-  // skirt or tunic hem, hung from the belt and pushed out by the legs
+}
+
+/** Skirt or tunic hem, hung from the belt and pushed out by the legs */
+function skirt({ woman, s, topC }) {
   const len = woman ? 0.62 : 0.2;
-  b.skirt = fuse([
+  return fuse([
     [
       loft(
         [
@@ -205,7 +238,10 @@ export function body(n) {
         ]
       : []),
   ]);
-  // head: skull, jaw, nose, brow, ears, eyes and hair
+}
+
+/** Skull, jaw, nose, brow, ears, eyes and hair */
+function head({ n, woman, skin, hair }) {
   /** @type {any[][]} */
   const H = [
     [
@@ -270,8 +306,11 @@ export function body(n) {
         12,
       ),
     ]);
-  b.head = fuse(H);
-  b.arm = loft(
+  return fuse(H);
+}
+
+function upperArm({ s, topC }) {
+  return loft(
     [
       [0.01, 0.048 * s, 0.05 * s, 0, topC],
       [-0.1, 0.046 * s, 0.048 * s, 0, topC],
@@ -280,7 +319,11 @@ export function body(n) {
     ],
     10,
   );
-  b.fore = fuse([
+}
+
+/** With the hand */
+function forearm({ topC, skin }) {
+  return fuse([
     [
       loft(
         [
@@ -306,7 +349,10 @@ export function body(n) {
     ],
     [new THREE.CapsuleGeometry(0.0095, 0.035, 3, 6), 0, -FORE - 0.025, 0.042, 0.5, 0, 0, skin],
   ]);
-  b.thigh = loft(
+}
+
+function thigh({ s, legC }) {
+  return loft(
     [
       [0.03, 0.078 * s, 0.084 * s, 0, legC],
       [-0.1, 0.078 * s, 0.082 * s, 0, legC],
@@ -315,7 +361,11 @@ export function body(n) {
     ],
     10,
   );
-  b.shin = loft(
+}
+
+/** With the top of the boot */
+function shin({ legC }) {
+  return loft(
     [
       [0.03, 0.05, 0.054, 0.002, legC],
       [-0.05, 0.052, 0.058, -0.006, legC],
@@ -325,7 +375,10 @@ export function body(n) {
     ],
     10,
   );
-  b.foot = fuse([
+}
+
+function foot() {
+  return fuse([
     [
       loft(
         [
@@ -347,7 +400,4 @@ export function body(n) {
       ),
     ],
   ]);
-  for (const k of ['torso', 'skirt', 'head', 'arm', 'fore', 'thigh', 'shin', 'foot'])
-    if (b[k].index) b[k] = b[k].toNonIndexed();
-  return (kinds[n] = b);
 }

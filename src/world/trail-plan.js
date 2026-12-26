@@ -18,20 +18,27 @@ import {
 import { MAP_DEPTH, MAP_WIDTH, ix } from './map.js';
 import { ROUND, STEEP, nearestStandable, stepCost } from './paths.js';
 
-// A trail between two points. Gentle ones run straight: they cut through what is higher and bridge what is lower. Steep ones follow the land and get ladders.
+const LONGEST = 60; // cells
+
 /**
+ * A trail between two points. Gentle ones run straight: they cut through what is higher and bridge what is lower.
+ * Steep ones follow the land and get ladders.
  * @param {number} x0
  * @param {number} z0
  * @param {number} x1
  * @param {number} z1
- * @param {Int16Array} home
+ * @param {Int16Array} home how far each cell is from the hearth, below 0 where nobody can get to
  * @returns {TrailPlan}
  */
 export function planTrail(x0, z0, x1, z1, home) {
+  let from = endNear(x0, z0, home),
+    to = endNear(x1, z1, home);
+  if (!from.ok && to.ok) [from, to] = [to, from];
+  const way = lineBetween(from, to);
   /** @type {TrailPlan} */
-  const out = {
+  const plan = {
     cells: [],
-    start: { c: 0, r: 0 },
+    start: { c: from.c, r: from.r },
     need: {},
     planks: 0,
     rungs: 0,
@@ -39,98 +46,124 @@ export function planTrail(x0, z0, x1, z1, home) {
     dig: 0,
     error: '',
   };
-  const fail = (/** @type {string} */ m) => {
-    out.error = out.error || m;
-  };
-  const open = (/** @type {number} */ c, /** @type {number} */ r) =>
-      ROUND.filter(([a, b]) => stepCost(ix(c, r), c, r, c + a, r + b)).length > 6,
-    at = (/** @type {number} */ x, /** @type {number} */ z) => {
-      const p =
-        nearestStandable(x, z, 3.6, (c, r) => home[ix(c, r)] >= 0 && open(c, r)) ||
-        nearestStandable(x, z, 3.2, open);
-      return p
-        ? { ...p, ok: home[ix(p.c, p.r)] >= 0 }
-        : {
-            c: clamp(Math.floor(x), 3, MAP_WIDTH - 4),
-            r: clamp(Math.floor(z), 3, MAP_DEPTH - 4),
-            y: Math.max(0.9, landAt(x, z)),
-            ok: false,
-          };
-    };
-  let A = at(x0, z0),
-    B = at(x1, z1);
-  if (!A.ok && B.ok) [A, B] = [B, A];
-  if (!A.ok) fail('Start or end the trail where your folk can walk');
-  const way = [];
-  {
-    let c = A.c,
-      r = A.r;
-    const dc = Math.abs(B.c - c),
-      dr = Math.abs(B.r - r),
-      sc = Math.sign(B.c - c),
-      sr = Math.sign(B.r - r);
-    let e = dc - dr;
-    for (let g = 0; g < 400 && (c !== B.c || r !== B.r); g++) {
-      if (e > 0 || (e === 0 && dc >= dr)) {
-        c += sc;
-        e -= 2 * dr;
-      } else {
-        r += sr;
-        e += 2 * dc;
-      }
-      way.push([c, r]);
-    }
-  }
-  const n = way.length;
-  out.start = { c: A.c, r: A.r };
-  if (n < 2) fail('Drag to draw a trail');
-  if (n > 60) fail('Too long. Do it in two stretches');
-  if (n < 2) return out;
-  const steep = Math.abs(B.y - A.y) / n > 0.5;
-  let py = A.y,
-    pi = ix(A.c, A.r);
-  way.forEach(([c, r], k) => {
+  if (!from.ok) fail(plan, 'Start or end the trail where your folk can walk');
+  if (way.length < 2) fail(plan, 'Drag to draw a trail');
+  if (way.length > LONGEST) fail(plan, 'Too long. Do it in two stretches');
+  if (way.length < 2) return plan;
+  const steep = Math.abs(to.y - from.y) / way.length > 0.5;
+  let last = { i: ix(from.c, from.r), y: from.y };
+  way.forEach(({ c, r }, k) => {
     const i = ix(c, r);
-    if (block[i]) fail('A building is in the way');
-    let y,
-      kind,
-      cost = 0;
-    if (steep) {
-      y = topOf(i);
-      if (y < 0.3) fail('Too steep. Start further back');
-      const d = Math.abs(y - py);
-      if (d > STEEP - 0.02) {
-        kind = 'rung';
-        cost = Math.max(1, Math.round(d / 1.6));
-        out.rungs += cost;
-        if (mat[i] === GRANITE || mat[pi] === GRANITE)
-          fail('Ladders do not hold in granite. Cut through it on the level');
-      } else kind = 'step';
-    } else {
-      y = lerp(A.y, B.y, (k + 1) / n);
-      const g = ground[i];
-      if (deck[i] === deck[i]) {
-        kind = 'keep';
-        y = deck[i];
-      } else if (y - g > 0.95 || g < 0.3) {
-        kind = 'plank';
-        cost = 1;
-        out.planks++;
-      } else kind = g - y > 0.35 ? 'dig' : 'path';
-    }
-    /** @type {TrailCell} */
-    const cell = [c, r, Math.round(y * 100) / 100, kind, cost];
-    out.dig += cellsToCut(cell).reduce((s, q) => {
-      if (q[1] > 0.3) out.tier = Math.max(out.tier, MATERIALS[mat[q[0]]].tier);
-      return s + q[1];
-    }, 0);
-    out.cells.push(cell);
-    py = y;
-    pi = i;
+    if (block[i]) fail(plan, 'A building is in the way');
+    const { y, kind, cost } = steep
+      ? climbTo(plan, i, last)
+      : levelAt(i, lerp(from.y, to.y, (k + 1) / way.length));
+    addCell(plan, [c, r, Math.round(y * 100) / 100, kind, cost]);
+    last = { i, y };
   });
-  if (out.planks) out.need.plank = Math.ceil(out.planks / 1.5);
-  if (out.rungs) out.need.ladder = out.rungs;
-  return out;
+  if (plan.planks) plan.need.plank = Math.ceil(plan.planks / 1.5);
+  if (plan.rungs) plan.need.ladder = plan.rungs;
+  return plan;
+}
+
+/**
+ * Only the first thing that is wrong is worth telling
+ * @param {TrailPlan} plan
+ * @param {string} error
+ */
+function fail(plan, error) {
+  plan.error ||= error;
+}
+
+/**
+ * Where a trail can start or end: best where people can get to, with room to walk around
+ * @param {number} x
+ * @param {number} z
+ * @param {Int16Array} home
+ * @returns {Standable & { ok: boolean }}
+ */
+function endNear(x, z, home) {
+  const spot =
+    nearestStandable(x, z, 3.6, (c, r) => home[ix(c, r)] >= 0 && isOpen(c, r)) ||
+    nearestStandable(x, z, 3.2, isOpen);
+  if (spot) return { ...spot, ok: home[ix(spot.c, spot.r)] >= 0 };
+  return {
+    c: clamp(Math.floor(x), 3, MAP_WIDTH - 4),
+    r: clamp(Math.floor(z), 3, MAP_DEPTH - 4),
+    y: Math.max(0.9, landAt(x, z)),
+    ok: false,
+  };
+}
+
+/** @type {(c: number, r: number) => boolean} */
+const isOpen = (c, r) => ROUND.filter(([dc, dr]) => stepCost(ix(c, r), c, r, c + dc, r + dr)).length > 6;
+
+/**
+ * The cells of a straight line, without the first one. Each shares a side with the one before.
+ * @param {Cell} from
+ * @param {Cell} to
+ * @returns {Cell[]}
+ */
+function lineBetween(from, to) {
+  const way = [],
+    dc = Math.abs(to.c - from.c),
+    dr = Math.abs(to.r - from.r);
+  let { c, r } = from,
+    ahead = dc - dr; // above 0 when it is the turn of the columns
+  while (c !== to.c || r !== to.r) {
+    if (ahead > 0 || (ahead === 0 && dc >= dr)) {
+      c += Math.sign(to.c - from.c);
+      ahead -= 2 * dr;
+    } else {
+      r += Math.sign(to.r - from.r);
+      ahead += 2 * dc;
+    }
+    way.push({ c, r });
+  }
+  return way;
+}
+
+/**
+ * A cell of a steep trail: a step, or a ladder where it is too high for one
+ * @param {TrailPlan} plan
+ * @param {number} i
+ * @param {{ i: number, y: number }} last the cell before
+ */
+function climbTo(plan, i, last) {
+  const y = topOf(i),
+    rise = Math.abs(y - last.y);
+  if (y < 0.3) fail(plan, 'Too steep. Start further back');
+  if (rise <= STEEP - 0.02) return { y, kind: 'step', cost: 0 };
+  if (mat[i] === GRANITE || mat[last.i] === GRANITE)
+    fail(plan, 'Ladders do not hold in granite. Cut through it on the level');
+  return { y, kind: 'rung', cost: Math.max(1, Math.round(rise / 1.6)) };
+}
+
+/**
+ * A cell of a gentle trail, which should run at height y: a bridge, a cutting or just a path
+ * @param {number} i
+ * @param {number} y
+ */
+function levelAt(i, y) {
+  const land = ground[i];
+  if (!Number.isNaN(deck[i])) return { y: deck[i], kind: 'keep', cost: 0 };
+  if (y - land > 0.95 || land < 0.3) return { y, kind: 'plank', cost: 1 };
+  return { y, kind: land - y > 0.35 ? 'dig' : 'path', cost: 0 };
+}
+
+/**
+ * @param {TrailPlan} plan
+ * @param {TrailCell} cell
+ */
+function addCell(plan, cell) {
+  const [, , , kind, cost] = cell;
+  if (kind === 'plank') plan.planks += cost;
+  if (kind === 'rung') plan.rungs += cost;
+  for (const [i, depth] of cellsToCut(cell)) {
+    if (depth > 0.3) plan.tier = Math.max(plan.tier, MATERIALS[mat[i]].tier);
+    plan.dig += depth;
+  }
+  plan.cells.push(cell);
 }
 
 // What one stretch of trail has to clear: [cell, how much]. A cutting is three metres wide.

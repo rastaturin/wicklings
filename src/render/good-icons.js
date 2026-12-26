@@ -1,11 +1,25 @@
 import { TAU, hash } from '../util/math.js';
 import { ellipse, line, lump, poly, roundRect } from './canvas.js';
 
-export function drawGood(g, t, x, y, s = 1) {
+/**
+ * Draws the picture of a good, about 24 across, around (x, y)
+ * @param {CanvasRenderingContext2D} g
+ * @param {string} good or 'coin'
+ * @param {number} x
+ * @param {number} y
+ * @param {number} [scale]
+ */
+export function drawGood(g, good, x, y, scale = 1) {
   g.save();
   g.translate(x, y);
-  g.scale(s, s);
-  if (t === 'log') {
+  g.scale(scale, scale);
+  ICONS[good](g);
+  g.restore();
+}
+
+/** One picture for each good, around (0, 0) */
+const ICONS = {
+  log(g) {
     const q = g.createLinearGradient(0, -5, 0, 5);
     q.addColorStop(0, '#8d7052');
     q.addColorStop(0.5, '#5f4731');
@@ -16,8 +30,8 @@ export function drawGood(g, t, x, y, s = 1) {
     ellipse(g, 9, 0, 3, 4.5, '#c9a878');
     ellipse(g, 9, 0, 1.9, 3, '#a98556');
     ellipse(g, 9, 0, 0.8, 1.4, '#7d5c38');
-  }
-  if (t === 'plank')
+  },
+  plank(g) {
     for (const [dy, a, b] of /** @type {[number, string, string][]} */ ([
       [3, '#7c5d3e', '#97764f'],
       [-1, '#97764f', '#b7966b'],
@@ -27,10 +41,17 @@ export function drawGood(g, t, x, y, s = 1) {
       roundRect(g, -11, dy - 1.6, 22, 1.5, 0.6, b);
       line(g, -7, dy + 0.4, 5, dy + 0.4, 0.4, 'rgba(50,30,15,.6)');
     }
-  if (t === 'stone') lump(g, ['#8f8b86', '#b9b4ac', '#c6c1b8', '#918d88', '#6a6766', '#57555a', '#727070']);
-  if (t === 'clay') lump(g, ['#a8694a', '#c78a68', '#cd9270', '#a8694a', '#874f38', '#74422f', '#925a40']);
-  if (t === 'coal') lump(g, ['#2c2c33', '#5a5a66', '#43434d', '#24242a', '#16161a', '#1b1b20', '#33333b']);
-  if (t === 'ore') {
+  },
+  stone(g) {
+    lump(g, ['#8f8b86', '#b9b4ac', '#c6c1b8', '#918d88', '#6a6766', '#57555a', '#727070']);
+  },
+  clay(g) {
+    lump(g, ['#a8694a', '#c78a68', '#cd9270', '#a8694a', '#874f38', '#74422f', '#925a40']);
+  },
+  coal(g) {
+    lump(g, ['#2c2c33', '#5a5a66', '#43434d', '#24242a', '#16161a', '#1b1b20', '#33333b']);
+  },
+  ore(g) {
     lump(g, ['#85807b', '#aaa49c', '#b3aca3', '#85807b', '#625f5f', '#525055', '#6d6a69']);
     for (const [a, b, r] of [
       [-3, -3, 2],
@@ -40,8 +61,8 @@ export function drawGood(g, t, x, y, s = 1) {
       ellipse(g, a, b, r, r * 0.8, '#a85f35');
       ellipse(g, a - 0.5, b - 0.5, r * 0.5, r * 0.4, '#e0a070');
     }
-  }
-  if (t === 'sand') {
+  },
+  sand(g) {
     poly(
       g,
       [
@@ -64,8 +85,8 @@ export function drawGood(g, t, x, y, s = 1) {
       '#e3cd9e',
     );
     for (let i = 0; i < 9; i++) ellipse(g, hash(i) * 14 - 7, 1 + hash(i + 9) * 4, 0.6, 0.6, '#97794b');
-  }
-  if (t === 'iron') {
+  },
+  iron(g) {
     poly(
       g,
       [
@@ -97,8 +118,8 @@ export function drawGood(g, t, x, y, s = 1) {
       '#5c626b',
     );
     line(g, -6, -1, 6, -1, 0.7, '#b9bfc6');
-  }
-  if (t === 'brick')
+  },
+  brick(g) {
     for (const [a, b] of [
       [-10, 1],
       [0, 1],
@@ -108,7 +129,8 @@ export function drawGood(g, t, x, y, s = 1) {
       roundRect(g, a, b, 9.4, 1.6, 0.6, '#c17b5e');
       roundRect(g, a + 7, b, 2.4, 5.4, 0.6, '#743c2c');
     }
-  if (t === 'glass') {
+  },
+  glass(g) {
     poly(
       g,
       [
@@ -132,8 +154,8 @@ export function drawGood(g, t, x, y, s = 1) {
     g.strokeStyle = '#6f9896';
     g.lineWidth = 1;
     g.strokeRect(-7, -8, 13, 15);
-  }
-  if (t === 'glow') {
+  },
+  glow(g) {
     const c = [
       ['#e6fbf4', '#9fdccf', '#4f9c97', '#2f6d70'],
       ['#d2f3ea', '#86cabf', '#418883', '#285c60'],
@@ -187,8 +209,8 @@ export function drawGood(g, t, x, y, s = 1) {
       );
       g.restore();
     }
-  }
-  if (t === 'berry')
+  },
+  berry(g) {
     for (const [a, b] of [
       [-4, 2],
       [4, 2.5],
@@ -200,7 +222,8 @@ export function drawGood(g, t, x, y, s = 1) {
       ellipse(g, a - 0.5, b - 0.5, 3, 3, '#8f2744');
       ellipse(g, a - 1.3, b - 1.4, 1, 0.8, '#e7a3b0');
     }
-  if (t === 'firewood')
+  },
+  firewood(g) {
     for (const [a, b, r] of [
       [-3, 5, 0.05],
       [4, 5, -0.05],
@@ -242,72 +265,8 @@ export function drawGood(g, t, x, y, s = 1) {
       );
       g.restore();
     }
-  if (t === 'lime' || t === 'flour' || t === 'mortar') {
-    const c = {
-      lime: ['#a8a499', '#e9e5da', '#fbf8f0'],
-      flour: ['#cbb890', '#efe2c4', '#fffaf0'],
-      mortar: ['#7d7870', '#aaa49a', '#c8c2b7'],
-    }[t];
-    if (t === 'mortar') {
-      poly(
-        g,
-        [
-          [-10, -1],
-          [10, -1],
-          [8, 8],
-          [-8, 8],
-        ],
-        '#6a4f36',
-      );
-      poly(
-        g,
-        [
-          [-10, -1],
-          [10, -1],
-          [9.6, 1],
-          [-9.6, 1],
-        ],
-        '#a5835a',
-      );
-      ellipse(g, 0, -1.6, 8.6, 3.4, c[1]);
-      ellipse(g, -2, -2.8, 4, 1.5, c[2]);
-      line(g, 3, -2, 8, -9, 1.6, '#8b6b4a');
-    } else {
-      g.fillStyle = '#8d7a58';
-      g.beginPath();
-      g.moveTo(-8, 8);
-      g.bezierCurveTo(-11, -1, -6, -4, -6, -5);
-      g.lineTo(6, -5);
-      g.bezierCurveTo(6, -4, 11, -1, 8, 8);
-      g.closePath();
-      g.fill();
-      g.fillStyle = '#c0aa80';
-      g.beginPath();
-      g.moveTo(-7, 7);
-      g.bezierCurveTo(-9, 0, -5, -4, -5, -5);
-      g.lineTo(0, -5);
-      g.quadraticCurveTo(-4, 1, -2, 7);
-      g.fill();
-      ellipse(g, 0, -5.4, 6.2, 2.6, c[0]);
-      ellipse(g, 0, -6.4, 5.2, 2.6, c[1]);
-      ellipse(g, -1.4, -7.2, 2.6, 1.2, c[2]);
-      if (t === 'lime') {
-        poly(
-          g,
-          [
-            [1, -6],
-            [4, -8],
-            [5, -5],
-          ],
-          c[2],
-        );
-      } else {
-        line(g, 0, 5, 0, -0.5, 0.9, '#6d5a38');
-        for (const k of [-1, 1]) line(g, 0, 2, k * 2.4, 0, 0.9, '#6d5a38');
-      }
-    }
-  }
-  if (t === 'bloom') {
+  },
+  bloom(g) {
     lump(g, ['#5b4640', '#8a6a5a', '#957464', '#60493f', '#3d302e', '#2e2526', '#4b3a36'], 0.95);
     for (const [a, b] of [
       [-3, -2],
@@ -318,8 +277,8 @@ export function drawGood(g, t, x, y, s = 1) {
       ellipse(g, a, b, 1.1, 0.9, '#201818');
     ellipse(g, -4, 1, 1.5, 1, '#e2793a');
     ellipse(g, 1.6, -4, 1.1, 0.8, '#f0a35a');
-  }
-  if (t === 'steel')
+  },
+  steel(g) {
     for (const [dy, k] of [
       [4, 0],
       [0, 1],
@@ -346,7 +305,8 @@ export function drawGood(g, t, x, y, s = 1) {
         '#dde7ee',
       );
     }
-  if (t === 'grain') {
+  },
+  grain(g) {
     for (let i = -3; i <= 3; i++) {
       const a = i * 0.13;
       line(g, i * 0.5, 9, Math.sin(a) * 15, 9 - Math.cos(a) * 12, 0.9, '#b08a45');
@@ -364,8 +324,8 @@ export function drawGood(g, t, x, y, s = 1) {
       }
     }
     roundRect(g, -3.4, 2.4, 6.8, 2, 0.8, '#7d5f30');
-  }
-  if (t === 'bread') {
+  },
+  bread(g) {
     const q = g.createLinearGradient(0, -7, 0, 7);
     q.addColorStop(0, '#dfa765');
     q.addColorStop(0.6, '#a8692f');
@@ -375,8 +335,8 @@ export function drawGood(g, t, x, y, s = 1) {
       line(g, k - 1.4, 1, k + 1.4, -4, 1.8, '#f0d3a0');
       line(g, k - 1, 1.2, k + 1.8, -3.6, 0.5, '#8a5526');
     }
-  }
-  if (t === 'hammer') {
+  },
+  hammer(g) {
     line(g, -5, 9, 3, -5, 2.6, '#6a4f36');
     line(g, -5.6, 8.6, 2.4, -5.4, 0.9, '#a5835a');
     g.save();
@@ -385,8 +345,8 @@ export function drawGood(g, t, x, y, s = 1) {
     roundRect(g, -6, -3.4, 13, 6, 1, '#4d525a');
     roundRect(g, -6, -3.4, 13, 1.8, 0.8, '#a3abb2');
     g.restore();
-  }
-  if (t === 'scythe') {
+  },
+  scythe(g) {
     line(g, -6, 10, 3, -9, 2, '#6a4f36');
     line(g, -2, 1.6, 2, 3.4, 1.6, '#8b6b4a');
     g.fillStyle = '#77818a';
@@ -401,8 +361,8 @@ export function drawGood(g, t, x, y, s = 1) {
     g.moveTo(-10.6, -1.6);
     g.quadraticCurveTo(-7, -7, 2.8, -7.4);
     g.stroke();
-  }
-  if (t === 'coin')
+  },
+  coin(g) {
     for (const [a, b] of [
       [-3, 4],
       [3, 1],
@@ -413,64 +373,15 @@ export function drawGood(g, t, x, y, s = 1) {
       ellipse(g, a, b, 5, 2.7, '#b98f35');
       ellipse(g, a - 1, b - 0.5, 3, 1.3, '#f0d48a');
     }
-  if (t === 'ladder') {
+  },
+  ladder(g) {
     for (const a of [-5, 5]) {
       line(g, a + 1, -10, a - 1, 9, 2.4, '#6a4f36');
       line(g, a + 0.4, -10, a - 1.6, 9, 0.8, '#b0906a');
     }
     for (let i = 0; i < 4; i++) line(g, -5, -7 + i * 4.6, 5, -7 + i * 4.6, 1.8, '#97764f');
-  }
-  if (t.startsWith('pick') || t === 'axe') {
-    line(g, -6, 9, 4, -6, 2.6, '#6a4f36');
-    line(g, -6.6, 8.6, 3.4, -6.4, 0.9, '#a5835a');
-    g.save();
-    g.translate(4, -6);
-    g.rotate(0.6);
-    const [d, l] = {
-      pick1: ['#7c5d3e', '#b7966b'],
-      pick2: ['#6a6766', '#b9b4ac'],
-      pick3: ['#5c626b', '#dfe4e8'],
-      axe: ['#6a6766', '#c6c1b8'],
-    }[t];
-    if (t === 'axe') {
-      poly(
-        g,
-        [
-          [-1, -3],
-          [7, -6],
-          [9, 0],
-          [7, 5],
-          [-1, 2],
-        ],
-        d,
-      );
-      poly(
-        g,
-        [
-          [7, -6],
-          [9, 0],
-          [7, 5],
-          [5.5, 0],
-        ],
-        l,
-      );
-    } else {
-      g.fillStyle = d;
-      g.beginPath();
-      g.moveTo(-10, 3);
-      g.quadraticCurveTo(0, -7, 10, 3);
-      g.quadraticCurveTo(0, -1.5, -10, 3);
-      g.fill();
-      g.strokeStyle = l;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(-9, 2);
-      g.quadraticCurveTo(0, -6, 9, 2);
-      g.stroke();
-    }
-    g.restore();
-  }
-  if (t === 'barrow') {
+  },
+  barrow(g) {
     poly(
       g,
       [
@@ -498,14 +409,14 @@ export function drawGood(g, t, x, y, s = 1) {
     g.beginPath();
     g.arc(-7, 5, 3.6, 0, TAU);
     g.stroke();
-  }
-  if (t === 'torch') {
+  },
+  torch(g) {
     line(g, 0, 9, 0, -2, 2.8, '#6a4f36');
     roundRect(g, -2.4, -4, 4.8, 4, 1, '#3a2a1d');
     ellipse(g, 0, -7, 3, 4.6, '#d9732b');
     ellipse(g, 0, -6, 1.6, 2.8, '#ffdc8a');
-  }
-  if (t === 'lens') {
+  },
+  lens(g) {
     ellipse(g, 0, 0, 10, 10, '#5c626b');
     const q = g.createRadialGradient(-3, -3, 0, 0, 0, 9);
     q.addColorStop(0, '#fffbe8');
@@ -519,6 +430,131 @@ export function drawGood(g, t, x, y, s = 1) {
       g.arc(0, 0, r, 0, TAU);
       g.stroke();
     }
-  }
+  },
+  mortar(g) {
+    poly(
+      g,
+      [
+        [-10, -1],
+        [10, -1],
+        [8, 8],
+        [-8, 8],
+      ],
+      '#6a4f36',
+    );
+    poly(
+      g,
+      [
+        [-10, -1],
+        [10, -1],
+        [9.6, 1],
+        [-9.6, 1],
+      ],
+      '#a5835a',
+    );
+    ellipse(g, 0, -1.6, 8.6, 3.4, '#aaa49a');
+    ellipse(g, -2, -2.8, 4, 1.5, '#c8c2b7');
+    line(g, 3, -2, 8, -9, 1.6, '#8b6b4a');
+  },
+  lime(g) {
+    sack(g, ['#a8a499', '#e9e5da', '#fbf8f0']);
+    poly(
+      g,
+      [
+        [1, -6],
+        [4, -8],
+        [5, -5],
+      ],
+      '#fbf8f0',
+    );
+  },
+  flour(g) {
+    sack(g, ['#cbb890', '#efe2c4', '#fffaf0']);
+    line(g, 0, 5, 0, -0.5, 0.9, '#6d5a38');
+    for (const k of [-1, 1]) line(g, 0, 2, k * 2.4, 0, 0.9, '#6d5a38');
+  },
+  axe(g) {
+    hafted(g, () => {
+      poly(
+        g,
+        [
+          [-1, -3],
+          [7, -6],
+          [9, 0],
+          [7, 5],
+          [-1, 2],
+        ],
+        '#6a6766',
+      );
+      poly(
+        g,
+        [
+          [7, -6],
+          [9, 0],
+          [7, 5],
+          [5.5, 0],
+        ],
+        '#c6c1b8',
+      );
+    });
+  },
+  pick1(g) {
+    hafted(g, () => pickHead(g, '#7c5d3e', '#b7966b'));
+  },
+  pick2(g) {
+    hafted(g, () => pickHead(g, '#6a6766', '#b9b4ac'));
+  },
+  pick3(g) {
+    hafted(g, () => pickHead(g, '#5c626b', '#dfe4e8'));
+  },
+};
+
+/* ---------- parts that several share ---------- */
+
+/** A sack with something in it, dark to light */
+function sack(g, c) {
+  g.fillStyle = '#8d7a58';
+  g.beginPath();
+  g.moveTo(-8, 8);
+  g.bezierCurveTo(-11, -1, -6, -4, -6, -5);
+  g.lineTo(6, -5);
+  g.bezierCurveTo(6, -4, 11, -1, 8, 8);
+  g.closePath();
+  g.fill();
+  g.fillStyle = '#c0aa80';
+  g.beginPath();
+  g.moveTo(-7, 7);
+  g.bezierCurveTo(-9, 0, -5, -4, -5, -5);
+  g.lineTo(0, -5);
+  g.quadraticCurveTo(-4, 1, -2, 7);
+  g.fill();
+  ellipse(g, 0, -5.4, 6.2, 2.6, c[0]);
+  ellipse(g, 0, -6.4, 5.2, 2.6, c[1]);
+  ellipse(g, -1.4, -7.2, 2.6, 1.2, c[2]);
+}
+
+/** A wooden handle with a head on it */
+function hafted(g, drawHead) {
+  line(g, -6, 9, 4, -6, 2.6, '#6a4f36');
+  line(g, -6.6, 8.6, 3.4, -6.4, 0.9, '#a5835a');
+  g.save();
+  g.translate(4, -6);
+  g.rotate(0.6);
+  drawHead();
   g.restore();
+}
+
+function pickHead(g, dark, light) {
+  g.fillStyle = dark;
+  g.beginPath();
+  g.moveTo(-10, 3);
+  g.quadraticCurveTo(0, -7, 10, 3);
+  g.quadraticCurveTo(0, -1.5, -10, 3);
+  g.fill();
+  g.strokeStyle = light;
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(-9, 2);
+  g.quadraticCurveTo(0, -6, 9, 2);
+  g.stroke();
 }
