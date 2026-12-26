@@ -2,7 +2,7 @@
 
 A calm settlement game that runs in the browser: plain JavaScript modules and Three.js, no build step. This file is for every AI agent and every person who works on the code.
 
-**A push to the default branch goes live** at https://rastaturin.github.io/wicklings/ within a minute or two. Players have games in progress there.
+**A push to the default branch goes live** at https://rastaturin.github.io/wicklings/ within a few minutes, if `npm run check` passes on GitHub (`.github/workflows/site.yml`). If it fails, the site stays as it was: fix it before you push anything else. Players have games in progress there.
 
 ## Commands
 
