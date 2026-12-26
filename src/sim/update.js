@@ -11,6 +11,9 @@ import { welcomeNewcomer } from './newcomers.js';
 import { state } from './state.js';
 import { inStore, sumOf, turnSlice } from './stock.js';
 
+/** The game always moves on by this many seconds, whatever the screen does */
+export const STEP = 1 / 30;
+
 const WHEAT_RIPENS = 65; // seconds
 const TREE_GROWS = 80;
 const SLOW_ROUND = 0.5;

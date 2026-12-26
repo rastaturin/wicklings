@@ -33,6 +33,8 @@ export function resetGround() {
   ladder.fill(0);
   paved.fill(0);
   wear.fill(0);
+  reshaped.length = 0;
+  for (let i = 0; i < CELL_COUNT; i++) reshaped.push(i);
   groundChanged();
 }
 

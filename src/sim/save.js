@@ -7,7 +7,6 @@ import {
   ladder,
   originalGround,
   paved,
-  reshaped,
   terrain,
   wear,
 } from '../world/grid.js';
@@ -38,6 +37,7 @@ const unpackSparse = (o, a) => {
 
 /* The names in a save are those of version 4, and stay so that old games load. In the code some are longer. */
 
+/** @returns {SavedGame} */
 export function makeSave() {
   /** @type {Goods} */
   const carried = {};
@@ -70,9 +70,7 @@ export function makeSave() {
 /** @type {(n: number) => number} */
 const round = (n) => Math.round(n * 100) / 100;
 
-/**
- * @param {Building} building
- */
+/** @type {(building: Building) => SavedBuilding} */
 function saveBuilding(building) {
   const { type, c, r, y, stock, progress, done, want, queue, auto, orders, crop } = building,
     { making, ordered } = building,
@@ -99,19 +97,17 @@ function saveBuilding(building) {
   };
 }
 
-/** @param {any} saved */
+/** @param {SavedBuilding} saved */
 function loadBuilding({ type, c, r, done, prog, ...rest }) {
   Object.assign(addBuilding(type, c, r, done), structuredClone(rest), { progress: prog });
 }
 
-/**
- * @param {Trail} trail
- */
+/** @type {(trail: Trail) => SavedTrail} */
 function saveTrail({ cells, i, used, laid, usedL, need, stock, c, r, from, dust }) {
   return { cells, i, used, laid, usedL, need, stock, c, r, from, dust };
 }
 
-/** @type {(saved: any) => Trail} */
+/** @type {(saved: SavedTrail) => Trail} */
 const loadTrail = (saved) => ({
   ...saved,
   id: state.nextId++,
@@ -121,24 +117,24 @@ const loadTrail = (saved) => ({
   t: 0,
 });
 
-/**
- * @param {Folk} person
- */
+/** @type {(person: Folk) => SavedPerson} */
 function saveFolk(person) {
   const { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, rest, skill } = person,
     job = person.job ? state.buildings.indexOf(person.job) : -1;
   return { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, rest, skill, job };
 }
 
-/** @param {any} saved */
+/** @param {SavedPerson} saved */
 function loadFolk({ c, r, name, job, ...rest }) {
   Object.assign(addFolk(c, r, name), rest, { job: state.buildings[job] || null });
 }
 
 /**
- * @param {Save} save
+ * Throws when it is not a village. What stood here before is gone by then.
+ * @param {SavedGame} save
  */
 export function loadSave(save) {
+  if (save.builds[0]?.type !== 'hearth' || !save.folk.length) throw new Error('No village in this save');
   newWorld(save.rng ?? freshSeed()); // games saved before version 4.1 have no seed
   const { age, clock, won, made, coins, market, flow, boat } = save;
   Object.assign(state, { age, clock, won, made, coins, market, flow, boat });
@@ -148,7 +144,7 @@ export function loadSave(save) {
   save.builds.forEach(loadBuilding);
   for (const good in save.carried) add(hearth().stock, good, save.carried[good]);
   state.trails = save.trails.map(loadTrail);
-  state.trees = save.trees.map((/** @type {Parameters<typeof makeTree>} */ tree) => makeTree(...tree));
+  state.trees = save.trees.map((tree) => makeTree(...tree));
   state.folk = [];
   save.folk.forEach(loadFolk);
   terrain.shaped++;
@@ -156,7 +152,7 @@ export function loadSave(save) {
 }
 
 /**
- * @param {Save} save
+ * @param {SavedGame} save
  */
 function loadLand(save) {
   unpackSparse(save.land, ground);
@@ -165,5 +161,4 @@ function loadLand(save) {
   unpackSparse(save.paved, paved);
   unpackSparse(save.wear, wear);
   block.fill(0);
-  for (let i = 0; i < CELL_COUNT; i++) reshaped.push(i);
 }

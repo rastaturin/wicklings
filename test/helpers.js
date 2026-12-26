@@ -1,5 +1,5 @@
 // A village without a screen. Each test file runs in a process of its own, and newGame() starts afresh within it.
-import { updateWorld } from '../src/sim/update.js';
+import { STEP, updateWorld } from '../src/sim/update.js';
 import { newWorld } from '../src/sim/new-world.js';
 import { hearth, state } from '../src/sim/state.js';
 import { addBuilding, canBuild, placeBuilding } from '../src/sim/buildings.js';
@@ -12,8 +12,6 @@ import { canStand } from '../src/world/grid.js';
 
 export { hearth, state };
 
-const FRAME = 1 / 30; // the step the game itself uses
-
 export function newGame(seed = 1) {
   newWorld(seed);
   return state;
@@ -21,8 +19,8 @@ export function newGame(seed = 1) {
 
 /** Plays on for some seconds, or until something is true. Says whether it became true. */
 export function play(seconds, until) {
-  for (let t = 0; t < seconds; t += FRAME) {
-    updateWorld(FRAME);
+  for (let t = 0; t < seconds; t += STEP) {
+    updateWorld(STEP);
     if (until && until()) return true;
   }
   return !until;

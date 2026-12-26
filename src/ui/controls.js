@@ -1,12 +1,12 @@
 import { goLook } from '../render/camera.js';
 import { view } from '../render/view.js';
-import { folkLayer } from '../render/scene.js';
 import { newWorld } from '../sim/new-world.js';
 import { freshSeed } from '../sim/random.js';
-import { state } from '../sim/state.js';
+import { loadSave, makeSave } from '../sim/save.js';
 import { $ } from '../util/dom.js';
 import { clamp } from '../util/math.js';
 import { say } from './messages.js';
+import { pick } from './navigate.js';
 import { storeGame } from './storage.js';
 import { ui } from './ui-state.js';
 
@@ -30,21 +30,27 @@ $('#sound').onclick = () => {
   $('#sound').style.opacity = ui.muted ? 0.35 : 1;
 };
 
+const SURE_FOR = 4; // seconds in which a second tap starts over
+
 $('#again').onclick = () => {
-  if (view.time - ui.sure < 4) {
-    ui.sure = -9;
-    newWorld(freshSeed());
-    ui.picked = null;
-    storeGame();
-    say('A fresh valley');
-    for (const person of state.folk) person.body = null;
-    folkLayer.clear();
-    goLook(60, 81, startH());
-  } else {
+  if (view.time - ui.sure >= SURE_FOR) {
     ui.sure = view.time;
     say('Tap again to start over with a new world');
+    return;
   }
+  ui.sure = -Infinity;
+  const before = JSON.parse(JSON.stringify(makeSave()));
+  showValley(() => newWorld(freshSeed()));
+  say('A fresh valley', () => showValley(() => loadSave(before)));
 };
+
+/** Puts another valley on the screen, and in the store */
+function showValley(enter) {
+  enter();
+  pick(null);
+  storeGame();
+  goLook(60, 81, startH());
+}
 
 $('#turn').onclick = () => {
   ui.spinTo += Math.PI / 2;

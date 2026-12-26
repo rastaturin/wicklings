@@ -10,7 +10,7 @@ import { add } from './stock.js';
 
 /**
  * A game from the old side-on valley cannot keep its map. Its people, skills, goods and coins move here instead.
- * @param {Save} old
+ * @param {OldSave} old
  */
 export function importOldSave(old) {
   newWorld(freshSeed());
@@ -38,13 +38,12 @@ function keepGoods(goods) {
   }
 }
 
-/** @type {(old: Save) => number} */
+/** @type {(old: OldSave) => number} */
 const bedsIn = (old) =>
-  5 +
-  2 * old.builds.filter((/** @type {any} */ b) => b.done && (b.type === 'home' || b.type === 'house')).length;
+  5 + 2 * old.builds.filter((b) => b.done && (b.type === 'home' || b.type === 'house')).length;
 
 /**
- * @param {any} old
+ * @param {OldPerson} old
  * @param {number} i
  */
 function moveIn(old, i) {

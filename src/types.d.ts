@@ -355,5 +355,77 @@ interface Placement extends Cell {
   note?: string;
 }
 
-/** A saved game. Old saves must keep loading, so new fields have to be optional when they are read. */
-type Save = any;
+/* ---------- saved games ---------- */
+
+/**
+ * A game as makeSave() writes it. The names stay as they are, so that games in progress keep loading. What older
+ * saves lack is optional here, and loadSave() gives it a default.
+ */
+interface SavedGame extends Pick<
+  State,
+  'age' | 'clock' | 'won' | 'made' | 'coins' | 'market' | 'flow' | 'boat'
+> {
+  v: number;
+  /** since 4.1 */
+  rng?: number;
+  /** what people had in their hands */
+  carried: Goods;
+  /** the land where it is not as it was: cell, value, cell, value */
+  land: number[];
+  decks: number[];
+  rungs: number[];
+  paved: number[];
+  wear: number[];
+  trees: [c: number, r: number, kind: number, size: number, grown: number][];
+  builds: SavedBuilding[];
+  trails: SavedTrail[];
+  folk: SavedPerson[];
+}
+
+interface SavedBuilding
+  extends
+    Pick<
+      Building,
+      'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'queue' | 'auto' | 'orders' | 'crop' | 'deep'
+    >,
+    // making and ordered since 4.2; the others only quarries have
+    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full'>> {
+  prog: number;
+}
+
+type SavedTrail = Pick<
+  Trail,
+  'cells' | 'i' | 'used' | 'laid' | 'usedL' | 'need' | 'stock' | 'c' | 'r' | 'from' | 'dust'
+>;
+
+interface SavedPerson extends Pick<
+  Folk,
+  | 'name'
+  | 'c'
+  | 'r'
+  | 'role'
+  | 'pin'
+  | 'pick'
+  | 'axe'
+  | 'barrow'
+  | 'hammer'
+  | 'scythe'
+  | 'food'
+  | 'rest'
+  | 'skill'
+> {
+  /** the place of the workplace in builds, or -1 */
+  job: number;
+}
+
+/** What is still of use in a game from the side-on valley, versions 2 and 3 */
+interface OldSave {
+  coins?: number;
+  carried?: Goods;
+  builds: { type: string; done: boolean; stock: Goods }[];
+  folk: OldPerson[];
+}
+
+type OldPerson = { name: string } & Partial<
+  Pick<Folk, 'skill' | 'pick' | 'axe' | 'barrow' | 'hammer' | 'scythe'>
+>;
