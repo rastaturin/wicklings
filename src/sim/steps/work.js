@@ -12,21 +12,20 @@ const FACE = { hearth: 1.57, bench: 1.57, kiln: 1.57, forge: 1.57, saw: 1.57, ba
  * Work that takes a set time, such as felling a tree, baking or sleeping
  * @param {Folk} person
  * @param {Task} task
- * @param {Step} step
- * @param {number} seconds
+ * @param {WorkStep} step
  * @param {number} dt
  */
-export function workOn(person, task, step, seconds, dt) {
+export function workOn(person, task, step, dt) {
   turnToWork(person, task, step);
   step.t = (step.t || 0) + dt * (step.trade ? speedAt(person, step.trade) : 1);
   person.act = step.act;
-  step.tick?.(clamp(step.t / seconds, 0, 1));
-  if (step.t < seconds) return;
+  step.tick?.(clamp(step.t / step.work, 0, 1));
+  if (step.t < step.work) return;
   if (step.trade) learn(person, step.trade, 1);
   finishStep(person, task);
 }
 
-/** @type {(person: Folk, task: Task, step: Step) => void} */
+/** @type {(person: Folk, task: Task, step: WorkStep) => void} */
 function turnToWork(person, task, step) {
   if (step.at) return faceToward(person, step.at.x, step.at.z);
   if (step.t) return;

@@ -1,9 +1,9 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { RECIPES, recipeFor } from '../data/recipes.js';
+import { cancelCraft, keepInStore, orderGood } from '../sim/commands.js';
 import { craftList } from '../sim/craft-list.js';
-import { cancelCraft, stationFor } from '../sim/crafting.js';
-import { planMissingParts } from '../sim/missing-parts.js';
+import { stationFor } from '../sim/crafting.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { chips } from './chips.js';
@@ -81,7 +81,7 @@ onChange(drawBook);
 $('#book').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  const { good, build, stop, make, keep, by } = button.dataset;
+  const { good, build, stop, make, keep: kept, by } = button.dataset;
   if (button.className === 'x') return closeAll();
   if (good) return openPage('good', good);
   if (build) {
@@ -90,7 +90,7 @@ $('#book').onclick = (e) => {
   }
   if (stop) cancelOrder(stop);
   if (make) order(make);
-  if (keep) keepInStore(keep, +by);
+  if (kept) keep(kept, +by);
   changed();
 };
 
@@ -101,18 +101,9 @@ function cancelOrder(stop) {
 }
 
 function order(id) {
-  const station = stationFor(id);
-  if (!station) return;
-  station.queue.push(id);
-  planMissingParts();
-  ping(440, 0.12, 0.03);
+  if (orderGood(id)) ping(440, 0.12, 0.03);
 }
 
-function keepInStore(id, by) {
-  const station = stationFor(id);
-  if (!station) return;
-  const n = Math.max(0, (station.auto[id] || 0) + by * recipeFor(id).makes);
-  if (n) station.auto[id] = n;
-  else delete station.auto[id];
-  ping(by > 0 ? 390 : 330, 0.1, 0.03);
+function keep(id, by) {
+  if (keepInStore(id, by)) ping(by > 0 ? 390 : 330, 0.1, 0.03);
 }

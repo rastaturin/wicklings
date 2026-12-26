@@ -1,8 +1,8 @@
 import { goLook } from '../render/camera.js';
 import { view } from '../render/view.js';
-import { newWorld } from '../sim/new-world.js';
+import { loadSave, newWorld } from '../sim/commands.js';
 import { freshSeed } from '../sim/random.js';
-import { loadSave, makeSave } from '../sim/save.js';
+import { makeSave } from '../sim/save.js';
 import { $ } from '../util/dom.js';
 import { clamp } from '../util/math.js';
 import { say } from './messages.js';

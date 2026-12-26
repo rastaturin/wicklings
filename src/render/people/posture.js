@@ -13,20 +13,13 @@ function blow(part) {
 }
 
 /**
- * Where somebody is in a swing of an axe, a pick or a hammer, 0 to 1. Counts the blows that land.
+ * Where somebody is in a swing of an axe, a pick or a hammer, 0 to 1.
  * @returns {number}
  */
-export function swingOf(person) {
-  const { act, body } = person;
+export function swingOf(person, body) {
+  const { act } = person;
   if (!PACE[act]) return 0;
   const part = (body.act * PACE[act] + person.seed) % 1;
-  if (body.v < 0.2) {
-    if (part > 0.6 && !body.struck) {
-      body.struck = true;
-      person.strike = (person.strike || 0) + 1;
-    }
-    if (part < 0.5) body.struck = false;
-  }
   return blow(part);
 }
 
@@ -34,11 +27,12 @@ export function swingOf(person) {
  * lean: forward; twist: about the spine; low: how far the hips sink; back: how far they shift;
  * roll: from side to side; nod: of the head
  * @param {any} person
+ * @param {any} body
  * @param {number} stride where they are in their stride, as an angle
  * @param {number} swing from swingOf()
  */
-export function postureOf(person, stride, swing) {
-  const { act, body, carry, barrow, climb } = person,
+export function postureOf(person, body, stride, swing) {
+  const { act, carry, barrow, climb } = person,
     walk = body.v,
     posture = {
       lean: walk * (0.07 + (carry && !barrow ? 0.06 : 0) + (barrow ? 0.1 : 0)),
@@ -50,12 +44,12 @@ export function postureOf(person, stride, swing) {
     };
   if (act === 'cheer') posture.low = Math.abs(Math.sin(body.act * 5)) * -0.06;
   else if (walk < 0.3) Object.assign(posture, AT_WORK[act]?.(swing, body.act));
-  if (isSitting(person)) Object.assign(posture, { lean: 0.12, low: 0.5, back: -0.12, nod: 0.15 });
+  if (isSitting(person, body)) Object.assign(posture, { lean: 0.12, low: 0.5, back: -0.12, nod: 0.15 });
   if (climb) posture.lean = 0.1;
   return posture;
 }
 
-export const isSitting = ({ act, body }) => act === 'sit' && body.v < 0.15;
+export const isSitting = ({ act }, body) => act === 'sit' && body.v < 0.15;
 
 const swinging = (swing) => ({
   lean: lerp(0.52, -0.1, swing),

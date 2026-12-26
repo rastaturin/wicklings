@@ -5,7 +5,7 @@ import { foodPage, goodPage, typePage } from './almanac-pages.js';
 import { showHTML } from './html.js';
 import { closeAll, follow, pageBack, pickTool } from './navigate.js';
 import { ping } from './sound.js';
-import { orderTrade, tradePage } from './trade-page.js';
+import { trade, tradePage } from './trade-page.js';
 import { onChange, ui } from './ui-state.js';
 
 /* ---------- the almanac: what everything is, where it comes from, what it is for ---------- */
@@ -42,8 +42,8 @@ $('#alm').onclick = (e) => {
     stationFor(make).queue.push(make);
     ping(440, 0.12, 0.03);
   }
-  if (sell) orderTrade(sell, -1);
-  if (buy) orderTrade(buy, 1);
+  if (sell) trade(sell, -1);
+  if (buy) trade(buy, 1);
   drawAlmanac();
 };
 

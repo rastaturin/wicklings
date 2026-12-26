@@ -37,7 +37,7 @@ export function syncBuilds(dt) {
 }
 
 function add(building) {
-  const shown = { g: raise(building), stage: -1 };
+  const shown = { ...raise(building), stage: -1 };
   shownB.set(building, shown);
   buildLayer.add(shown.g);
   return shown;
@@ -68,7 +68,7 @@ function setStage(building, shown, stage) {
     if (material) mesh.material = stage === RISING ? cutMaterial(material, shown) : matOf(material);
   }
   for (const part of ['flame', 'sails', 'bulb', 'panes'])
-    if (building[part]) building[part].visible = stage === STANDING;
+    if (shown[part]) shown[part].visible = stage === STANDING;
 }
 
 /** The material of a part, but nothing shows above the plane shown.cut */
@@ -87,7 +87,8 @@ function cutMaterial(name, shown) {
 /* ---------- what moves and glows ---------- */
 
 function animate(building, shown, dt) {
-  const { type, busy, done, flame, sails, bulb, panes } = building,
+  const { type, busy, done } = building,
+    { flame, sails, bulb, panes } = shown,
     hot = HOT.includes(type) && (busy > 0 || building.crafting);
   shown.heat = lerp(shown.heat || 0, hot ? 1 : 0, Math.min(1, dt * 1.5));
   if (flame) {

@@ -24,7 +24,7 @@ export function hasPlenty(building, share) {
 /** @type {Work['startWork']} */
 export function startWork(person, building) {
   const { in: uses = {}, out, makes = 1, sec, act = 'hammer', trade } = BUILDINGS[building.type];
-  if (!out || !canReach(person, building)) return false;
+  if (!out || !sec || !canReach(person, building)) return false;
   if ((building.stock[out] || 0) >= HOLDS || hasPlenty(building, 1) || !hasAll(building, uses)) return false;
   reserve(building, uses);
   let used = false;

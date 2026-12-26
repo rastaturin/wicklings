@@ -2,10 +2,10 @@ import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { holdCamera, pan, toLand, zoom } from '../render/camera.js';
 import { cam, view } from '../render/view.js';
 import { canvas } from '../render/screen.js';
-import { canBuild, placeBuilding, removeBuilding } from '../sim/buildings.js';
+import { canBuild } from '../sim/buildings.js';
+import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding } from '../sim/commands.js';
 import { isHome } from '../sim/geometry.js';
 import { hearth } from '../sim/state.js';
-import { addTrail, cancelTrail } from '../sim/trails.js';
 import { clamp } from '../util/math.js';
 import { distancesFrom } from '../world/paths.js';
 import { planTrail } from '../world/trail-plan.js';
@@ -134,7 +134,7 @@ function tapAt(x, y) {
   const person = personAt(x, y),
     building = person ? null : buildingAt(x, y);
   if (person) {
-    person.love = 1.6;
+    greet(person);
     chirp(person);
   }
   pick(person ? { kind: 'folk', o: person } : building ? { kind: 'build', o: building } : null);

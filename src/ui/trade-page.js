@@ -1,6 +1,7 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS, PRICE } from '../data/goods.js';
-import { buyAt, marketRate, sellAt } from '../sim/barge.js';
+import { buyAt, findDock, marketRate, sellAt } from '../sim/barge.js';
+import { orderTrade } from '../sim/commands.js';
 import { hearth, state } from '../sim/state.js';
 import { chips, figures } from './chips.js';
 import { coinPic, goodPic } from './pictures.js';
@@ -11,8 +12,6 @@ import { lower } from './text.js';
 
 // Always on the list, also before the village has ever had them
 const ALWAYS = ['iron', 'glass', 'grain', 'coal', 'sand', 'clay', 'stone', 'plank'];
-
-const findDock = () => state.buildings.find((building) => building.type === 'dock' && building.done);
 
 export function tradePage() {
   const dock = findDock();
@@ -49,11 +48,6 @@ function dealHTML(good, order) {
 }
 
 /** @param {number} by 1 to buy one more, -1 to sell one more */
-export function orderTrade(good, by) {
-  const dock = findDock();
-  if (!dock) return;
-  const n = (dock.orders[good] || 0) + by;
-  if (n) dock.orders[good] = n;
-  else delete dock.orders[good];
-  ping(by < 0 ? 330 : 390, 0.1, 0.03);
+export function trade(good, by) {
+  if (orderTrade(good, by)) ping(by < 0 ? 330 : 390, 0.1, 0.03);
 }

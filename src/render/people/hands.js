@@ -13,21 +13,22 @@ export const onShoulder = (person) =>
 
 /**
  * @param {any} person
+ * @param {any} body
  * @param {number} stride where they are in their stride, as an angle
  * @param {number} swing how far up the tool is, 0 to 1
  * @param {{ low: number, lean: number }} posture
  * @returns {{ left: number[], right: number[], tool?: string, along?: number[] }} along is where the head of the tool points
  */
-export function handsOf(person, stride, swing, posture) {
-  const { act, body } = person;
+export function handsOf(person, body, stride, swing, posture) {
+  const { act } = person;
   const atRest = {
-    left: hanging(person, 1, stride, posture),
-    right: hanging(person, -1, stride, posture),
+    left: hanging(body, 1, stride, posture),
+    right: hanging(body, -1, stride, posture),
   };
   if (person.climb) return { left: onLadder(0.2, body.y, 0.5), right: onLadder(-0.2, body.y, 0) };
   const working = HANDS[act]?.(body.act, swing, person);
   if (working) return working;
-  if (isSitting(person)) return { left: [0.13, 0.62, 0.3], right: [-0.13, 0.62, 0.34] };
+  if (isSitting(person, body)) return { left: [0.13, 0.62, 0.3], right: [-0.13, 0.62, 0.34] };
   if (person.barrow && person.moving) return { left: [0.25, 0.74, 0.34], right: [-0.25, 0.74, 0.34] };
   if (onShoulder(person)) return { ...atRest, right: [-0.2, 1.42, 0.14] };
   if (isLoaded(person)) return { left: [0.17, 1, 0.32], right: [-0.17, 1, 0.32] };
@@ -35,7 +36,7 @@ export function handsOf(person, stride, swing, posture) {
 }
 
 /** An arm that swings against the leg on its side */
-function hanging({ body }, side, stride, { low, lean }) {
+function hanging(body, side, stride, { low, lean }) {
   const angle = -side * Math.cos(stride) * 0.5 * body.v;
   return [
     side * (body.b.shoulder + 0.06 + (1 - body.v) * 0.01),

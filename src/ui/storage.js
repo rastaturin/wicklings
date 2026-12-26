@@ -1,8 +1,8 @@
 // The game in the player's browser. A save that cannot be opened is never thrown away.
-import { newWorld } from '../sim/new-world.js';
+import { loadSave, newWorld } from '../sim/commands.js';
 import { importOldSave } from '../sim/old-save.js';
 import { freshSeed } from '../sim/random.js';
-import { loadSave, makeSave } from '../sim/save.js';
+import { makeSave } from '../sim/save.js';
 import { STEP, updateWorld } from '../sim/update.js';
 
 const KEY = 'wicklings-4';

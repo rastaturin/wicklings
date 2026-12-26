@@ -133,13 +133,6 @@ interface Building extends Site {
   deep?: number;
   /** no pick is good enough for what is left */
   lack?: boolean;
-
-  /* what render/ keeps on it */
-  flame?: any;
-  sails?: any;
-  bulb?: any;
-  panes?: any;
-  bargeZ?: number;
 }
 
 /** [c, r, height, kind, cost]. Kinds: path, dig, plank, rung (ladder), step, keep (a bridge that stands already) */
@@ -171,21 +164,29 @@ interface Trail extends Site {
   dust: Record<string, number>;
 }
 
-/** One step of a task. It has exactly one of go, do, work, site and trail. */
-interface Step {
-  go?: Cell;
-  do?: () => void;
+/** One step of a task: exactly one of these kinds, told apart by its first field */
+type Step =
+  | OnlyStep<{ go: Cell }>
+  | OnlyStep<{ do: () => void }>
+  | OnlyStep<WorkStep>
+  | OnlyStep<{ site: Building }>
+  | OnlyStep<{ trail: Trail }>;
+
+type OnlyStep<Kind> = Kind & {
+  [Other in Exclude<'go' | 'do' | 'work' | 'site' | 'trail', keyof Kind>]?: undefined;
+};
+
+interface WorkStep {
   /** seconds of work */
-  work?: number;
+  work: number;
   act?: string;
+  /** what to face */
   at?: Spot;
   trade?: string | null;
   /** called while working, with how far it is, 0 to 1 */
   tick?: (part: number) => void;
   /** time spent so far */
   t?: number;
-  site?: Building;
-  trail?: Trail;
 }
 
 interface Task {
@@ -269,10 +270,6 @@ interface Folk extends Cell {
   dim?: boolean;
   snack?: string | null;
   hat?: string | null;
-
-  /* what render/ keeps on them */
-  body?: any;
-  strike?: number;
 }
 
 interface NextStep extends Cell {
@@ -296,7 +293,6 @@ interface Tree extends Cell {
   shake?: number;
   fell?: number;
   away?: number;
-  thin?: number;
 }
 
 /** A speck of dust, for looks only */

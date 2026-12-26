@@ -48,6 +48,15 @@ export function assign(person, to) {
   }
   if (person.task && !person.carry && !person.inside) dropTask(person);
   person.wait = 0;
+  wearHat(person);
+}
+
+/**
+ * The hat shows the job
+ * @param {Folk} person
+ */
+export function wearHat(person) {
+  person.hat = person.job ? person.job.type : person.role === 'any' ? null : person.role;
 }
 
 /**
