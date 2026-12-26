@@ -1,4 +1,4 @@
-import { view } from '../render/camera.js';
+import { view } from '../render/view.js';
 import { on } from '../sim/events.js';
 import { ui } from './ui-state.js';
 

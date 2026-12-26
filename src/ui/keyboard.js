@@ -1,7 +1,5 @@
 import { $ } from '../util/dom.js';
-import { closeAll } from './craft-book.js';
-import { drawPanel } from './panel.js';
-import { pickTool } from './toolbar.js';
+import { closeAll, dropTool, pick } from './navigate.js';
 import { ui } from './ui-state.js';
 
 export const keys = {};
@@ -9,10 +7,9 @@ export const keys = {};
 addEventListener('keydown', (e) => {
   keys[e.key] = 1;
   if (e.key === 'Escape') {
-    if (ui.tool) pickTool(ui.tool);
+    dropTool();
     closeAll();
-    ui.picked = null;
-    drawPanel();
+    pick(null);
   }
   if (e.key === 'q') ui.spinTo -= Math.PI / 2;
   if (e.key === 'e') ui.spinTo += Math.PI / 2;

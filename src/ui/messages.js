@@ -23,6 +23,12 @@ export function say(m, act) {
   ui.toastT = act ? 7 : 4;
 }
 
+/** Says something for as long as the tool is in use */
+export function keepSaying(text) {
+  if ($('#tip').textContent !== text) say(text);
+  ui.toastT = 1e9;
+}
+
 on('say', (m) => {
   if (!ui.tool) say(m);
 });

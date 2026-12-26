@@ -3,6 +3,7 @@ import { GOODS } from '../data/goods.js';
 import { goodPic } from './pictures.js';
 import { lower } from './text.js';
 
+/** Rows with a picture that may lead somewhere: [picture, name, detail, link] */
 export const rows = (a) =>
   a.length
     ? '<div class="rows">' +
@@ -21,6 +22,7 @@ const singular = (r) =>
     .replace(/ches$/, 'ch')
     .replace(/([^sn])s$/, '$1');
 
+/** Goods as buttons, each with how many. With what is at hand, it says where that is too few. */
 export const chips = (o, s) =>
   Object.entries(o)
     .map(
@@ -28,3 +30,7 @@ export const chips = (o, s) =>
         `<button class="chip" data-good="${r}"><img src="${goodPic[r]}" alt="">${n} ${n === 1 ? singular(r) : lower(GOODS[r])}${s && (s[r] || 0) < n ? `<em>have ${s[r] || 0}</em>` : ''}</button>`,
     )
     .join('');
+
+/** Large numbers side by side: [number, what it counts] */
+export const figures = (...list) =>
+  `<div class="figs">${list.map(([n, text]) => `<span><b>${n}</b>${text}</span>`).join('')}</div>`;

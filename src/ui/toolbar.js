@@ -1,84 +1,72 @@
 import { BUILDINGS, GROUPS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { canvas } from '../render/screen.js';
 import { emit } from '../sim/events.js';
-import { $ } from '../util/dom.js';
-import { closeAll, openBook } from './craft-book.js';
-import { say } from './messages.js';
-import { drawPanel } from './panel.js';
-import { openPeople } from './people.js';
-import { coinPic, goodPic, hatPic, toolPic } from './pictures.js';
+import { hearth, state } from '../sim/state.js';
+import { $, setText } from '../util/dom.js';
+import { showHTML } from './html.js';
+import { closeAll, dropTool, openBook, openPeople, pickTool } from './navigate.js';
+import { goodPic, hatPic, toolPic } from './pictures.js';
 import { ui } from './ui-state.js';
 
-export const costHTML = (c, s) =>
-  Object.entries(c)
+/* ---------- the bar along the bottom: what to build ---------- */
+
+/** What a building costs, with what is missing in red when the stock is given */
+const costHTML = (cost, stock) =>
+  Object.entries(cost)
     .map(
-      ([r, n]) =>
-        `<span class="${s && (s[r] || 0) < n ? 'no' : ''}"><img src="${goodPic[r]}" alt="${GOODS[r]}">${n}</span>`,
+      ([good, n]) =>
+        `<span class="${stock && (stock[good] || 0) < n ? 'no' : ''}"><img src="${goodPic[good]}" alt="${GOODS[good]}">${n}</span>`,
     )
     .join('');
 
-$('#goods').innerHTML =
-  `<button data-page="folk" title="People"><img src="${hatPic.any}" alt="People"><em id="g-folk"></em></button><button data-page="food" title="Days of food in store"><img src="${goodPic.bread}" alt="Food"><em id="g-food"></em></button><button data-page="trade" id="s-coin" title="Coins" hidden><img src="${coinPic}" alt="Coins"><em id="g-coin">0</em></button><i></i>` +
-  Object.keys(GOODS)
-    .map(
-      (k) =>
-        `<button data-good="${k}" id="s-${k}" title="${GOODS[k]}: tap to see what it is for" hidden><img src="${goodPic[k]}" alt="${GOODS[k]}"><em id="g-${k}">0</em></button>`,
-    )
-    .join('');
+const tabHTML = (group) =>
+  `<button data-g="${group}" class="${group === ui.group ? 'on' : ''}" aria-pressed="${group === ui.group}">${group}</button>`;
+
+const toolHTML = (type) =>
+  `<button data-t="${type}"><img src="${toolPic[type]}" alt="">${BUILDINGS[type].name}<span class="cost" id="cost-${type}">${costHTML(BUILDINGS[type].cost)}</span></button>`;
+
+const ALWAYS = `<button data-t="trail"><img src="${toolPic.trail}" alt="">Trail<span class="cost">Dig, bridge</span></button><button data-t="craft"><img src="${toolPic.craft}" alt="">Craft<span class="cost" id="busy">Tools, parts</span></button><button data-t="people"><span class="trio"><img src="${hatPic.carrier}" alt=""><img src="${hatPic.mine}" alt=""><img src="${hatPic.builder}" alt=""></span>People<span class="cost">Jobs</span></button><i></i>`;
 
 function drawBar() {
-  $('#tabs').innerHTML = Object.keys(GROUPS)
-    .map(
-      (k) =>
-        `<button data-g="${k}" class="${k === ui.group ? 'on' : ''}" aria-pressed="${k === ui.group}">${k}</button>`,
-    )
-    .join('');
-  $('#tools').innerHTML =
-    `<button data-t="trail"><img src="${toolPic.trail}" alt="">Trail<span class="cost">Dig, bridge</span></button><button data-t="craft"><img src="${toolPic.craft}" alt="">Craft<span class="cost" id="busy">Tools, parts</span></button><button data-t="people"><span class="trio"><img src="${hatPic.carrier}" alt=""><img src="${hatPic.mine}" alt=""><img src="${hatPic.builder}" alt=""></span>People<span class="cost">Jobs</span></button><i></i>` +
-    GROUPS[ui.group]
-      .map(
-        (k) =>
-          `<button data-t="${k}"><img src="${toolPic[k]}" alt="">${BUILDINGS[k].name}<span class="cost">${costHTML(BUILDINGS[k].cost)}</span></button>`,
-      )
-      .join('');
+  $('#tabs').innerHTML = Object.keys(GROUPS).map(tabHTML).join('');
+  $('#tools').innerHTML = ALWAYS + GROUPS[ui.group].map(toolHTML).join('');
+}
+
+/** Marks what the village cannot pay for yet, and counts the orders */
+export function drawCosts() {
+  const { stock } = hearth();
+  for (const type of GROUPS[ui.group]) {
+    const { cost } = BUILDINGS[type],
+      poor = Object.keys(cost).some((good) => (stock[good] || 0) < cost[good]);
+    $(`#tools [data-t="${type}"]`).classList.toggle('poor', poor);
+    showHTML($('#cost-' + type), costHTML(cost, stock));
+  }
+  const orders = state.buildings.reduce((sum, b) => sum + b.queue.length + (b.making ? 1 : 0), 0);
+  setText($('#busy'), orders ? orders + ' going' : 'Tools, parts');
 }
 
 drawBar();
 
-export function pickTool(t) {
-  ui.tool = ui.tool === t ? null : t;
-  ui.plan = ui.ghost = null;
-  if (ui.tool) ui.picked = null;
-  for (const b of $('#tools').querySelectorAll('button')) b.classList.toggle('on', b.dataset.t === ui.tool);
-  canvas.classList.toggle('aim', !!ui.tool);
-  if (ui.tool)
-    say(
-      ui.tool === 'trail'
-        ? 'Drag from where your folk can walk. Water gets a bridge, cliffs get ladders'
-        : 'Tap a flat spot to place it',
-    );
-  else $('#tip').hidden = true;
-  ui.toastT = ui.tool ? 1e9 : 0;
-  drawPanel();
-}
-
 $('#tabs').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (ui.tool && ui.tool !== 'trail') pickTool(ui.tool);
-  ui.group = b.dataset.g;
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (ui.tool !== 'trail') dropTool();
+  ui.group = button.dataset.g;
   drawBar();
-  if (ui.tool) (pickTool(ui.tool), pickTool('trail'));
+  if (ui.tool) $('#tools [data-t="trail"]').classList.add('on');
   emit('tick');
   $(`#tabs [data-g=${ui.group}]`).focus();
 };
 
 $('#tools').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.t === 'craft') return openBook($('#book').hidden);
-  if (b.dataset.t === 'people') return $('#ppl').hidden ? openPeople() : closeAll();
+  const button = e.target.closest('button');
+  if (!button) return;
+  const { t: tool } = button.dataset;
+  const open = { craft: '#book', people: '#ppl' }[tool],
+    wasOpen = open && !$(open).hidden;
   closeAll();
-  pickTool(b.dataset.t);
+  if (wasOpen) return;
+  if (tool === 'craft') openBook();
+  else if (tool === 'people') openPeople();
+  else pickTool(tool);
 };

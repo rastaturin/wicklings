@@ -5,18 +5,8 @@ import { renderer } from './renderer.js';
 import { camera } from './scene.js';
 import { calm, overlayCanvas, pen } from './screen.js';
 import { V3 } from './three-helpers.js';
+import { cam, view } from './view.js';
 
-export const view = {
-  width: 0,
-  height: 0,
-  pixelRatio: 1,
-  turn: 0,
-  fly: null,
-  time: 0,
-  quality: 1,
-};
-
-export let cam = { x: 60, z: 80, h: 24, turn: 0 };
 export const TILT = 0.66;
 export const _v = new V3();
 export const _w = new V3();

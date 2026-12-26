@@ -4,7 +4,7 @@ import { clamp, ease, lerp } from '../util/math.js';
 import { nearRiver } from '../world/grid.js';
 import { river } from '../world/shape.js';
 import { OAK, OLD, PALE } from './building-parts.js';
-import { view } from './camera.js';
+import { view } from './view.js';
 import { GOOD_SHAPES } from './good-shapes.js';
 import { Kit } from './kit.js';
 import { V3 } from './three-helpers.js';

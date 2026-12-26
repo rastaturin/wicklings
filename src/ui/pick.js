@@ -1,0 +1,65 @@
+// What is under a finger or the pointer
+import { TALL } from '../render/building-plans.js';
+import { _v, toScreen, viewDirection, zoom } from '../render/camera.js';
+import { view } from '../render/view.js';
+import { camera } from '../render/scene.js';
+import { state } from '../sim/state.js';
+
+/** The nearest person on the screen, with some room for a finger */
+export function personAt(x, y) {
+  let best = null,
+    nearest = Math.max(20, zoom() * 0.75);
+  for (const person of state.folk) {
+    if (person.inside || !person.body) continue;
+    const [px, py] = toScreen(person.body.x, person.body.y + 0.9, person.body.z),
+      far = Math.hypot(px - x, (py - y) * 0.7);
+    if (far >= nearest) continue;
+    nearest = far;
+    best = person;
+  }
+  return best;
+}
+
+/** The first building that the line of sight goes through */
+export function buildingAt(x, y) {
+  const eye = _v
+      .set((x / view.width) * 2 - 1, 1 - (y / view.height) * 2, -1)
+      .unproject(camera)
+      .clone(),
+    ray = viewDirection().clone().multiplyScalar(-1);
+  let best = null,
+    nearest = 1e9;
+  for (const building of state.buildings) {
+    const far = distanceToBox(eye, ray, boxOf(building));
+    if (far >= nearest) continue;
+    nearest = far;
+    best = building;
+  }
+  return best;
+}
+
+/**
+ * Two opposite corners. A building that is only planned is low.
+ * @returns {[low: number[], high: number[]]}
+ */
+function boxOf(building) {
+  const { cx, cz, y, w, d } = building,
+    high = building.done || building.type === 'lantern' ? TALL[building.type] * 0.85 : 1.2;
+  return [
+    [cx - w / 2, y - 0.4, cz - d / 2],
+    [cx + w / 2, y + high, cz + d / 2 + 0.6],
+  ];
+}
+
+/** How far along a ray a box begins, or Infinity when it misses */
+function distanceToBox(eye, ray, [low, high]) {
+  let enter = -1e9,
+    leave = 1e9;
+  ['x', 'y', 'z'].forEach((axis, i) => {
+    const a = (low[i] - eye[axis]) / ray[axis],
+      b = (high[i] - eye[axis]) / ray[axis];
+    enter = Math.max(enter, Math.min(a, b));
+    leave = Math.min(leave, Math.max(a, b));
+  });
+  return enter < leave ? enter : Infinity;
+}

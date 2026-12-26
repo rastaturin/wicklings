@@ -3,7 +3,7 @@ import { clamp } from '../util/math.js';
 import { landAt, reshaped, terrain } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
 import { spans } from './bridges.js';
-import { view } from './camera.js';
+import { view } from './view.js';
 import { CH, CX, chunks, shapeChunk } from './ground.js';
 import { sowHerbs } from './plants.js';
 import { scene } from './scene.js';

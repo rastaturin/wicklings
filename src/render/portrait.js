@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
-import { TILT, view } from './camera.js';
+import { TILT } from './camera.js';
+import { view } from './view.js';
 import { renderer } from './renderer.js';
 import { canvas } from './screen.js';
 

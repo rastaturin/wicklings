@@ -1,4 +1,5 @@
-import { cam, holdCamera, pan, resize, view, viewDirection } from './render/camera.js';
+import { holdCamera, pan, resize, viewDirection } from './render/camera.js';
+import { cam, view } from './render/view.js';
 import { chunks, shapeChunk } from './render/ground.js';
 import { render } from './render/render.js';
 import { calm } from './render/screen.js';
@@ -14,6 +15,7 @@ import { keys } from './ui/keyboard.js';
 import { say } from './ui/messages.js';
 import { overlay } from './ui/overlay.js';
 import { KEY, OLDKEY, storeGame } from './ui/storage.js';
+import './ui/pointer.js';
 import './ui/tick.js';
 import { ui } from './ui/ui-state.js';
 import { $ } from './util/dom.js';

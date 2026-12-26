@@ -1,4 +1,5 @@
-import { goLook, view } from '../render/camera.js';
+import { goLook } from '../render/camera.js';
+import { view } from '../render/view.js';
 import { folkLayer } from '../render/scene.js';
 import { newWorld } from '../sim/new-world.js';
 import { freshSeed } from '../sim/random.js';

@@ -26,6 +26,25 @@ test('each part imports only from the parts below it', () => {
   assert.deepEqual(wrong, []);
 });
 
+test('no files import one another in a circle', () => {
+  const imports = new Map(
+    files.map(({ path, text }) => [
+      path,
+      [...text.matchAll(/^(?:import|} from) .*?'(\..*?)';$/gm)].map(([, from]) =>
+        relative(src, join(src, dirname(path), from)).replaceAll('\\', '/'),
+      ),
+    ]),
+  );
+  const done = new Set();
+  const visit = (path, way) => {
+    assert.ok(!way.includes(path), `a circle: ${[...way.slice(way.indexOf(path)), path].join(' > ')}`);
+    if (done.has(path)) return;
+    for (const to of imports.get(path)) visit(to, [...way, path]);
+    done.add(path);
+  };
+  for (const path of imports.keys()) visit(path, []);
+});
+
 test('the rules run without a browser and without Three.js', () => {
   for (const { path, text } of files) {
     if (layerOf(path) > layers.indexOf('sim') || path === 'util/dom.js') continue;
