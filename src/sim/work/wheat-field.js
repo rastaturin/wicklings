@@ -19,7 +19,7 @@ export const hasPlenty = (field, share) =>
 
 /** @type {Work['startWork']} */
 export function startWork(person, field) {
-  if (!canReach(person, field)) return false;
+  if (field.farmer || !canReach(person, field)) return false;
   if (isGrowing(field) || (field.stock.grain || 0) >= HOLDS) return false;
   const ripe = isRipe(field);
   if (ripe && person.scythe <= 0 && available(hearth(), 'scythe') > 0)
@@ -52,12 +52,15 @@ function spotsAlong(person, field) {
  */
 function workAlong(person, field, spots, ripe) {
   const seconds = ripe && person.scythe <= 0 ? 12 : 6;
+  const leave = () => {
+    field.farmer = null;
+    field.cut = 0;
+  };
+  field.farmer = person;
   person.task = {
     refs: [field],
     says: ripe ? 'Cutting the wheat' : 'Sowing the field',
-    undo() {
-      field.cut = 0;
-    },
+    undo: leave,
     steps: [
       ...spots.flatMap((spot, i) => [
         { go: spot },
@@ -71,7 +74,13 @@ function workAlong(person, field, spots, ripe) {
           },
         },
       ]),
-      { do: () => (ripe ? bringIn(person, field) : sow(field)) },
+      {
+        do() {
+          leave();
+          if (ripe) bringIn(person, field);
+          else sow(field);
+        },
+      },
     ],
   };
 }
@@ -80,7 +89,6 @@ function workAlong(person, field, spots, ripe) {
  * @param {Building} field
  */
 function sow(field) {
-  field.cut = 0;
   field.crop = 0.01;
 }
 
@@ -90,7 +98,6 @@ function sow(field) {
  */
 function bringIn(person, field) {
   const grain = BUILDINGS.field.makes || 0;
-  field.cut = 0;
   field.crop = 0;
   person.scythe--;
   add(field.stock, 'grain', grain);

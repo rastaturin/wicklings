@@ -75,6 +75,7 @@ const round = (n) => Math.round(n * 100) / 100;
  */
 function saveBuilding(building) {
   const { type, c, r, y, stock, progress, done, want, queue, auto, orders, crop } = building,
+    { making, ordered } = building,
     { left, deep, veins, full } = building;
   return {
     type,
@@ -86,6 +87,8 @@ function saveBuilding(building) {
     done,
     want,
     queue,
+    making,
+    ordered,
     auto,
     orders,
     crop,

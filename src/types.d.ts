@@ -105,11 +105,15 @@ interface Building extends Site {
   /** a workshop with enough of everything */
   idle?: boolean;
 
-  /* stations */
+  /* stations: see chooseRecipe() in sim/crafting.js */
+  /** goods the player ordered that nobody has begun to make */
   queue: string[];
   /** what to always keep in store */
   auto: Goods;
+  /** what is being made, or what materials are being brought for */
   making: string | null;
+  /** the player ordered what is in `making` */
+  ordered: boolean;
   crafting?: boolean;
   maker?: Folk | null;
   part?: number;
@@ -119,6 +123,8 @@ interface Building extends Site {
   /** the wheat field: 0 bare, 1 ripe */
   crop: number;
   cut?: number;
+  /** who is sowing or cutting; there is work for one at a time */
+  farmer?: Folk | null;
 
   /* quarries: a vein is a number from MATERIALS, or 'glow' */
   veins: Goods;

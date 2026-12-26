@@ -25,7 +25,7 @@ export function assign(person, to) {
   if (person.job && person.job !== to) {
     const building = person.job;
     person.job = null;
-    if (person.pin && !crewOf(building).some((other) => other.pin))
+    if (building.want && person.pin && !crewOf(building).some((other) => other.pin))
       building.want = Math.max(1, crewOf(building).length);
     person.shy = building;
   }
@@ -48,4 +48,18 @@ export function assign(person, to) {
   }
   if (person.task && !person.carry && !person.inside) dropTask(person);
   person.wait = 0;
+}
+
+/**
+ * Nobody works here until the player opens it again
+ * @param {Building} building
+ */
+export function closeWorkplace(building) {
+  building.want = 0;
+  for (const person of crewOf(building)) assign(person, 'any');
+}
+
+/** @param {Building} building */
+export function openWorkplace(building) {
+  building.want = 1;
 }

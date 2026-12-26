@@ -55,6 +55,7 @@ export function addBuilding(type, c, r, done) {
     queue: [],
     auto: {},
     making: null,
+    ordered: false,
     orders: {},
     crop: 0,
   };
