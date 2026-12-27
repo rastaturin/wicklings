@@ -7,15 +7,15 @@ const SKIN = ['#c18d6c', '#d3a283', '#8c5f45', '#a97a59'];
 const HAIR = ['#33241a', '#5b4028', '#8a6438', '#241f1e', '#8f887f', '#6d3a20'];
 
 const CLOTH = {
-  wool: '#6b6050',
-  blue: '#48617a',
-  green: '#5a663d',
-  rust: '#8a4d33',
-  linen: '#c4b594',
-  plum: '#66505f',
-  hide: '#6b4a30',
-  slate: '#565c62',
-  ochre: '#a07a3c',
+  wool: '#85786a',
+  blue: '#5b80a6',
+  green: '#7a8f55',
+  rust: '#b5623f',
+  linen: '#e6dabd',
+  plum: '#8c6585',
+  hide: '#86603f',
+  slate: '#6e7a86',
+  ochre: '#cf9f4c',
 };
 
 const DRESS = [

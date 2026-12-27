@@ -6,10 +6,11 @@ import { TAU, hash, valueNoise } from '../util/math.js';
 import { deck, landAt, mat, wear } from '../world/grid.js';
 import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, ix } from '../world/map.js';
 import { river } from '../world/shape.js';
-import { airy } from './air.js';
+import { airy, softly } from './air.js';
 import { Kit } from './kit.js';
 import { mats } from './materials.js';
 import { rand, visualRandom } from './random.js';
+import { small } from './screen.js';
 import { _c, color, put } from './three-helpers.js';
 
 /* ---------- grass, flowers, reeds and stones ---------- */
@@ -76,30 +77,21 @@ export function tuft(n, h, w, tint, tips, bloom) {
 
 visualRandom.seed = 5;
 
-export const herbMat = airy(
-  new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 1 }),
-  { sway: 0.09 },
+export const herbMat = softly(
+  airy(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 1 }), {
+    sway: 0.09,
+  }),
+  'herb',
 );
 
-{
-  const was = herbMat.onBeforeCompile;
-  herbMat.onBeforeCompile = (s) => {
-    was(s);
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
-      'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;',
-    );
-  };
-  herbMat.customProgramCacheKey = () => 'herb';
-}
-
 export const HERBS = /** @type {[THREE.BufferGeometry, number][]} */ ([
-  [tuft(9, 0.3, 0.022, '#4c5a26', '#8f9a4e'), 5200],
-  [tuft(8, 0.5, 0.024, '#6b6a34', '#b7a763'), 1500],
-  [tuft(8, 0.34, 0.018, '#4c5a26', '#7f8c44', '#e8e2d0'), 420],
-  [tuft(8, 0.36, 0.018, '#4c5a26', '#7f8c44', '#c9a02e'), 420],
-  [tuft(8, 0.42, 0.018, '#4c5a26', '#7f8c44', '#7a5c9c'), 380],
-  [tuft(10, 1.05, 0.026, '#4f5a2a', '#9a9656'), 520],
+  [tuft(9, 0.3, 0.024, '#7c9048', '#b4c078'), small ? 6000 : 15000],
+  [tuft(8, 0.5, 0.022, '#8d9350', '#d6c88c'), small ? 1500 : 3600],
+  [tuft(8, 0.34, 0.018, '#6d8040', '#9fae64', '#f4eee0'), 900],
+  [tuft(8, 0.36, 0.018, '#6d8040', '#9fae64', '#e6c14e'), 900],
+  [tuft(8, 0.42, 0.018, '#6d8040', '#9fae64', '#a58ac4'), 700],
+  [tuft(10, 1.05, 0.026, '#6d7a40', '#b8b478'), 520],
+  [tuft(8, 0.4, 0.018, '#6d8040', '#9fae64', '#de8478'), 700],
 ]).map(([g, n]) => {
   const m = new THREE.InstancedMesh(g, herbMat, n);
   m.receiveShadow = true;
@@ -127,6 +119,8 @@ export const rockSet = new THREE.InstancedMesh(boulder, mats.rockstone, 420);
 rockSet.castShadow = rockSet.receiveShadow = true;
 rockSet.frustumCulled = false;
 
+const GARDENED = ['hearth', 'home', 'house', 'bake', 'mill']; // flowers spread around these
+
 export function sowHerbs() {
   // where the ground is green and nobody walks
   const n = HERBS.map(() => 0),
@@ -134,7 +128,9 @@ export function sowHerbs() {
   const taken = new Uint8Array(CELL_COUNT);
   for (const building of state.buildings)
     if (building.type !== 'pile') for (const [i] of plot(building.type, building.c, building.r)) taken[i] = 1;
-  for (let k = 0; k < 26000; k++) {
+  const homes = state.buildings.filter(({ type, done }) => done && GARDENED.includes(type)),
+    tended = (x, z) => homes.some((home) => Math.hypot(home.cx - x, home.cz - z) < 5.5);
+  for (let k = 0; k < (small ? 26000 : 62000); k++) {
     const x = 4 + hash(k * 1.37) * (MAP_WIDTH - 8),
       z = 4 + hash(k * 2.91 + 5) * (MAP_DEPTH - 8),
       i = ix(x | 0, z | 0),
@@ -153,7 +149,7 @@ export function sowHerbs() {
       t =
         u < 0.7
           ? 0
-          : u < 0.85
+          : u < 0.85 && !tended(x, z)
             ? 1
             : patch > 0.62
               ? 2
@@ -161,7 +157,9 @@ export function sowHerbs() {
                 ? 3
                 : patch > 0.5 && patch < 0.55
                   ? 4
-                  : 0;
+                  : tended(x, z)
+                    ? 2 + [0, 1, 2, 4][(u * 977) & 3]
+                    : 0;
     }
     if (t < 0 || full(t)) continue;
     put(HERBS[t], n[t]++, x, y - 0.02, z, u * 40, 0.7 + hash(k * 3.3) * 0.7);

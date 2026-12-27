@@ -2,71 +2,24 @@ import * as THREE from 'three';
 import { state } from '../sim/state.js';
 import { TAU, clamp, lerp } from '../util/math.js';
 import { landAt } from '../world/grid.js';
-import { AIR, airy } from './air.js';
+import { AIR, airy, softly } from './air.js';
 import { Kit } from './kit.js';
+import { cards, rig } from './leaves.js';
 import { matOf } from './materials.js';
 import { rand, visualRandom } from './random.js';
 import { TEX } from './textures.js';
 import { V3, _p, color, put } from './three-helpers.js';
 
 /* ---------- trees ---------- */
-const BARK = ['#5d4a38', '#6b5a48', '#8b8478', '#54402f', '#4d3a2b'];
+const BARK = ['#77634f', '#857361', '#cfc8b8', '#6d5744', '#685340'];
 const TREE = [];
 
-export function cards(list) {
-  // flat sprays, shaded as if they were one round crown
-  const n = list.length,
-    P = new Float32Array(n * 18),
-    O = new Float32Array(n * 18),
-    U = new Float32Array(n * 12),
-    C = new Float32Array(n * 18),
-    v = new V3(),
-    q = [
-      [-0.5, -0.5],
-      [0.5, -0.5],
-      [0.5, 0.5],
-      [-0.5, -0.5],
-      [0.5, 0.5],
-      [-0.5, 0.5],
-    ];
-  list.forEach((c, i) =>
-    q.forEach(([a, b], k) => {
-      v.copy(c.p)
-        .addScaledVector(c.u, a * c.s)
-        .addScaledVector(c.v, b * c.s);
-      const o = i * 18 + k * 3;
-      P[o] = v.x;
-      P[o + 1] = v.y;
-      P[o + 2] = v.z;
-      O[o] = c.n.x;
-      O[o + 1] = c.n.y;
-      O[o + 2] = c.n.z;
-      U[i * 12 + k * 2] = a + 0.5;
-      U[i * 12 + k * 2 + 1] = b + 0.5;
-      C[o] = c.c.r;
-      C[o + 1] = c.c.g;
-      C[o + 2] = c.c.b;
-    }),
-  );
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(O, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-  return g;
-}
-
-export function rig(n) {
-  const u = new V3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).cross(n).normalize();
-  return [u, n.clone().cross(u).normalize()];
-}
-
 [
-  ['#5f7a30', '#8fa04a'],
-  ['#4f6f2f', '#7c9643'],
-  ['#a8702a', '#cf9a3f'],
-  ['#2f4f33', '#4f7048'],
-  ['#38573a', '#5d7a4c'],
+  ['#6b8f42', '#bccf72'],
+  ['#588348', '#a3c26e'],
+  ['#c4933f', '#f0cd74'],
+  ['#3f6550', '#7a9f76'],
+  ['#4d7050', '#8fac7a'],
 ].forEach(([dark, light], t) => {
   visualRandom.seed = 77 + t * 13;
   const k = new Kit(),
@@ -137,35 +90,26 @@ export function rig(n) {
   TREE.push({ trunk: k.one(), crown: cards(list) });
 });
 
+// A tree in front of somebody loses whole sprays of leaves until only a few are left on the boughs
 export const crownMat = [TEX.leaf, TEX.needle].map((t) =>
-  airy(
-    new THREE.MeshStandardMaterial({
-      map: t,
-      vertexColors: true,
-      alphaTest: 0.45,
-      side: THREE.DoubleSide,
-      roughness: 0.95,
-    }),
-    {
-      sway: 0.012,
-      vhead: 'attribute float aFade; varying float vFade;',
-      vert: 'vFade = aFade;',
-      head: 'varying float vFade;',
-      frag: 'if (vFade < .98 && fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))) > vFade) discard;',
-    },
+  softly(
+    airy(
+      new THREE.MeshStandardMaterial({
+        map: t,
+        vertexColors: true,
+        alphaTest: 0.45,
+        side: THREE.DoubleSide,
+        roughness: 1,
+      }),
+      {
+        sway: 0.012,
+        vhead: 'attribute float aFade, aCard;',
+        vert: 'transformed *= step(aCard, aFade * aFade * 1.03 - .03);',
+      },
+    ),
+    'crown',
   ),
 );
-
-for (const m of crownMat) {
-  const was = m.onBeforeCompile;
-  m.onBeforeCompile = (s) => {
-    was(s);
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
-      'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;',
-    );
-  };
-}
 
 const MAXTREE = 420;
 

@@ -4,7 +4,7 @@ import { state } from '../sim/state.js';
 import { clamp, hash } from '../util/math.js';
 import { landAt } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
-import { planGeo } from './building-plans.js';
+import { buildingPlan, variantOf } from './building-plans.js';
 import { sees, zoom } from './camera.js';
 import { view } from './view.js';
 import { makeCanvas } from './canvas.js';
@@ -72,7 +72,7 @@ export function drawSmoke() {
   const F = campfire();
   from(F.x, landAt(F.x, F.z) + 0.8, F.z, 12, 0.5, 1);
   for (const building of state.buildings) {
-    const p = planGeo[building.type],
+    const p = buildingPlan(building.type, variantOf(building)),
       v = shownB.get(building);
     if (!building.done || !p || !p.smokeAt || !sees(building.cx, building.y + 3, building.cz, 6)) continue;
     const lit =

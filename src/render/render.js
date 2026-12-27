@@ -14,11 +14,11 @@ import { goodSets } from './good-meshes.js';
 import { heaps } from './heaps.js';
 import { lightLamps } from './lamps.js';
 import { syncLand } from './land-sync.js';
+import { takePicture } from './lens.js';
 import { drawSmoke } from './particles.js';
 import { pose } from './people/pose.js';
 import { embody, moveBody } from './people/walk.js';
-import { renderer } from './renderer.js';
-import { camera, folkLayer, scene } from './scene.js';
+import { camera, folkLayer } from './scene.js';
 import { calm } from './screen.js';
 import { dressTrees, thinOut } from './trees.js';
 
@@ -63,7 +63,7 @@ export function render(dt, tool, ghost) {
   sailBarge();
   lightLamps();
   drawSmoke();
-  renderer.render(scene, camera);
+  takePicture();
 }
 
 /** Gives newcomers a body, takes away those of people who are gone, and moves the rest */

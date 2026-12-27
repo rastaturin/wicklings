@@ -18,15 +18,15 @@ export const sky = {
 // time, sun colour, sun strength, sky colour, ground colour, sky strength, haze
 /** @type {any[][]} */
 const HOURS = [
-  [0, '#9db6ea', 2, '#5d75a8', '#363b45', 2.3, '#1c2738'],
-  [0.14, '#9db6ea', 2, '#5f77a8', '#383b45', 2.3, '#263349'],
-  [0.22, '#ffb27a', 1.7, '#9aa5bd', '#5b4e44', 1.1, '#c2a996'],
-  [0.32, '#ffe2b8', 3, '#c0d2e2', '#7d6d52', 1.45, '#bfcac6'],
-  [0.5, '#fff3dc', 3.5, '#c6dcee', '#87775a', 1.6, '#bdccd0'],
-  [0.66, '#ffe0ae', 3.1, '#c3d0dc', '#7d6b4e', 1.45, '#c4cac0'],
-  [0.76, '#ff9f5e', 2, '#a99fae', '#5f4b3f', 1.1, '#c9a48a'],
-  [0.84, '#a48fc0', 1.2, '#5f6592', '#37333c', 1.4, '#4c4a62'],
-  [1, '#9db6ea', 2, '#5d75a8', '#363b45', 2.3, '#1c2738'],
+  [0, '#93aee8', 1.6, '#5b74b0', '#3b4052', 2.1, '#1c2738'],
+  [0.14, '#93aee8', 1.6, '#5d76b0', '#3b4052', 2.1, '#263349'],
+  [0.22, '#ffbd96', 2.1, '#b5b4d6', '#7f6f6c', 1.6, '#cdb0a2'],
+  [0.32, '#ffe0b4', 3, '#c3d2ee', '#968f74', 1.9, '#d2d8cd'],
+  [0.5, '#fff0d8', 3.2, '#c8daf2', '#9d967a', 2, '#ccd8d8'],
+  [0.66, '#ffdda8', 3.1, '#c4d0e8', '#968a6c', 1.85, '#d6d6c6'],
+  [0.76, '#ffb27c', 2.6, '#b9aed2', '#85706a', 1.75, '#d3a88a'],
+  [0.84, '#b08cc0', 1, '#6468a0', '#3b3644', 1.3, '#4c4a62'],
+  [1, '#93aee8', 1.6, '#5b74b0', '#3b4052', 2.1, '#1c2738'],
 ].map((h) => h.map((v) => (typeof v === 'string' ? color(v) : v)));
 
 export function lightDay() {
@@ -68,9 +68,9 @@ export function lightDay() {
   const U = waterMat.uniforms;
   U.uSun.value.copy(_w);
   U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.5);
-  U.uSky.value.copy(skyLight.color).multiplyScalar(0.35 + 0.3 * (1 - sky.night));
+  U.uSky.value.copy(skyLight.color).multiplyScalar(0.28 + 0.24 * (1 - sky.night));
   U.uView.value.copy(viewDirection());
   U.uLight.value = 0.32 + 0.95 * (1 - sky.night);
-  renderer.toneMappingExposure = 1.02 + sky.night * 0.25;
+  renderer.toneMappingExposure = 1.24 + sky.night * 0.06;
   smokeMat.uniforms.c.value.set('#cfcac2').multiplyScalar(1 - sky.night * 0.72);
 }

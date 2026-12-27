@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { hash, lerp } from '../util/math.js';
 import { landAt } from '../world/grid.js';
 import { Kit } from './kit.js';
+import { cards, rig } from './leaves.js';
 import { mats } from './materials.js';
 import { herbMat, tuft } from './plants.js';
 import { rand, visualRandom } from './random.js';
 import { small } from './screen.js';
 import { V3, _c, color, put } from './three-helpers.js';
-import { cards, crownMat, rig } from './trees.js';
 
 const wheatGeo = (() => {
   visualRandom.seed = 3;
@@ -68,7 +68,7 @@ export function growCrop(b, v) {
   if (!v.crop) {
     const wheat = b.type === 'field',
       n = wheat ? 26 * 9 : 27;
-    v.crop = new THREE.InstancedMesh(wheat ? wheatGeo : bushGeo, wheat ? herbMat : crownMat[0], n);
+    v.crop = new THREE.InstancedMesh(wheat ? wheatGeo : bushGeo, wheat ? herbMat : mats.leaf, n);
     v.crop.castShadow = !wheat || !small;
     v.crop.receiveShadow = true;
     v.crop.frustumCulled = false;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { airy } from './air.js';
+import { airy, softly } from './air.js';
 import { TEX } from './textures.js';
 
 /* ---------- a kit for putting solid shapes together ---------- */
@@ -44,6 +44,21 @@ export const GRAIN = {
   metal: 0.8,
   lit: 1,
 };
+
+// Bushes, hedges and climbers
+mats.leaf = softly(
+  airy(
+    new THREE.MeshStandardMaterial({
+      map: TEX.leaf,
+      vertexColors: true,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+      roughness: 1,
+    }),
+    { sway: 0.008 },
+  ),
+  'leaf',
+);
 
 mats.goods = airy(new THREE.MeshStandardMaterial({ map: TEX.plain, vertexColors: true, roughness: 0.85 }));
 mats.gems = airy(new THREE.MeshBasicMaterial({ vertexColors: true }));

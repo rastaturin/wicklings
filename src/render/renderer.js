@@ -9,5 +9,5 @@ export const renderer = new THREE.WebGLRenderer({
 
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.localClippingEnabled = true;

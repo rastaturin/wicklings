@@ -12,6 +12,7 @@ import { matOf } from './materials.js';
 import { buildLayer } from './scene.js';
 import { V3, detach } from './three-helpers.js';
 import { view } from './view.js';
+import { yardLevel, yardPlan } from './yards.js';
 
 const PLANNED = 0; // pegs in the ground
 const RISING = 1; // cut off at the height it has reached
@@ -33,6 +34,7 @@ export function syncBuilds(dt) {
     if (stage !== shown.stage) setStage(building, shown, stage);
     if (shown.cut) shown.cut.constant = building.y + 0.25 + building.progress * (TALL[building.type] + 0.3);
     if (inView) animate(building, shown, dt);
+    if (inView && stage === STANDING) tendYard(building, shown);
   }
 }
 
@@ -82,6 +84,28 @@ function cutMaterial(name, shown) {
   material.clipShadows = true;
   material.side = THREE.DoubleSide;
   return material;
+}
+
+/* ---------- the yard ---------- */
+
+const LOOK_AGAIN = 3; // seconds between looks at how worn the path is
+
+/** Lets the yard fill up as the way to the door is worn in. What has gathered there stays. */
+function tendYard(building, shown) {
+  if (view.time < (shown.yardAt ?? 0)) return;
+  shown.yardAt = view.time + LOOK_AGAIN;
+  const level = Math.max(shown.yardLevel ?? 0, yardLevel(building));
+  if (shown.yard && level === shown.yardLevel) return;
+  shown.yardLevel = level;
+  if (shown.yard) detach(shown.yard);
+  shown.yard = new THREE.Group();
+  const parts = yardPlan(building, level);
+  for (const material in parts) {
+    const mesh = new THREE.Mesh(parts[material], matOf(material));
+    mesh.castShadow = mesh.receiveShadow = true;
+    shown.yard.add(mesh);
+  }
+  shown.g.add(shown.yard);
 }
 
 /* ---------- what moves and glows ---------- */

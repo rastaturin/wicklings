@@ -18,6 +18,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(small ? 1536 : 2048, small ? 1536 : 2048);
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.05;
+sun.shadow.radius = 2.6; // the edge of a shadow is soft
 
 const mist = new THREE.Mesh(
   new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(MAP_WIDTH / 2, -3.3, MAP_DEPTH / 2),

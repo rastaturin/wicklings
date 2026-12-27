@@ -124,39 +124,55 @@ export const TEX = {};
       v.map((q, i) => q * 0.7 + f[i] * 0.4),
       (i) =>
         mix(
-          mix([70, 86, 38], [112, 122, 58], v[i] * 0.55 + f[i] * 0.6 - 0.1),
-          [134, 124, 72],
+          mix([104, 122, 62], [142, 154, 84], v[i] * 0.55 + f[i] * 0.6 - 0.1),
+          [162, 152, 96],
           clamp((b[i] - 0.52) * 2.2, 0, 0.55),
         ),
-      2.2,
+      1.5,
     ),
   );
   TEX.soil = asTex(
     paint(
-      a.map((q, i) => q * 0.4 + f[i] * 0.4 + (id2[i] > 0.8 ? Math.min(e2[i], 0.3) * 0.8 : 0)),
+      a.map((q, i) => q * 0.4 + f[i] * 0.4 + (id2[i] > 0.9 ? Math.min(e2[i], 0.3) * 0.6 : 0)),
       (i) =>
-        id2[i] > 0.8 && e2[i] > 0.12
-          ? mix([128, 114, 96], [158, 142, 120], id[i])
-          : mix([104, 78, 54], [142, 110, 78], b[i] * 0.7 + f[i] * 0.3),
+        id2[i] > 0.9 && e2[i] > 0.12
+          ? mix([150, 136, 116], [178, 163, 140], id[i])
+          : mix([136, 107, 77], [168, 138, 102], b[i] * 0.7 + f[i] * 0.3),
       2.6,
     ),
   );
   TEX.rock = asTex(
     paint(
-      a.map((q, i) => Math.min(e[i], 0.1) * 1.1 + q * 0.8 + f[i] * 0.4),
+      a.map((q, i) => Math.min(e[i], 0.1) * 0.7 + q * 0.8 + f[i] * 0.4),
       (i) =>
         mix(
-          mix([112, 107, 99], [164, 156, 143], id[i] * 0.4 + b[i] * 0.6),
-          [58, 54, 50],
-          e[i] < 0.035 ? 0.55 : 0,
+          mix([138, 131, 119], [180, 171, 155], id[i] * 0.4 + b[i] * 0.6),
+          [104, 98, 84],
+          e[i] < 0.03 ? 0.4 : 0,
         ),
       2.6,
+    ),
+  );
+  // Banks of stone lie in layers, one a little further out than the next
+  const layers = fbm(120, 3, 5, 2.4),
+    ledge = layers.map((q, i) => (((i / TEXTURE_SIZE) | 0) / TEXTURE_SIZE) * 7 + q * 2.2 + a[i] * 0.5),
+    step = ledge.map((q) => q - Math.floor(q));
+  TEX.cliff = asTex(
+    paint(
+      step.map((q, i) => Math.min(q, 0.2) * 0.9 + f[i] * 0.35 + (e[i] < 0.03 ? -0.03 : 0)),
+      (i) =>
+        mix(
+          mix([138, 128, 112], [184, 172, 150], hash(Math.floor(ledge[i]) % 7) * 0.5 + b[i] * 0.5),
+          [104, 94, 86],
+          step[i] < 0.07 ? 0.5 : 0,
+        ),
+      1.8,
     ),
   );
   TEX.sand = asTex(
     paint(
       f.map((q, i) => q * 0.25 + a[i] * 0.3),
-      (i) => mix([186, 163, 122], [216, 195, 153], f[i]),
+      (i) => mix([206, 186, 146], [228, 211, 174], f[i]),
       2.2,
     ),
   );
@@ -166,7 +182,7 @@ export const TEX = {};
     false,
   );
   TEX.wood = asTex(paint(wood, (i) => grey(150 + wood[i] * 95), 3));
-  TEX.straw = asTex(paint(straw, (i) => grey(118 + straw[i] * 140), 4));
+  TEX.straw = asTex(paint(straw, (i) => grey(168 + straw[i] * 88), 2.4));
   TEX.wall = asTex(
     paint(
       a.map((q, i) => Math.min(e2[i], 0.2) * 1.6 + f[i] * 0.3),
@@ -222,12 +238,12 @@ TEX.leaf = leafCard(120, (g, k) => {
     d = Math.sqrt(rand()) * 52;
   g.translate(Math.cos(a) * d, Math.sin(a) * d);
   g.rotate(rand(TAU));
-  const l = 120 + k * 120 + rand(30);
+  const l = 168 + k * 70 + rand(17);
   g.fillStyle = `rgb(${l},${l},${l})`;
   g.beginPath();
   g.ellipse(0, 0, 7.5, 4, 0, 0, TAU);
   g.fill();
-  g.strokeStyle = `rgba(60,60,60,.35)`;
+  g.strokeStyle = `rgba(90,90,90,.25)`;
   g.beginPath();
   g.moveTo(-7, 0);
   g.lineTo(7, 0);
@@ -238,7 +254,7 @@ TEX.needle = leafCard(150, (g, k) => {
   const y = -58 + k * 116,
     w = 16 + k * 1.02 * 42,
     s = rand() > 0.5 ? 1 : -1,
-    l = 110 + rand(130);
+    l = 150 + rand(100);
   g.translate(0, y);
   g.strokeStyle = `rgb(${l},${l},${l})`;
   g.lineWidth = 3.2;

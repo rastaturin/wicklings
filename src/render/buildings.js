@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { hash } from '../util/math.js';
 import { nearRiver } from '../world/grid.js';
 import { OAK, OLD, PALE } from './building-parts.js';
-import { TALL, buildingPlan } from './building-plans.js';
+import { TALL, buildingPlan, variantOf } from './building-plans.js';
 import { Kit } from './kit.js';
 import { matOf } from './materials.js';
 import { rand, visualRandom } from './random.js';
@@ -21,6 +22,8 @@ export const sails = (() => {
   return k;
 })();
 
+const LIVED_IN = ['home', 'house'];
+
 const flameMat = new THREE.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, opacity: 0.95 });
 
 const paneMat = new THREE.MeshBasicMaterial({
@@ -34,7 +37,7 @@ const paneGeo = new THREE.PlaneGeometry(0.64, 0.66);
 
 /** The drawn thing for one building, g, with whatever moves or glows on it */
 export function raise(b) {
-  const p = buildingPlan(b.type),
+  const p = buildingPlan(b.type, variantOf(b)),
     G = new THREE.Group(),
     /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any, panes?: any }} */
     shown = { g: G };
@@ -75,6 +78,7 @@ export function raise(b) {
   }
   if (b.type === 'dock') G.scale.x = nearRiver(b.c, b.r - 2) || 1;
   if (b.type === 'pile') G.rotation.y = b.id;
+  if (LIVED_IN.includes(b.type)) G.rotation.y = (hash(b.c * 1.9 + b.r * 7.7) - 0.5) * 0.13; // set by eye, not by ruler
   G.position.set(b.cx, b.y, b.cz);
   return shown;
 }

@@ -4,7 +4,7 @@ import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
 import { HOLLOW } from '../world/shape.js';
 import { bodies } from './bodies.js';
-import { planGeo } from './building-plans.js';
+import { buildingPlan, variantOf } from './building-plans.js';
 import { sees } from './camera.js';
 import { cam, view } from './view.js';
 import { sky } from './daylight.js';
@@ -26,7 +26,7 @@ export function lightLamps() {
   L.push([F.x, landAt(F.x, F.z) + 0.9, F.z, (4 + sky.night * 22) * flick, '#ff8a3c']);
   for (const building of state.buildings) {
     if (!building.done || !sees(building.cx, building.y, building.cz, 9)) continue;
-    const p = planGeo[building.type];
+    const p = buildingPlan(building.type, variantOf(building));
     if (building.type === 'lamp' && sky.night > 0.05)
       L.push([building.cx + 0.5, building.y + 2.2, building.cz, sky.night * 26, '#ffb060']);
     const v = shownB.get(building);

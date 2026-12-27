@@ -11,30 +11,31 @@ import { V3 } from './three-helpers.js';
 const landMat = airy(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }), {
   vhead: 'attribute vec4 aMix; attribute vec3 aTint; varying vec4 vMix; varying vec3 vTint; varying vec3 vN;',
   vert: 'vMix = aMix; vTint = aTint; vN = normal;',
-  head: 'varying vec4 vMix; varying vec3 vTint; varying vec3 vN; uniform sampler2D tGrass, tSoil, tRock, tSand, tNoise;',
+  head: 'varying vec4 vMix; varying vec3 vTint; varying vec3 vN; uniform sampler2D tGrass, tSoil, tRock, tCliff, tSand, tNoise;',
   frag: `vec2 p = vWorld.xz; vec3 no = texture2D(tNoise, p * .021).rgb, nf = texture2D(tNoise, p * .17).rgb; vec3 tw = pow(abs(normalize(vN)), vec3(3.)); tw /= tw.x + tw.y + tw.z;
-    vec3 gr = mix(texture2D(tGrass, p * .17).rgb, texture2D(tGrass, p.yx * .071 + .3).rgb, .45); gr *= mix(vec3(.78, .86, .68), vec3(1.2, 1.1, .92), smoothstep(.3, .7, no.r)); gr = mix(gr, gr * vec3(1.3, 1.08, .7), smoothstep(.5, .75, no.g) * .6);
+    vec3 gr = mix(texture2D(tGrass, p * .17).rgb, texture2D(tGrass, p.yx * .071 + .3).rgb, .45); gr *= mix(vec3(.78, .92, .74), vec3(1.14, 1.08, .92), smoothstep(.3, .7, no.r)); gr = mix(gr, gr * vec3(1.22, 1.08, .76), smoothstep(.5, .75, no.g) * .6); gr *= mix(.9, 1.07, smoothstep(.35, .65, nf.r));
     vec3 so = mix(texture2D(tSoil, p * .23).rgb, texture2D(tSoil, p * .06).rgb, .3) * mix(.85, 1.1, no.g);
-    vec3 ro = texture2D(tRock, p * .16).rgb * tw.y + texture2D(tRock, vec2(vWorld.x * .16, vWorld.y * .22)).rgb * tw.z + texture2D(tRock, vec2(vWorld.z * .16, vWorld.y * .22)).rgb * tw.x; ro *= mix(.8, 1.12, no.r) * (1. - .16 * smoothstep(.45, .6, abs(sin(vWorld.y * 1.9 + no.r * 5.))));
+    vec3 ro = texture2D(tRock, p * .16).rgb * tw.y + texture2D(tCliff, vec2(vWorld.x * .07, vWorld.y * .13 + no.g * .3)).rgb * tw.z + texture2D(tCliff, vec2(vWorld.z * .07, vWorld.y * .13 + no.g * .3)).rgb * tw.x; ro *= mix(.86, 1.1, no.r); ro = mix(ro, gr * .95, smoothstep(.5, .75, nf.g + no.b * .25) * tw.y * .55);
     vec3 sa = texture2D(tSand, p * .2).rgb * mix(.9, 1.06, no.r);
     vec4 w = vMix; float jit = (nf.b - .5) * .9; vec4 q = clamp(w + jit * w * (1. - w) * 4., 0., 1.); float g = clamp(1. - q.x - q.y - q.z, 0., 1.); float sum = q.x + q.y + q.z + g;
     vec3 c = (gr * g + so * q.x + ro * q.y + sa * q.z) / sum; c *= mix(vec3(1.), vTint, smoothstep(.12, .5, q.w * (.45 + nf.g)));
-    c *= mix(1., .55, smoothstep(.5, .05, vWorld.y) * step(vWorld.y, 1.)); c = mix(c, vec3(.05, .1, .1), smoothstep(0., -2., vWorld.y) * .8); diffuseColor.rgb = c;`,
+    c *= mix(1., .66, smoothstep(.5, .05, vWorld.y) * step(vWorld.y, 1.)); c = mix(c, vec3(.05, .1, .1), smoothstep(0., -2., vWorld.y) * .8); diffuseColor.rgb = c;`,
 });
 
 landMat.extra = {
   tGrass: { value: TEX.grass },
   tSoil: { value: TEX.soil },
   tRock: { value: TEX.rock },
+  tCliff: { value: TEX.cliff },
   tSand: { value: TEX.sand },
   tNoise: { value: TEX.noise },
 };
 
 const TINT = {
-  [CLAY]: [1.28, 0.74, 0.56],
-  [COAL]: [0.3, 0.3, 0.34],
-  [ORE]: [1.3, 0.72, 0.46],
-  [GRANITE]: [0.72, 0.77, 0.88],
+  [CLAY]: [1.16, 0.82, 0.66],
+  [COAL]: [0.42, 0.42, 0.46],
+  [ORE]: [1.18, 0.79, 0.56],
+  [GRANITE]: [0.78, 0.82, 0.92],
   [STONE]: [1.04, 1, 0.94],
   [SOIL]: [1, 1, 1],
   [SAND]: [1, 1, 1],

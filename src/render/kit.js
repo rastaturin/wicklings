@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cards } from './leaves.js';
 import { GRAIN, matOf } from './materials.js';
 import { rand } from './random.js';
 import { M4, V3, color } from './three-helpers.js';
@@ -32,10 +33,11 @@ export class Kit {
     return this;
   }
   add(k, geo, tint, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
-    // the texture is laid on from the side each face looks to
+    // the texture is laid on from the side each face looks to, unless the shape says how in userData.laid
     const g = geo.index ? geo.toNonIndexed() : geo,
       P = g.attributes.position,
       O = g.attributes.normal,
+      own = geo.userData.laid ? g.attributes : {},
       n = P.count,
       uv = new Float32Array(n * 2),
       s = GRAIN[k] || 0.5,
@@ -61,11 +63,15 @@ export class Kit {
         u = X;
         v = Y;
       }
+      if (own.uv) {
+        u = own.uv.getX(i);
+        v = own.uv.getY(i);
+      }
       uv[i * 2] = u * s + off;
       uv[i * 2 + 1] = v * s + off;
-      C[i * 3] = t.r * j;
-      C[i * 3 + 1] = t.g * j;
-      C[i * 3 + 2] = t.b * j;
+      C[i * 3] = t.r * j * (own.color ? own.color.getX(i) : 1);
+      C[i * 3 + 1] = t.g * j * (own.color ? own.color.getY(i) : 1);
+      C[i * 3 + 2] = t.b * j * (own.color ? own.color.getZ(i) : 1);
     }
     const m = this.at
         .clone()
@@ -78,6 +84,13 @@ export class Kit {
       uv,
       C,
     ]);
+    return this;
+  }
+  /** Sprays of leaves, see cards() in leaves.js */
+  leaves(list) {
+    const g = cards(list).applyMatrix4(this.at),
+      { position, normal, uv, color: tint } = g.attributes;
+    (this.parts.leaf = this.parts.leaf || []).push([position.array, normal.array, uv.array, tint.array]);
     return this;
   }
   box(k, tint, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) {
