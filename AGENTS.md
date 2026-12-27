@@ -27,6 +27,16 @@ To run part of the tests: `node --test test/economy.test.js`, or `node --test --
 - The economy makes real-world sense. Every good comes from somewhere and is used for something, and the game tells the player what.
 - It should always be clear who does what, what is being made and what is missing.
 
+## What it should look like
+
+A living miniature of an old European village: warm, a little crooked, and easy to read from above.
+
+- **Light** is honey, and shadows are soft and lean to violet, never black. `src/render/lens.js` adds the shade where things meet, the glow and the slight blur at the top and bottom of the view.
+- **Colours** are those of lime wash, clay, straw and meadow. Nothing in the land is brighter than the people and the goods, which have to stand out.
+- **Nothing is ruled.** Roofs sag, walls stand a little askew, and cottages differ in wash, roof and shutters. A building's look comes from its place (`variantOf()`), so it stays the same in a saved game.
+- **Places fill up as they are used.** Flowers, firewood and climbers gather where the way to the door is worn (`src/render/yards.js`). They keep to the building's own plot, so nobody walks through them.
+- **What the player needs to see comes first.** Trees in front of people lose their leaves, and blur stays at the edge.
+
 ## Where things are
 
 | Part          | What it holds                                                                     |
@@ -51,20 +61,22 @@ Files never import one another in a circle, which the same test checks.
 
 Start with `src/types.d.ts` for the shape of everything. Then read only the files the task needs:
 
-| To change                                   | Read                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------- |
-| What somebody does next                     | `src/sim/behaviour.js`, `chooseTask()`                                    |
-| The work at a workplace                     | `src/sim/work/`, one file for each kind                                   |
-| Building, digging trails, opening the chest | `src/sim/labour.js` to begin it, `src/sim/steps/` while it goes on        |
-| Who carries what, and where                 | `src/sim/hauling.js`                                                      |
-| What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                         |
-| Eating, sleeping, resting                   | `src/sim/needs.js`                                                        |
-| Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player    |
-| What happens as time passes                 | `src/sim/update.js`                                                       |
-| What the player can do                      | `src/sim/commands.js` lists it all                                        |
-| The saved game                              | `src/sim/save.js`, and `src/ui/storage.js` for keeping it in the browser  |
-| A panel on screen                           | `src/ui/`, one file for each; `src/ui/navigate.js` opens and closes them  |
-| How people move and hold themselves         | `src/render/people/`: `walk.js`, `posture.js`, `hands.js`, then `pose.js` |
+| To change                                   | Read                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| What somebody does next                     | `src/sim/behaviour.js`, `chooseTask()`                                     |
+| The work at a workplace                     | `src/sim/work/`, one file for each kind                                    |
+| Building, digging trails, opening the chest | `src/sim/labour.js` to begin it, `src/sim/steps/` while it goes on         |
+| Who carries what, and where                 | `src/sim/hauling.js`                                                       |
+| What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                          |
+| Eating, sleeping, resting                   | `src/sim/needs.js`                                                         |
+| Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player     |
+| What happens as time passes                 | `src/sim/update.js`                                                        |
+| What the player can do                      | `src/sim/commands.js` lists it all                                         |
+| The saved game                              | `src/sim/save.js`, and `src/ui/storage.js` for keeping it in the browser   |
+| A panel on screen                           | `src/ui/`, one file for each; `src/ui/navigate.js` opens and closes them   |
+| How buildings look                          | `src/render/building-plans.js`, with `roofs.js`, `yards.js`, `greenery.js` |
+| Light, soft shadows and focus               | `src/render/daylight.js`, `lens.js`                                        |
+| How people move and hold themselves         | `src/render/people/`: `walk.js`, `posture.js`, `hands.js`, then `pose.js`  |
 
 ## Rules for the code
 
