@@ -7,6 +7,7 @@ import { deck, landAt, mat, wear } from '../world/grid.js';
 import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, ix } from '../world/map.js';
 import { river } from '../world/shape.js';
 import { airy, softly } from './air.js';
+import { footing } from './footings.js';
 import { Kit } from './kit.js';
 import { mats } from './materials.js';
 import { rand, visualRandom } from './random.js';
@@ -140,7 +141,14 @@ export function sowHerbs() {
     const u = hash(k * 7.7),
       patch = valueNoise(x * 0.16, z * 0.16);
     if (wet) t = u > 0.45 ? 5 : -1;
-    else if (taken[i] || wear[i] > 0.4 || y < 2.2 || (mat[i] !== SOIL && u < 0.8) || deck[i] === deck[i])
+    else if (
+      taken[i] ||
+      wear[i] > 0.4 ||
+      (footing[i] > 0.4 && u > 0.12) ||
+      y < 2.2 ||
+      (mat[i] !== SOIL && u < 0.8) ||
+      deck[i] === deck[i]
+    )
       continue;
     else {
       const s =

@@ -52,6 +52,17 @@ test('a loaded game plays on', () => {
   );
 });
 
+test('a game saved at night, with tired people, loads and plays on', () => {
+  busyVillage(3);
+  const save = clone(makeSave());
+  save.clock = 0.98;
+  for (const person of save.folk) Object.assign(person, { rest: 0.02 });
+  loadSave(clone(save));
+  play(30);
+  assert.ok(state.folk.every((f) => !/bed|sleep/i.test(f.task?.says || '')));
+  assert.equal(makeSave().clock, 0.5, 'older versions of the game still find a time of day');
+});
+
 test('a real game saved by version 4.0, which had no seed, still loads and plays', () => {
   const old = JSON.parse(readFileSync(new URL('./fixtures/save-v4.json', import.meta.url), 'utf8'));
   assert.equal(old.rng, undefined);

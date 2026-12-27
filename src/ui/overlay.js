@@ -30,7 +30,7 @@ export function overlay() {
   buildingSigns();
   for (const trail of state.trails) trailSign(trail);
   for (const person of state.folk)
-    if (!person.inside && bodies.has(person) && sees(person.x, person.y, person.z)) personSigns(person);
+    if (bodies.has(person) && sees(person.x, person.y, person.z)) personSigns(person);
 }
 
 /** The corners of a plot on the screen */
@@ -138,5 +138,4 @@ function personSigns(person) {
   }
   const [sx, sy] = toScreen(x, y + 2, z);
   if (person.food < 0.08) drawSign(sx, sy, 'bread');
-  else if (person.rest < 0.05) drawSign(sx, sy, words('zz', '#c3cfe6', 15));
 }

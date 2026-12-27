@@ -1,6 +1,6 @@
 import { GOODS } from '../data/goods.js';
 import { hasBuilding } from '../sim/goals.js';
-import { bedCount } from '../sim/needs.js';
+import { roomCount } from '../sim/needs.js';
 import { hearth, state } from '../sim/state.js';
 import { mealsInStore } from '../sim/stock.js';
 import { $, setText } from '../util/dom.js';
@@ -28,5 +28,5 @@ export function drawGoods() {
   const days = mealsInStore() / state.folk.length;
   setText($('#g-food'), days < 9.5 ? days.toFixed(1) + (days === 1 ? ' day' : ' days') : '9+ days');
   $('#g-food').parentNode.classList.toggle('low', days < 1);
-  setText($('#g-folk'), state.folk.length + '/' + bedCount());
+  setText($('#g-folk'), state.folk.length + '/' + roomCount());
 }

@@ -37,17 +37,19 @@ const unpackSparse = (o, a) => {
 
 /* The names in a save are those of version 4, and stay so that old games load. In the code some are longer. */
 
+const NOON = 0.5;
+
 /** @returns {SavedGame} */
 export function makeSave() {
   /** @type {Goods} */
   const carried = {};
   for (const person of state.folk) if (person.carry) add(carried, person.carry, person.carryCount);
-  const { rng, age, clock, won, made, coins, market, flow, boat } = state;
+  const { rng, age, won, made, coins, market, flow, boat } = state;
   return {
     v: 4,
     rng,
     age,
-    clock,
+    clock: NOON, // it is always day; versions before 4.3 need a time
     won,
     carried,
     made,
@@ -119,14 +121,14 @@ const loadTrail = (saved) => ({
 
 /** @type {(person: Folk) => SavedPerson} */
 function saveFolk(person) {
-  const { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, rest, skill } = person,
+  const { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, skill } = person,
     job = person.job ? state.buildings.indexOf(person.job) : -1;
-  return { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, rest, skill, job };
+  return { name, c, r, role, pin, pick, axe, barrow, hammer, scythe, food, skill, job };
 }
 
 /** @param {SavedPerson} saved */
-function loadFolk({ c, r, name, job, ...rest }) {
-  Object.assign(addFolk(c, r, name), rest, { job: state.buildings[job] || null });
+function loadFolk({ c, r, name, job, rest: _, ...others }) {
+  Object.assign(addFolk(c, r, name), others, { job: state.buildings[job] || null });
 }
 
 /**
@@ -136,8 +138,8 @@ function loadFolk({ c, r, name, job, ...rest }) {
 export function loadSave(save) {
   if (save.builds[0]?.type !== 'hearth' || !save.folk.length) throw new Error('No village in this save');
   newWorld(save.rng ?? freshSeed()); // games saved before version 4.1 have no seed
-  const { age, clock, won, made, coins, market, flow, boat } = save;
-  Object.assign(state, { age, clock, won, made, coins, market, flow, boat });
+  const { age, won, made, coins, market, flow, boat } = save;
+  Object.assign(state, { age, won, made, coins, market, flow, boat });
   state.sliced = Math.floor(age / (DAY / 10));
   loadLand(save);
   state.buildings = [];

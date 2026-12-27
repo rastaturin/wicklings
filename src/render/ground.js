@@ -4,6 +4,7 @@ import { clamp, hash, smooth, valueNoise } from '../util/math.js';
 import { ground, landAt, mat, originalGround, wear } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH, ix } from '../world/map.js';
 import { airy } from './air.js';
+import { footing } from './footings.js';
 import { TEX } from './textures.js';
 import { V3 } from './three-helpers.js';
 
@@ -118,6 +119,7 @@ export function shapeChunk(m) {
           sand = t === SAND ? 1 : smooth(1.1, 0.5, y) * 0.9,
           soil = Math.max(
             worn * (hard ? 0.5 : 0.95),
+            footing[h] * (1 - rough) * (hard ? 0.6 : 1.1),
             t === CLAY ? clamp(0.25 + wob + dug, 0, 1) : 0,
             dug && !hard && t !== SAND ? 1 : 0,
           );

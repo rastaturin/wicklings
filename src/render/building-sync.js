@@ -1,12 +1,10 @@
 import * as THREE from 'three';
-import { BUILDINGS } from '../data/buildings.js';
 import { state } from '../sim/state.js';
 import { lerp } from '../util/math.js';
 import { TALL } from './building-plans.js';
 import { pegs, raise, scaffold } from './buildings.js';
 import { sees } from './camera.js';
 import { growCrop } from './crops.js';
-import { sky } from './daylight.js';
 import { shownB } from './land-sync.js';
 import { matOf } from './materials.js';
 import { buildLayer } from './scene.js';
@@ -69,8 +67,7 @@ function setStage(building, shown, stage) {
     const { k: material } = mesh.userData;
     if (material) mesh.material = stage === RISING ? cutMaterial(material, shown) : matOf(material);
   }
-  for (const part of ['flame', 'sails', 'bulb', 'panes'])
-    if (shown[part]) shown[part].visible = stage === STANDING;
+  for (const part of ['flame', 'sails', 'bulb']) if (shown[part]) shown[part].visible = stage === STANDING;
 }
 
 /** The material of a part, but nothing shows above the plane shown.cut */
@@ -112,7 +109,7 @@ function tendYard(building, shown) {
 
 function animate(building, shown, dt) {
   const { type, busy, done } = building,
-    { flame, sails, bulb, panes } = shown,
+    { flame, sails, bulb } = shown,
     hot = HOT.includes(type) && (busy > 0 || building.crafting);
   shown.heat = lerp(shown.heat || 0, hot ? 1 : 0, Math.min(1, dt * 1.5));
   if (flame) {
@@ -120,19 +117,8 @@ function animate(building, shown, dt) {
     flame.material.color.setRGB(1, 0.42 + 0.1 * Math.sin(view.time * 9), 0.12);
   }
   if (sails && done) sails.rotation.z -= dt * (busy > 0 ? 1.1 : 0.16);
-  if (bulb) bulb.material.color.setRGB(...(type === 'lantern' ? lanternLight() : lampLight()));
-  if (panes)
-    panes.material.opacity = lerp(panes.material.opacity, isLit(building) ? sky.night * 0.95 : 0, 0.1);
+  if (bulb && type === 'lantern') bulb.material.color.setRGB(...lanternLight());
   if (type === 'field' || type === 'farm') growCrop(building, shown);
 }
 
 const lanternLight = () => (state.won ? [2.4, 1.9, 1.1] : [0.16, 0.15, 0.14]);
-const lampLight = () => [0.35 + sky.night * 2.1, 0.3 + sky.night * 1.3, 0.2 + sky.night * 0.5];
-
-/** Whether there is light in the windows at night: somebody is home, or at work */
-function isLit(building) {
-  if (building.type === 'hearth') return true;
-  return BUILDINGS[building.type].beds
-    ? state.folk.some((person) => person.inside === building)
-    : building.busy > 0;
-}

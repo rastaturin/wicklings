@@ -76,6 +76,22 @@ export function bush(k, x, z, r, look = -1) {
   k.leaves(list);
 }
 
+/** Small weeds and daisies, at each [x, z] */
+export function weeds(k, spots) {
+  const list = [];
+  for (const [x, z] of spots) {
+    for (let i = 0; i < 3; i++) {
+      const n = new V3(rand(-1, 1), 1.2, rand(-1, 1)).normalize();
+      list.push(
+        spray(new V3(x + rand(-0.1, 0.1), rand(0.04, 0.12), z + rand(-0.1, 0.1)), n, rand(0.2, 0.32)),
+      );
+    }
+    if (rand() > 0.65)
+      flower(k, x + rand(-0.08, 0.08), rand(0.14, 0.2), z + rand(-0.08, 0.08), '#f2ead8', 0.035);
+  }
+  k.leaves(list);
+}
+
 /** Rows of something green for the kitchen */
 export function kitchenBed(k, x, z, w, d) {
   k.box('plain', '#86664a', x, 0.03, z, w, 0.12, d);

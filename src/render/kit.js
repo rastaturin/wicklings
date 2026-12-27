@@ -11,9 +11,7 @@ export class Kit {
     this.at = new M4();
     /** @type {THREE.Matrix4[]} */
     this.stack = [];
-    // Where a building glows, smokes and burns, and where its lamp and sails go. The plan sets these.
-    /** @type {THREE.Matrix4[]} */
-    this.glowAt = [];
+    // Where a building smokes and burns, and where its lamp and sails go. The plan sets these.
     /** @type {number[] | undefined} */
     this.smokeAt = undefined;
     /** @type {any[] | undefined} */

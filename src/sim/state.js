@@ -8,7 +8,6 @@ export const state = {
   trails: [],
   trees: [],
   particles: [],
-  clock: 0.3,
   age: 0,
   won: false,
   nextId: 1,
@@ -19,7 +18,6 @@ export const state = {
   market: {},
   boat: { t: 150, on: 0, note: '' },
   flow: {},
-  firewoodOwed: 0,
   sliced: 0,
   wanted: new Set(),
 };

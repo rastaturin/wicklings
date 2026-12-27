@@ -13,14 +13,12 @@ export function personHTML(person, choosing) {
   const head = `<div class="who"><img src="${facePic(person)}" alt=""><span><h2>${person.name}</h2><b>${jobLine(person)}</b><small>${person.task ? person.task.says : 'Resting'}</small></span></div>`;
   if (choosing)
     return `${head}<h3>Choose a job for ${person.name}</h3>${jobCards(person)}<button class="btn" data-a="nochange">Keep the job</button>`;
-  return `${head}<p>${whyLine(person)}</p><button class="btn go" data-a="change">Change job</button>${troubles(person)}${meter('Food', person.food)}${meter('Rest', person.rest)}${skills(person)}${gear(person)}`;
+  return `${head}<p>${whyLine(person)}</p><button class="btn go" data-a="change">Change job</button>${troubles(person)}${meter('Food', person.food)}${skills(person)}${gear(person)}`;
 }
 
 function troubles(person) {
   let h = '';
   if (person.food < 0.08) h += '<p><strong>Hungry, so a third slower.</strong></p>';
-  if (person.rest < 0.08) h += '<p><strong>Exhausted.</strong></p>';
-  if (person.dim) h += '<p>Working slowly in the dark. A lamp post would help.</p>';
   return h;
 }
 

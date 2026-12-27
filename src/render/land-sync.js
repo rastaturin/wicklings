@@ -2,6 +2,7 @@ import { clamp } from '../util/math.js';
 import { reshaped, terrain } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
 import { spans } from './bridges.js';
+import { layFootings } from './footings.js';
 import { view } from './view.js';
 import { CH, CX, chunks, shapeChunk } from './ground.js';
 import { sowHerbs } from './plants.js';
@@ -15,9 +16,10 @@ let herbAt = -9;
 export const shownB = new Map();
 
 export function syncLand() {
-  if (reshaped.length) {
+  const relaid = shapedAt === terrain.shaped ? [] : layFootings();
+  if (reshaped.length || relaid.length) {
     const hit = new Set();
-    for (const i of reshaped) {
+    for (const i of [...reshaped, ...relaid]) {
       const c = i % MAP_WIDTH,
         r = (i - c) / MAP_WIDTH;
       for (const a of [-1, 1])

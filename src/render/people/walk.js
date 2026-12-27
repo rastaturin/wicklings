@@ -71,14 +71,12 @@ export function embody(f) {
  * @param {number} dt
  */
 export function moveBody(person, body, dt) {
-  const asleep = person.inside && person.inside.done;
-  if (asleep || Math.hypot(person.x - body.x, person.z - body.z) > 2.5) {
+  if (Math.hypot(person.x - body.x, person.z - body.z) > 2.5) {
     // out of sight, or too far to walk: start again from there
     body.x = person.x;
     body.y = person.y;
     body.z = person.z;
     liftFeet(body);
-    if (asleep) return false;
   }
   const { speed, moved, heading } = follow(person, body, dt);
   turnBody(person, body, heading, speed, dt);

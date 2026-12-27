@@ -2,10 +2,10 @@ import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
 import { color } from './three-helpers.js';
 
 /* ---------- shared light and air ---------- */
-export const AIR = { uTime: { value: 0 }, uHaze: { value: color('#b9c6c4') }, uNight: { value: 0 } };
+export const AIR = { uTime: { value: 0 }, uHaze: { value: color('#b9c6c4') } };
 const HAZE_V = 'varying vec3 vWorld;';
-export const HAZE_F = `varying vec3 vWorld; uniform vec3 uHaze; uniform float uTime, uNight;
-  float cloudShade(){ vec2 p = vWorld.xz * .032 + vec2(uTime * .011, uTime * .006); float n = sin(p.x * 1.7 + 1.3 * sin(p.y * 1.3)) + sin(p.y * 2.1 + 1.2 * sin(p.x * 1.9 + 2.)); return 1. - .2 * smoothstep(.35, 1.7, n) * (1. - uNight); }
+export const HAZE_F = `varying vec3 vWorld; uniform vec3 uHaze; uniform float uTime;
+  float cloudShade(){ vec2 p = vWorld.xz * .032 + vec2(uTime * .011, uTime * .006); float n = sin(p.x * 1.7 + 1.3 * sin(p.y * 1.3)) + sin(p.y * 2.1 + 1.2 * sin(p.x * 1.9 + 2.)); return 1. - .2 * smoothstep(.35, 1.7, n); }
   float edgeAir(){ vec2 q = min(vWorld.xz, vec2(${MAP_WIDTH}., ${MAP_DEPTH}.) - vWorld.xz); return 1. - smoothstep(1.5, 13., min(q.x, q.y)); }`;
 
 // Every solid thing fades into mist at the rim of the valley, and leaves move in the wind

@@ -1,8 +1,6 @@
-import { DAY } from '../data/balance.js';
 import { GOODS } from '../data/goods.js';
 import { updateBarge } from './barge.js';
 import { updateFolk } from './behaviour.js';
-import { isInDark } from './daylight.js';
 import { moveParticles } from './effects.js';
 import { emit } from './events.js';
 import { forgetOldJobs, staffWorkplaces } from './hiring.js';
@@ -25,7 +23,6 @@ const SLOW_ROUND = 0.5;
  */
 export function updateWorld(dt) {
   state.age += dt;
-  state.clock = (state.clock + dt / DAY) % 1;
   turnSlice();
   updateBarge(dt);
   updatePlants(dt);
@@ -55,7 +52,6 @@ function updateSlowly() {
   welcomeNewcomer();
   forgetOldJobs();
   for (const person of state.folk) {
-    person.dim = isInDark(person);
     wearHat(person);
   }
   for (const good in GOODS) if (inStore(good) > 0) state.made[good] = 1;

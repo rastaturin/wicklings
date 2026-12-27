@@ -15,9 +15,8 @@ function check(when) {
           assert.ok(s.reserved[k] <= (s.stock[k] || 0), `more promised than there is: ${what}`);
       }
   for (const f of state.folk) {
-    for (const k of ['x', 'y', 'z', 'food', 'rest'])
-      assert.ok(Number.isFinite(f[k]), `${f.name}.${k} ${when}`);
-    assert.ok(f.food >= 0 && f.food <= 1 && f.rest >= 0 && f.rest <= 1, `${f.name} ${when}`);
+    for (const k of ['x', 'y', 'z', 'food']) assert.ok(Number.isFinite(f[k]), `${f.name}.${k} ${when}`);
+    assert.ok(f.food >= 0 && f.food <= 1, `${f.name} ${when}`);
     assert.ok(!f.job || state.buildings.includes(f.job), `${f.name} works at a place that is gone ${when}`);
   }
   assert.ok(state.coins >= 0);

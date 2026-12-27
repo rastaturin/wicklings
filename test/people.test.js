@@ -4,7 +4,7 @@ import { DAY } from '../src/data/balance.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { addFolk, learn, pace, rank } from '../src/sim/folk.js';
 import { assign, closeWorkplace, crewOf, jobName, openWorkplace } from '../src/sim/jobs.js';
-import { bedCount, campfire } from '../src/sim/needs.js';
+import { campfire, roomCount } from '../src/sim/needs.js';
 import { totalOf } from '../src/sim/stock.js';
 import { give, hearth, newGame, play, ready, state, store } from './helpers.js';
 
@@ -31,8 +31,7 @@ test('nobody dies, even with nothing to eat for five days', () => {
 test('hungry people work slower, but still work', () => {
   newGame();
   const f = state.folk[0];
-  f.food = f.rest = 1;
-  f.dim = false;
+  f.food = 1;
   const fed = pace(f);
   f.food = 0;
   assert.ok(pace(f) < fed && pace(f) > 0);
@@ -47,25 +46,20 @@ test('people eat when they are hungry', () => {
   assert.ok(hearth().stock.bread < 10);
 });
 
-test('people sleep when they are tired', () => {
+test('nobody goes to bed: whatever else happens, people stay out and about', () => {
   newGame();
-  const f = state.folk[0];
-  f.rest = 0.1;
-  assert.ok(
-    play(60, () => f.inside !== null),
-    'goes to bed',
-  );
-  assert.ok(
-    play(60, () => f.inside === null && f.rest > 0.5),
-    'gets up rested',
-  );
+  store({ bread: 60, log: 20 });
+  for (let i = 0; i < 60; i++) {
+    play(DAY / 30);
+    for (const f of state.folk) assert.ok(!/bed|sleep/i.test(f.task?.says || ''), f.task?.says);
+  }
 });
 
-test('newcomers need both a free bed and food in store', () => {
+test('newcomers need both room in a home and food in store', () => {
   newGame();
   store({ bread: 60, log: 8 });
   play(90);
-  assert.equal(state.folk.length, bedCount(), 'no free bed');
+  assert.equal(state.folk.length, roomCount(), 'no room');
 
   newGame();
   ready('home', 66, 90);

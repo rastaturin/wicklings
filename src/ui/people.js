@@ -1,6 +1,6 @@
 import { goLook } from '../render/camera.js';
 import { jobName } from '../sim/jobs.js';
-import { bedCount } from '../sim/needs.js';
+import { roomCount } from '../sim/needs.js';
 import { state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { showHTML } from './html.js';
@@ -15,14 +15,14 @@ import { onChange, ui } from './ui-state.js';
 export function drawPeople() {
   if ($('#ppl').hidden) return;
   const people = state.folk.length,
-    beds = bedCount(),
+    room = roomCount(),
     hint =
-      people < beds
+      people < room
         ? 'A newcomer arrives when there is food for them.'
         : 'Build a cottage or a brick house for more.';
   showHTML(
     $('#plist'),
-    `<p>Tap a person to give them a job. ${people} people, ${beds} beds. ${hint}</p><p class="tally">${tally()}</p>${state.folk.map(personHTML).join('')}`,
+    `<p>Tap a person to give them a job. ${people} people, room for ${room}. ${hint}</p><p class="tally">${tally()}</p>${state.folk.map(personHTML).join('')}`,
     $('#ppl'),
   );
 }

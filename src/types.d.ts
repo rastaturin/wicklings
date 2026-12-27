@@ -53,7 +53,7 @@ interface BuildingType {
   d: number;
   text: string;
   cost?: Goods;
-  beds?: number;
+  homes?: number;
   /** what one round uses and makes */
   in?: Goods;
   out?: string;
@@ -261,13 +261,9 @@ interface Folk extends Cell {
   stepProgress: number;
   way?: number;
   climb?: number;
-  /** 0 is starving or exhausted, 1 is full or rested */
+  /** 0 is starving, 1 is full */
   food: number;
-  rest: number;
   skill: Record<string, number>;
-  inside: Building | null;
-  cold?: boolean;
-  dim?: boolean;
   snack?: string | null;
   hat?: string | null;
 }
@@ -314,8 +310,6 @@ interface State {
   trails: Trail[];
   trees: Tree[];
   particles: Particle[];
-  /** the time of day, 0 to 1; 0.5 is noon */
-  clock: number;
   /** seconds played */
   age: number;
   /** the age at which the lantern was lit */
@@ -335,8 +329,6 @@ interface State {
   boat: { t: number; on: number; note: string; next?: number };
   /** what was made and used, in ten slices of a day */
   flow: Record<string, { up: number[]; down: number[] }>;
-  /** firewood owed for warm beds */
-  firewoodOwed: number;
   sliced: number;
   /** parts to make because something that was ordered needs them */
   wanted: Set<string>;
@@ -357,11 +349,10 @@ interface Placement extends Cell {
  * A game as makeSave() writes it. The names stay as they are, so that games in progress keep loading. What older
  * saves lack is optional here, and loadSave() gives it a default.
  */
-interface SavedGame extends Pick<
-  State,
-  'age' | 'clock' | 'won' | 'made' | 'coins' | 'market' | 'flow' | 'boat'
-> {
+interface SavedGame extends Pick<State, 'age' | 'won' | 'made' | 'coins' | 'market' | 'flow' | 'boat'> {
   v: number;
+  /** always noon since 4.3, where it is always day */
+  clock: number;
   /** since 4.1 */
   rng?: number;
   /** what people had in their hands */
@@ -396,20 +387,10 @@ type SavedTrail = Pick<
 
 interface SavedPerson extends Pick<
   Folk,
-  | 'name'
-  | 'c'
-  | 'r'
-  | 'role'
-  | 'pin'
-  | 'pick'
-  | 'axe'
-  | 'barrow'
-  | 'hammer'
-  | 'scythe'
-  | 'food'
-  | 'rest'
-  | 'skill'
+  'name' | 'c' | 'r' | 'role' | 'pin' | 'pick' | 'axe' | 'barrow' | 'hammer' | 'scythe' | 'food' | 'skill'
 > {
+  /** saved before 4.3, when people slept */
+  rest?: number;
   /** the place of the workplace in builds, or -1 */
   job: number;
 }

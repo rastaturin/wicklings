@@ -59,7 +59,7 @@ export function buildingStatus(building) {
     !state.trees.some((tree) => tree.grown >= 1 && Math.hypot(tree.x - building.x, tree.z - building.z) < 24)
   )
     return ['bad', 'No grown trees nearby. Wait for the stumps to sprout.'];
-  return crew.some((person) => person.inside || person.snack) && !(building.busy > 0)
+  return crew.some((person) => person.snack) && !(building.busy > 0)
     ? ['idle', 'The worker is taking a break.']
     : ['ok', 'Working.'];
 }

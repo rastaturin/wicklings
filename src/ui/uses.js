@@ -16,13 +16,6 @@ export function usesOf(r) {
       r === 'bread' ? 'One loaf feeds one person for a day' : 'Two feed one person for a day',
       'food',
     ]);
-  if (r === 'firewood')
-    o.push([
-      toolPic.home,
-      'Warm homes',
-      'About one a night for every three sleepers, less in brick houses',
-      'home',
-    ]);
   for (const [g, k, t] of [
     ['axe', 'wood', 'Trees fall in half the time'],
     ['scythe', 'field', 'The harvest takes half the time'],

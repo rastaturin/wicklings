@@ -13,9 +13,13 @@ import {
   chimney,
   door,
   fence,
+  flags,
+  footRing,
+  footStones,
   frame,
   gable,
   posts,
+  stone,
   win,
 } from './building-parts.js';
 import { Kit } from './kit.js';
@@ -38,6 +42,16 @@ const HOUSES = [
   { wash: '#e9cdbb', shutters: '#93a29a', paint: '#6d7f58', cover: 'slate' },
   { wash: '#f1ead9', shutters: '#b0705c', paint: '#a0604c', cover: 'tile' },
 ];
+
+/** A little gabled window standing out of the front of the brick house's roof */
+function dormer(k, wash, shutters) {
+  k.box('plaster', wash, 0, 5.05, 1.12, 0.86, 0.9, 0.8);
+  win(k, 0, 5.06, 1.54, 0, 0.48, 0.5, shutters);
+  for (const s of [1, -1]) {
+    k.box('wood', OLD, s * 0.29, 5.66, 1.14, 0.72, 0.09, 1.05, 0, 0, -s * 0.62);
+    k.beam(OLD, [s * 0.58, 5.45, 1.66], [0, 5.88, 1.66], 0.09);
+  }
+}
 
 /* Every plan stands with its door to the south (+z) and the middle of its plot at 0. */
 const PLANS = {
@@ -64,7 +78,8 @@ const PLANS = {
     k.rod('metal', IRONC, [-2.9, 0.56, 2.5], [-2.9, 0.63, 2.5], 0.335, 0.335, 12);
   },
   wood(k) {
-    base(k, 3.6, 2.8, 0.2);
+    base(k, 3.6, 2.8, 0.3);
+    win(k, 1.95, 1.35, 0, 1, 0.55, 0.55, '#8a9a70');
     for (let i = 0; i < 8; i++) {
       const y = 0.28 + i * 0.25;
       for (const s of [1, -1]) {
@@ -99,9 +114,18 @@ const PLANS = {
     for (const s of [1, -1]) k.beam(PALE, [s * 3.35, 0.55, 2.6], [s * 3.35, 0.55, -2.6], 0.08);
     k.beam(PALE, [-3.35, 0.55, -2.7], [3.35, 0.55, -2.7], 0.08);
     k.box('wood', PALE, 2.6, 0.24, 2.55, 0.95, 0.5, 0.6, 0.3);
+    for (const [x, z] of [
+      [-3.1, -2.4],
+      [-3.2, 2.3],
+      [3.15, -2.3],
+    ])
+      for (let i = 0; i < 12; i++) stone(k, x + rand(-0.45, 0.45), z + rand(-0.45, 0.45), 0.1 + rand(0.16));
   },
   saw(k) {
     posts(k, 5.2, 3, 2.3);
+    flags(k, 0, 0, 5.4, 3.2);
+    footStones(k, 5.2, 3, 3);
+    k.box('wall', STONEC, 0, 0.12, -1.55, 5.3, 0.5, 0.3);
     k.beam(OAK, [0, -0.3, -1.5], [0, 2.3, -1.5], 0.18);
     roof(k, 'wood', 5.2, 3, 2.3, 1.45, 0.5, 7);
     for (let i = 0; i < 6; i++) k.box('wood', PALE, 0, 0.25 + i * 0.3, -1.48, 5.1, 0.27, 0.07);
@@ -141,6 +165,19 @@ const PLANS = {
     k.box('wall', STONEC, 0, 0.55, 1.42, 1.5, 1.7, 0.55);
     k.box('lit', '#120c09', 0, 0.55, 1.7, 0.72, 0.95, 0.04);
     k.box('wall', '#8d8377', 0, 1.12, 1.72, 1, 0.24, 0.1);
+    footRing(k, 1.62);
+    flags(k, 0, 2.35, 2, 0.9);
+    for (let i = 0; i < 14; i++)
+      k.box(
+        'brick',
+        BRICKC,
+        -1.75 + (i % 3) * 0.02,
+        0.08 + ((i / 7) | 0) * 0.15,
+        0.55 + (i % 7) * 0.17,
+        0.3,
+        0.14,
+        0.15,
+      );
     k.fireAt = [0, 0.4, 1.74, 0.6, 0.6];
     k.smokeAt = [0, 3.4, 0];
     k.box('wall', STONEC, 1.35, 0.25, 1.65, 0.8, 0.5, 0.5);
@@ -171,6 +208,8 @@ const PLANS = {
     win(k, 0.02, 3.3, 1.79, 0, 0.6, 0.6);
     win(k, 1.95, 2.3, 0.1, 1, 0.6, 0.6);
     k.sailAt = [0, 5.4, 2.3];
+    footRing(k, 2.15);
+    flags(k, 0, 2.9, 1.4, 1);
     k.rod('wall', STONEC, [1.8, 0, 2.2], [1.8, 0.22, 2.2], 0.5, 0.5, 14);
   },
   bake(k) {
@@ -187,6 +226,7 @@ const PLANS = {
     k.box('lit', '#120c09', 1.3, 0.82, 2.42, 0.62, 0.5, 0.1);
     k.box('brick', '#8d4632', 1.3, 1.12, 2.4, 0.8, 0.14, 0.16);
     k.fireAt = [1.3, 0.75, 2.49, 0.5, 0.36];
+    flags(k, 1.3, 3, 1.8, 0.8);
     chimney(k, 1.5, -0.4, 2.6, 4.75, 'brick', BRICKC);
   },
   home(k, variant) {
@@ -227,6 +267,7 @@ const PLANS = {
       win(k, 2.02, 1.3, z, 1, 0.62, 0.72, shutters);
       win(k, 2.17, 3.2, z, 1, 0.62, 0.72, shutters);
     }
+    dormer(k, wash, shutters);
     chimney(k, -1.2, -0.5, 4.6, 6.8, 'brick', BRICKC);
     climber(k, 1.9, 1.72, 0.8, 2.9, variant);
   },
@@ -244,6 +285,9 @@ const PLANS = {
   },
   bench(k) {
     posts(k, 3.4, 2, 2.1, 0.16);
+    flags(k, 0, 0.2, 3.6, 2.4);
+    footStones(k, 3.4, 2, 2);
+    k.box('wall', STONEC, 0, 0.14, -1.02, 3.5, 0.5, 0.28);
     roof(k, 'wood', 3.4, 2, 2.1, 1, 0.4, 5);
     k.box('wood', PALE, 0, 0.82, -0.55, 2.7, 0.12, 0.75);
     for (const x of [-1.2, 1.2]) for (const z of [-0.85, -0.25]) k.beam(OAK, [x, 0, z], [x, 0.8, z], 0.12);
@@ -256,6 +300,7 @@ const PLANS = {
   },
   forge(k) {
     base(k, 5.2, 3.1, 0.2);
+    flags(k, 0.6, 1.9, 3.6, 1.2);
     k.box('wall', STONEC, -2.4, 1.2, 0, 0.35, 2.3, 3);
     k.box('wall', STONEC, 0, 1.2, -1.4, 5.1, 2.3, 0.35);
     for (const x of [0.2, 2.45]) k.beam(OAK, [x, -0.2, 1.4], [x, 2.35, 1.4], 0.2);
@@ -273,6 +318,7 @@ const PLANS = {
     toolOn(k, 'pick2', 2, 1, -1.18, Math.PI / 2, 0, -0.1);
   },
   dock(k) {
+    footStones(k, 3, 3.1, 0);
     for (let i = 0; i < 7; i++) k.box('wood', i % 2 ? PALE : OAK, 0, 0.06, -1.35 + i * 0.45, 2.9, 0.1, 0.42);
     k.beam(OAK, [0, 0, 0], [0, 3.3, 0], 0.24);
     k.beam(OAK, [-1.2, 3.1, 0], [3.7, 3.7, 0], 0.2);
@@ -336,6 +382,7 @@ const PLANS = {
       '#a9a193',
     );
     door(k, 0, 2.32, 2.1, 1.1);
+    footRing(k, 2.45);
     for (const [y, a] of [
       [3.4, 0.5],
       [5.6, 1.1],
@@ -403,7 +450,6 @@ export function buildingPlan(type, variant = 0) {
   PLANS[type](k, variant);
   return (planGeo[key] = {
     geo: k.geo(),
-    glowAt: k.glowAt || [],
     smokeAt: k.smokeAt,
     fireAt: k.fireAt,
     lampAt: k.lampAt,

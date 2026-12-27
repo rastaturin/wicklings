@@ -75,17 +75,13 @@ export function drawSmoke() {
     const p = buildingPlan(building.type, variantOf(building)),
       v = shownB.get(building);
     if (!building.done || !p || !p.smokeAt || !sees(building.cx, building.y + 3, building.cz, 6)) continue;
-    const lit =
-      building.type === 'hearth' ||
-      (v && v.heat > 0.2) ||
-      ((building.type === 'home' || building.type === 'house') &&
-        state.folk.some((person) => person.inside === building));
+    const lit = ['hearth', 'home', 'house'].includes(building.type) || (v && v.heat > 0.2);
     if (lit)
       from(
         building.cx + p.smokeAt[0],
         building.y + p.smokeAt[1],
         building.cz + p.smokeAt[2],
-        16,
+        building.type === 'home' || building.type === 'house' ? 7 : 16,
         building.type === 'kiln' ? 0.95 : 0.7,
         building.id,
       );

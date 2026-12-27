@@ -26,20 +26,11 @@ const LIVED_IN = ['home', 'house'];
 
 const flameMat = new THREE.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, opacity: 0.95 });
 
-const paneMat = new THREE.MeshBasicMaterial({
-  color: '#ffc46a',
-  transparent: true,
-  opacity: 0,
-  depthWrite: false,
-});
-
-const paneGeo = new THREE.PlaneGeometry(0.64, 0.66);
-
 /** The drawn thing for one building, g, with whatever moves or glows on it */
 export function raise(b) {
   const p = buildingPlan(b.type, variantOf(b)),
     G = new THREE.Group(),
-    /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any, panes?: any }} */
+    /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any }} */
     shown = { g: G };
   for (const k in p.geo) {
     const m = new THREE.Mesh(p.geo[k], matOf(k));
@@ -47,12 +38,6 @@ export function raise(b) {
     m.receiveShadow = true;
     m.userData.k = k;
     G.add(m);
-  }
-  if (p.glowAt.length) {
-    const m = new THREE.InstancedMesh(paneGeo, paneMat.clone(), p.glowAt.length);
-    p.glowAt.forEach((q, i) => m.setMatrixAt(i, q));
-    G.add(m);
-    shown.panes = m;
   }
   if (p.sailAt) {
     shown.sails = sails.group();

@@ -38,7 +38,6 @@ function resetState(seed) {
   state.trees = [];
   state.particles = [];
   state.made = {};
-  state.clock = 0.3;
   state.age = 0;
   state.won = false;
   state.nextId = 1;
@@ -49,7 +48,6 @@ function resetState(seed) {
   state.sliced = 0;
   state.slowTimer = 0;
   state.wanted = new Set();
-  state.firewoodOwed = 0;
   state.boat = { t: 150, on: 0, note: '' };
 }
 

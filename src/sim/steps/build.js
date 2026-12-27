@@ -8,7 +8,6 @@ import { recordFlow } from '../stock.js';
 import { deepenQuarry } from '../veins.js';
 
 const DUST = '#b9a58a';
-const EVENING = 0.9; // the lantern is first lit in the dark, where it shows
 
 /** @type {(site: Building) => number} */
 const secondsToBuild = (site) => (site.type === 'lamp' ? 3 : 11);
@@ -50,7 +49,6 @@ function finishBuilding(building) {
   if (building.type === 'mine') deepenQuarry(building);
   if (building.type === 'lantern') {
     state.won = state.age;
-    state.clock = EVENING;
     emit('win');
   } else {
     emit('say', BUILDINGS[building.type].name + ' is ready');

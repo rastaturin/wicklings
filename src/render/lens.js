@@ -68,7 +68,7 @@ const glowPass = pass(
 );
 
 const lastPass = pass(
-  `varying vec2 vUv; uniform sampler2D tPicture, tShade, tGlow; uniform vec2 uTexel; uniform float uShade, uNight; uniform vec3 uHaze; ${NOISE}
+  `varying vec2 vUv; uniform sampler2D tPicture, tShade, tGlow; uniform vec2 uTexel; uniform float uShade; uniform vec3 uHaze; ${NOISE}
   float open(){ float s = 0.; for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) s += texture2D(tShade, vUv + (vec2(x, y) - 1.5) * uTexel * 2.).r; return s / 16.; }
   void main(){
     float off = smoothstep(.4, .56, abs(vUv.y - .5)); vec3 c = texture2D(tPicture, vUv).rgb;
@@ -78,7 +78,7 @@ const lastPass = pass(
       c /= 13.; }
     float o = mix(1., open(), uShade * smoothstep(.02, .14, distance(c, uHaze))); // none in the mist
     c *= mix(vec3(.30, .26, .36), vec3(1.), o);
-    c += texture2D(tGlow, vUv).rgb * (.16 + .3 * uNight);
+    c += texture2D(tGlow, vUv).rgb * .16;
     vec2 q = vUv - .5; c *= 1. - .1 * smoothstep(.2, .6, dot(q, q));
     gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>

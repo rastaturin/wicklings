@@ -9,7 +9,7 @@ import { finishStep } from '../tasks.js';
 const FACE = { hearth: 1.57, bench: 1.57, kiln: 1.57, forge: 1.57, saw: 1.57, bake: 1.57, mill: 1.57 };
 
 /**
- * Work that takes a set time, such as felling a tree, baking or sleeping
+ * Work that takes a set time, such as felling a tree, baking or eating
  * @param {Folk} person
  * @param {Task} task
  * @param {WorkStep} step

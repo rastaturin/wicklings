@@ -40,7 +40,6 @@ function cheer(person) {
  */
 export function updateFolk(person, dt) {
   person.food = Math.max(0, person.food - dt / DAY);
-  if (!person.inside) person.rest = Math.max(0, person.rest - dt / (DAY * 1.15));
   person.moving = 0;
   person.love = Math.max(0, person.love - dt);
   if (!person.next && !canStand(person.c, person.r)) stepAside(person);

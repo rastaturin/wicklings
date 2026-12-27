@@ -4,8 +4,8 @@ import { MATERIALS } from '../data/materials.js';
 import { craftList } from '../sim/craft-list.js';
 import { takesOrders } from '../sim/crafting.js';
 import { crewOf } from '../sim/jobs.js';
-import { bedOf } from '../sim/needs.js';
-import { hearth, state } from '../sim/state.js';
+import { homeOf } from '../sim/needs.js';
+import { state } from '../sim/state.js';
 import { buildingStatus } from '../sim/status.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
 import { veinGood, veinTier } from '../sim/veins.js';
@@ -25,7 +25,7 @@ export const buildingHTML = (building, choosing) =>
     heading(building),
     building.done ? production(building) : materials(building),
     building.left ? ground(building) : '',
-    beds(building),
+    residents(building),
     building.type === 'hearth' ? larder() : '',
     building.done ? orders(building) : '',
     building.done && building.type === 'dock' ? trade() : '',
@@ -75,16 +75,14 @@ function veinHTML(vein, left) {
 
 /* ---------- homes ---------- */
 
-function beds(building) {
-  const { beds } = BUILDINGS[building.type];
-  if (!beds) return '';
-  const taken = state.folk.filter((person) => bedOf(person) === building).length,
-    asleep = state.folk.filter((person) => person.inside === building).length;
-  return `<p>${taken} of ${beds} beds taken. ${asleep} asleep.</p>`;
+function residents(building) {
+  const { homes } = BUILDINGS[building.type];
+  if (!homes) return '';
+  const here = state.folk.filter((person) => homeOf(person) === building).length;
+  return `<p>${here} of ${homes} places taken.</p>`;
 }
 
-const larder = () =>
-  `<p>Food for ${(mealsInStore() / state.folk.length).toFixed(1)} days. ${hearth().stock.firewood || 0} firewood for the nights.</p>`;
+const larder = () => `<p>Food for ${(mealsInStore() / state.folk.length).toFixed(1)} days.</p>`;
 
 /* ---------- where things are made or traded ---------- */
 

@@ -46,7 +46,7 @@ export function assign(person, to) {
     person.shy = null;
     to.want = Math.max(to.want, crewOf(to).length);
   }
-  if (person.task && !person.carry && !person.inside) dropTask(person);
+  if (person.task && !person.carry) dropTask(person);
   person.wait = 0;
   wearHat(person);
 }

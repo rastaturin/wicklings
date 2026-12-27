@@ -12,7 +12,7 @@ export function personAt(x, y) {
     nearest = Math.max(20, zoom() * 0.75);
   for (const person of state.folk) {
     const body = bodies.get(person);
-    if (person.inside || !body) continue;
+    if (!body) continue;
     const [px, py] = toScreen(body.x, body.y + 0.9, body.z),
       far = Math.hypot(px - x, (py - y) * 0.7);
     if (far >= nearest) continue;

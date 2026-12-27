@@ -37,7 +37,7 @@ export const GOODS = {
 /** @type {Record<string, string>} */
 export const ABOUT = {
   log: 'A felled trunk, cut to length. Nearly everything starts here.',
-  firewood: 'Split and dried. It heats homes at night, bakes bread and fires brick and lime.',
+  firewood: 'Split and dried. It bakes bread, fires brick and lime, and goes into torches.',
   plank: 'Split by hand, or sawn at a sawmill, which wastes far less wood.',
   stone: 'Limestone blocks. Good for walls, and it burns down to lime.',
   clay: 'Heavy, sticky earth. It turns to brick in the kiln.',

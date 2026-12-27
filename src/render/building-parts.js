@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { lerp } from '../util/math.js';
+import { weeds } from './greenery.js';
 import { rand } from './random.js';
-import { M4 } from './three-helpers.js';
 
 // Buildings, bridges, ladders and goods, put together from beams, stones, tiles and thatch.
 export const OAK = '#8d6f50';
@@ -39,12 +39,12 @@ export function door(k, x, z, h = 1.95, w = 1, paint = OAK) {
   k.beam(OLD, [x - w / 2 - 0.18, h + 0.06, z + 0.05], [x + w / 2 + 0.18, h + 0.06, z + 0.05], 0.17);
   k.box('metal', IRONC, x + w * 0.3, h * 0.5, z + 0.11, 0.07, 0.1, 0.06);
   k.box('wall', STONEC, x, 0.04, z + 0.35, w + 0.5, 0.14, 0.6);
+  flags(k, x, z + 1.05, w, 0.8);
 }
 
 export function win(k, x, y, z, side = 0, w = 0.7, h = 0.72, shutters = '#7d9088') {
   k.push(x, y, z, side ? Math.PI / 2 : 0);
   k.box('plain', '#4d5a62', 0, 0, 0, w, h, 0.06);
-  k.glowAt.push(k.at.clone().multiply(new M4().makeTranslation(0, 0, 0.045)));
   k.beam(OLD, [0, -h / 2, 0.06], [0, h / 2, 0.06], 0.05);
   k.beam(OLD, [-w / 2, 0, 0.06], [w / 2, 0, 0.06], 0.05);
   for (const s of [1, -1]) {
@@ -52,6 +52,7 @@ export function win(k, x, y, z, side = 0, w = 0.7, h = 0.72, shutters = '#7d9088
     k.beam(OAK, [-w / 2 - 0.1, (s * h) / 2, 0.05], [w / 2 + 0.1, (s * h) / 2, 0.05], 0.11);
     k.box('wood', shutters, s * (w / 2 + 0.24), 0, 0.06, 0.32, h, 0.05);
   }
+  k.box('wall', STONEC, 0, -h / 2 - 0.12, 0.1, w + 0.26, 0.1, 0.2);
   k.pop();
 }
 
@@ -77,6 +78,67 @@ export function frame(k, w, d, h, y0, wash = LIMEW) {
 
 export function base(k, w, d, h) {
   k.box('wall', STONEC, 0, h / 2 - 0.3, 0, w + 0.16, h + 0.6, d + 0.16);
+  k.box('wall', '#a89d8b', 0, -0.2, 0, w + 0.36, 0.62, d + 0.36); // the foot of the wall steps out
+  footStones(k, w, d);
+}
+
+const FOOT = ['#b0a796', '#c0b7a3', '#9d9688', '#cabda6'];
+const FLAGS = ['#d0c6b0', '#c4bba7', '#dbd0b8'];
+
+/** A stone half sunk in the ground */
+export function stone(k, x, z, r, tint = FOOT[(rand() * FOOT.length) | 0]) {
+  const g = new THREE.IcosahedronGeometry(r, 0);
+  g.scale(1 + rand(0.5), 0.55, 1 + rand(0.3));
+  k.add('wall', g, tint, x, r * 0.15, z, rand(6));
+}
+
+/** Loose stones and weeds along the foot of four walls, w by d, but not before the door */
+export function footStones(k, w, d, door = 1.6) {
+  const green = [];
+  const along = (length, at) => {
+    for (let s = -length / 2; s <= length / 2; s += 0.34 + rand(0.24)) {
+      const [x, z, front] = at(s, 0.26 + rand(0.16));
+      if (front && Math.abs(x) < door) continue;
+      if (rand() > 0.35) stone(k, x, z, 0.07 + rand(0.1));
+      else green.push([x, z]);
+    }
+  };
+  along(w, (s, out) => [s, d / 2 + out, true]);
+  along(w, (s, out) => [s, -d / 2 - out, false]);
+  along(d, (s, out) => [w / 2 + out, s, false]);
+  along(d, (s, out) => [-w / 2 - out, s, false]);
+  weeds(k, green);
+}
+
+/** The same round a tower */
+export function footRing(k, r) {
+  const green = [];
+  for (let a = 0; a < Math.PI * 2; a += (0.34 + rand(0.2)) / r) {
+    const far = r + 0.08 + rand(0.2),
+      x = Math.sin(a) * far,
+      z = Math.cos(a) * far;
+    if (rand() > 0.35) stone(k, x, z, 0.08 + rand(0.1));
+    else green.push([x, z]);
+  }
+  weeds(k, green);
+}
+
+/** Flat stones laid in the earth over w by d, round (x, z) */
+export function flags(k, x, z, w, d) {
+  for (let row = -d / 2; row < d / 2; row += 0.46)
+    for (let column = -w / 2; column < w / 2; column += 0.52) {
+      if (rand() > 0.72) continue;
+      const g = new THREE.CylinderGeometry(0.2 + rand(0.08), 0.24 + rand(0.08), 0.05, 6);
+      k.add(
+        'wall',
+        g,
+        FLAGS[(rand() * FLAGS.length) | 0],
+        x + column + rand(0.2),
+        0.02,
+        z + row + rand(0.18),
+        rand(6),
+      );
+    }
 }
 
 export function chimney(k, x, z, y0, y1, m = 'wall', tint = STONEC) {

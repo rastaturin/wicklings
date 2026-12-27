@@ -21,7 +21,7 @@ There is no countdown and nobody dies. The valley waits for you.
 
 ### Look after real little people
 
-Everyone has a name, a face, a job and skills that grow from novice to master. They get hungry, go to bed, and sit by the fire when the work is done. Their feet stay planted on the ground with each step they take. Build homes and keep food in store, and newcomers move in.
+Everyone has a name, a face, a job and skills that grow from novice to master. They get hungry and stop to eat, and sit by the fire when the work is done. Their feet stay planted on the ground with each step they take. Build homes and keep food in store, and newcomers move in.
 
 ![People sitting on logs around a campfire next to the hearth, while a baker works at the oven](docs/people.jpg)
 
@@ -45,19 +45,13 @@ Tap a person to change their job, or let helpers fill the gaps. The built-in alm
 
 ![The people panel, with every job one person could take](docs/jobs.jpg)
 
-### Stay for the night
-
-Days turn to dusk, windows light up, and people work slower in the dark. Lamp posts help.
-
-![The settlement at night, lit by lamps, the kiln and the campfire](docs/night.jpg)
-
 ### Find what the valley hides
 
 Crystals that never go dark grow behind a granite wall that only a steel pick can break. Up on the cliff stands the Old Lantern. Bring it everything it needs, and it will shine again.
 
-| The crystal hollow                                                  | The Old Lantern, lit                                                |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| ![Glowing green crystals inside a ring of granite](docs/hollow.jpg) | ![The lit lantern tower on the clifftop at night](docs/lantern.jpg) |
+| The crystal hollow                                                  | The Old Lantern, lit                                        |
+| ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Glowing green crystals inside a ring of granite](docs/hollow.jpg) | ![The lantern tower on the clifftop, lit](docs/lantern.jpg) |
 
 ## Controls
 

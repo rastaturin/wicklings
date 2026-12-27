@@ -30,7 +30,7 @@ function watched() {
       _v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       L.push({ x: _v.x, y: _v.y, z: _v.z, r, k });
     };
-  for (const person of state.folk) if (!person.inside) add1(person.x, person.y + 0.9, person.z, 0.25, 0.14);
+  for (const person of state.folk) add1(person.x, person.y + 0.9, person.z, 0.25, 0.14);
   for (const building of state.buildings)
     if (building.type !== 'field' && building.type !== 'farm')
       add1(building.cx, building.y + 1, building.cz, 0.8, 0.4);
