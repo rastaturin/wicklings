@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { state } from '../sim/state.js';
 import { TAU, clamp, lerp } from '../util/math.js';
+import { landAt } from '../world/grid.js';
 import { AIR, airy } from './air.js';
 import { Kit } from './kit.js';
 import { matOf } from './materials.js';
@@ -198,14 +199,17 @@ export const stumpSet = new THREE.InstancedMesh(
 stumpSet.castShadow = stumpSet.receiveShadow = true;
 stumpSet.frustumCulled = false;
 
+/** @type {WeakMap<Tree, number>} how solid each tree is drawn, 0 to 1 */
+const solidity = new WeakMap();
+
 // Trees standing between the viewer and somebody (or a building) turn thin, so nobody is lost in the woods
 export function thinOut(watch, inv, dt) {
   for (const tree of state.trees) {
     if (!watch.length) {
-      tree.thin = 1;
+      solidity.set(tree, 1);
       continue;
     }
-    _p.set(tree.x, tree.y + 3 * tree.size, tree.z).applyMatrix4(inv);
+    _p.set(tree.x, landAt(tree.x, tree.z) + 3 * tree.size, tree.z).applyMatrix4(inv);
     let to = 1;
     const wide = 1.9 * tree.size,
       high = (tree.kind < 3 ? 2.3 : 2.9) * tree.size;
@@ -216,7 +220,7 @@ export function thinOut(watch, inv, dt) {
         to = Math.min(to, w.k);
       }
     }
-    tree.thin = tree.thin === undefined ? to : lerp(tree.thin, to, Math.min(1, dt * 5));
+    solidity.set(tree, lerp(solidity.get(tree) ?? to, to, Math.min(1, dt * 5)));
   }
 }
 
@@ -225,10 +229,10 @@ export function dressTrees(see) {
   const n = TREE.map(() => 0);
   let s = 0;
   for (const tree of state.trees) {
-    if (!see(tree.x, tree.y, tree.z, 7)) continue;
+    const y = landAt(tree.x, tree.z);
+    if (!see(tree.x, y, tree.z, 7)) continue;
     const falling = tree.fell !== undefined && state.age - tree.fell < 2.2 && state.age >= tree.fell;
-    if ((tree.grown < 1 || falling) && s < 200)
-      put(stumpSet, s++, tree.x, tree.y, tree.z, tree.x * 9, tree.size);
+    if ((tree.grown < 1 || falling) && s < 200) put(stumpSet, s++, tree.x, y, tree.z, tree.x * 9, tree.size);
     let k = tree.grown,
       rx = 0,
       ry = tree.x * 7.3 + tree.z;
@@ -241,9 +245,8 @@ export function dressTrees(see) {
     }
     if (k < 0.06 || n[tree.kind] >= MAXTREE) continue;
     const z = tree.size * (0.15 + 0.85 * k);
-    for (const m of treeSets[tree.kind]) put(m, n[tree.kind], tree.x, tree.y, tree.z, ry, z, z, rx);
-    treeSets[tree.kind][1].geometry.attributes.aFade.array[n[tree.kind]] =
-      tree.thin === undefined ? 1 : tree.thin;
+    for (const m of treeSets[tree.kind]) put(m, n[tree.kind], tree.x, y, tree.z, ry, z, z, rx);
+    treeSets[tree.kind][1].geometry.attributes.aFade.array[n[tree.kind]] = solidity.get(tree) ?? 1;
     n[tree.kind]++;
   }
   treeSets.forEach((p, i) =>

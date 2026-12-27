@@ -48,7 +48,7 @@ export function embody(f) {
     g.add(q);
   }
   m.hat.visible = m.held.visible = m.kit.visible = false;
-  return (f.body = {
+  return {
     b,
     g,
     m,
@@ -61,17 +61,17 @@ export function embody(f) {
     act: f.seed * 9,
     feet: [0, 1].map((i) => ({ i, down: true, x: 0, y: 0, z: 0, set: false, u: 0, pitch: 0, lift: 0 })),
     pose: 0,
-  });
+  };
 }
 
 /**
  * Moves the body after the person, and lets the feet follow the body. Says whether there is anything to draw.
  * @param {any} person
+ * @param {any} body
  * @param {number} dt
  */
-export function moveBody(person, dt) {
-  const { body } = person,
-    asleep = person.inside && person.inside.done;
+export function moveBody(person, body, dt) {
+  const asleep = person.inside && person.inside.done;
   if (asleep || Math.hypot(person.x - body.x, person.z - body.z) > 2.5) {
     // out of sight, or too far to walk: start again from there
     body.x = person.x;
@@ -80,8 +80,8 @@ export function moveBody(person, dt) {
     liftFeet(body);
     if (asleep) return false;
   }
-  const { speed, moved, heading } = follow(person, dt);
-  turnBody(person, heading, speed, dt);
+  const { speed, moved, heading } = follow(person, body, dt);
+  turnBody(person, body, heading, speed, dt);
   if (person.climb) {
     liftFeet(body);
     return true;
@@ -89,7 +89,7 @@ export function moveBody(person, dt) {
   const walking = speed > 0.35;
   if (walking) body.dist += moved;
   for (const foot of body.feet) {
-    const rest = restingPlace(person, foot);
+    const rest = restingPlace(person, body, foot);
     if (!foot.set) plant(body, foot, rest);
     if (walking) walkFoot(body, foot);
     else standFoot(body, foot, rest, dt);
@@ -103,7 +103,7 @@ function liftFeet(body) {
 }
 
 /** The body trails a little behind, which smooths the way from cell to cell */
-function follow({ x, y, z, climb, body }, dt) {
+function follow({ x, y, z, climb }, body, dt) {
   const near = 1 - Math.exp(-dt * (climb ? 16 : 7)),
     wasX = body.x,
     wasZ = body.z;
@@ -119,7 +119,7 @@ function follow({ x, y, z, climb, body }, dt) {
 }
 
 /** Faces where they go, or what they work on, and leans into the turn */
-function turnBody({ turn, climb, body }, heading, speed, dt) {
+function turnBody({ turn, climb }, body, heading, speed, dt) {
   const fast = speed > 0.5,
     want = fast && !climb ? heading : (turn ?? body.yaw),
     rest = wrap(want - body.yaw);
@@ -141,7 +141,7 @@ function beside({ x, z, yaw, b }, foot, wide, ahead) {
   return { x: x + fz * side + fx * ahead, z: z - fx * side + fz * ahead };
 }
 
-const restingPlace = ({ act, body }, foot) => beside(body, foot, 1.25, (STANCES[act] || AT_EASE)[foot.i]);
+const restingPlace = ({ act }, body, foot) => beside(body, foot, 1.25, (STANCES[act] || AT_EASE)[foot.i]);
 
 function plant(body, foot, { x, z }) {
   Object.assign(foot, { set: true, down: true, x, z, y: footAt(x, z, body.y), pitch: 0, idle: 0 });

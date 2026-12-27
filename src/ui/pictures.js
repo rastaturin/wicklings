@@ -94,7 +94,7 @@ function portraitOf(look, hat, full) {
     q.z = q.i ? -0.03 : 0.05;
     q.y = -50;
   }
-  pose(f, 0, 0);
+  pose(f, B, 0, 0);
   const G = new THREE.Group();
   B.g.position.y = 50;
   G.add(B.g);

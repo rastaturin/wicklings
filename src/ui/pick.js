@@ -1,4 +1,5 @@
 // What is under a finger or the pointer
+import { bodies } from '../render/bodies.js';
 import { TALL } from '../render/building-plans.js';
 import { _v, toScreen, viewDirection, zoom } from '../render/camera.js';
 import { view } from '../render/view.js';
@@ -10,8 +11,9 @@ export function personAt(x, y) {
   let best = null,
     nearest = Math.max(20, zoom() * 0.75);
   for (const person of state.folk) {
-    if (person.inside || !person.body) continue;
-    const [px, py] = toScreen(person.body.x, person.body.y + 0.9, person.body.z),
+    const body = bodies.get(person);
+    if (person.inside || !body) continue;
+    const [px, py] = toScreen(body.x, body.y + 0.9, body.z),
       far = Math.hypot(px - x, (py - y) * 0.7);
     if (far >= nearest) continue;
     nearest = far;

@@ -1,4 +1,5 @@
 import { BUILDINGS } from '../data/buildings.js';
+import { bodies } from '../render/bodies.js';
 import { TALL } from '../render/building-plans.js';
 import { sees, toScreen } from '../render/camera.js';
 import { cam, view } from '../render/view.js';
@@ -29,7 +30,7 @@ export function overlay() {
   buildingSigns();
   for (const trail of state.trails) trailSign(trail);
   for (const person of state.folk)
-    if (!person.inside && person.body && sees(person.x, person.y, person.z)) personSigns(person);
+    if (!person.inside && bodies.has(person) && sees(person.x, person.y, person.z)) personSigns(person);
 }
 
 /** The corners of a plot on the screen */
@@ -125,7 +126,7 @@ const somebodyHas = (pick, trail) =>
  * @param {Folk} person
  */
 function personSigns(person) {
-  const { x, y, z } = person.body,
+  const { x, y, z } = bodies.get(person),
     picked = ui.picked?.o === person;
   if (picked || cam.h < 11.5) {
     const [sx, sy] = toScreen(x, y - 0.18, z);

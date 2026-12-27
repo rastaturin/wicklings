@@ -105,11 +105,15 @@ interface Building extends Site {
   /** a workshop with enough of everything */
   idle?: boolean;
 
-  /* stations */
+  /* stations: see chooseRecipe() in sim/crafting.js */
+  /** goods the player ordered that nobody has begun to make */
   queue: string[];
   /** what to always keep in store */
   auto: Goods;
+  /** what is being made, or what materials are being brought for */
   making: string | null;
+  /** the player ordered what is in `making` */
+  ordered: boolean;
   crafting?: boolean;
   maker?: Folk | null;
   part?: number;
@@ -119,6 +123,8 @@ interface Building extends Site {
   /** the wheat field: 0 bare, 1 ripe */
   crop: number;
   cut?: number;
+  /** who is sowing or cutting; there is work for one at a time */
+  farmer?: Folk | null;
 
   /* quarries: a vein is a number from MATERIALS, or 'glow' */
   veins: Goods;
@@ -127,13 +133,6 @@ interface Building extends Site {
   deep?: number;
   /** no pick is good enough for what is left */
   lack?: boolean;
-
-  /* what render/ keeps on it */
-  flame?: any;
-  sails?: any;
-  bulb?: any;
-  panes?: any;
-  bargeZ?: number;
 }
 
 /** [c, r, height, kind, cost]. Kinds: path, dig, plank, rung (ladder), step, keep (a bridge that stands already) */
@@ -165,21 +164,29 @@ interface Trail extends Site {
   dust: Record<string, number>;
 }
 
-/** One step of a task. It has exactly one of go, do, work, site and trail. */
-interface Step {
-  go?: Cell;
-  do?: () => void;
+/** One step of a task: exactly one of these kinds, told apart by its first field */
+type Step =
+  | OnlyStep<{ go: Cell }>
+  | OnlyStep<{ do: () => void }>
+  | OnlyStep<WorkStep>
+  | OnlyStep<{ site: Building }>
+  | OnlyStep<{ trail: Trail }>;
+
+type OnlyStep<Kind> = Kind & {
+  [Other in Exclude<'go' | 'do' | 'work' | 'site' | 'trail', keyof Kind>]?: undefined;
+};
+
+interface WorkStep {
   /** seconds of work */
-  work?: number;
+  work: number;
   act?: string;
+  /** what to face */
   at?: Spot;
   trade?: string | null;
   /** called while working, with how far it is, 0 to 1 */
   tick?: (part: number) => void;
   /** time spent so far */
   t?: number;
-  site?: Building;
-  trail?: Trail;
 }
 
 interface Task {
@@ -263,10 +270,6 @@ interface Folk extends Cell {
   dim?: boolean;
   snack?: string | null;
   hat?: string | null;
-
-  /* what render/ keeps on them */
-  body?: any;
-  strike?: number;
 }
 
 interface NextStep extends Cell {
@@ -290,7 +293,6 @@ interface Tree extends Cell {
   shake?: number;
   fell?: number;
   away?: number;
-  thin?: number;
 }
 
 /** A speck of dust, for looks only */
@@ -349,5 +351,77 @@ interface Placement extends Cell {
   note?: string;
 }
 
-/** A saved game. Old saves must keep loading, so new fields have to be optional when they are read. */
-type Save = any;
+/* ---------- saved games ---------- */
+
+/**
+ * A game as makeSave() writes it. The names stay as they are, so that games in progress keep loading. What older
+ * saves lack is optional here, and loadSave() gives it a default.
+ */
+interface SavedGame extends Pick<
+  State,
+  'age' | 'clock' | 'won' | 'made' | 'coins' | 'market' | 'flow' | 'boat'
+> {
+  v: number;
+  /** since 4.1 */
+  rng?: number;
+  /** what people had in their hands */
+  carried: Goods;
+  /** the land where it is not as it was: cell, value, cell, value */
+  land: number[];
+  decks: number[];
+  rungs: number[];
+  paved: number[];
+  wear: number[];
+  trees: [c: number, r: number, kind: number, size: number, grown: number][];
+  builds: SavedBuilding[];
+  trails: SavedTrail[];
+  folk: SavedPerson[];
+}
+
+interface SavedBuilding
+  extends
+    Pick<
+      Building,
+      'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'queue' | 'auto' | 'orders' | 'crop' | 'deep'
+    >,
+    // making and ordered since 4.2; the others only quarries have
+    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full'>> {
+  prog: number;
+}
+
+type SavedTrail = Pick<
+  Trail,
+  'cells' | 'i' | 'used' | 'laid' | 'usedL' | 'need' | 'stock' | 'c' | 'r' | 'from' | 'dust'
+>;
+
+interface SavedPerson extends Pick<
+  Folk,
+  | 'name'
+  | 'c'
+  | 'r'
+  | 'role'
+  | 'pin'
+  | 'pick'
+  | 'axe'
+  | 'barrow'
+  | 'hammer'
+  | 'scythe'
+  | 'food'
+  | 'rest'
+  | 'skill'
+> {
+  /** the place of the workplace in builds, or -1 */
+  job: number;
+}
+
+/** What is still of use in a game from the side-on valley, versions 2 and 3 */
+interface OldSave {
+  coins?: number;
+  carried?: Goods;
+  builds: { type: string; done: boolean; stock: Goods }[];
+  folk: OldPerson[];
+}
+
+type OldPerson = { name: string } & Partial<
+  Pick<Folk, 'skill' | 'pick' | 'axe' | 'barrow' | 'hammer' | 'scythe'>
+>;

@@ -59,6 +59,14 @@ export function addFolk(c, r, name) {
 }
 
 /**
+ * The player taps somebody, and they are glad of it
+ * @param {Folk} person
+ */
+export function greet(person) {
+  person.love = 1.6;
+}
+
+/**
  * @param {Folk} person
  * @param {string} t
  * @param {number} n

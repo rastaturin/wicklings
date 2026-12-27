@@ -43,6 +43,8 @@ To run part of the tests: `node --test test/economy.test.js`, or `node --test --
 
 Each part may import only from parts above it in this table. `sim` never touches the page or Three.js. It reports what happened with `emit()` from `src/sim/events.js`, and `ui` listens with `on()`. `test/architecture.test.js` checks both.
 
+**Only `sim` changes the village.** Whatever the player does goes through a function in `src/sim/commands.js`; otherwise `ui` and `render` only read. What drawing needs to remember about a person, a building or a tree stays in `render`, such as in `src/render/bodies.js`. The same test looks for changes made elsewhere.
+
 Files never import one another in a circle, which the same test checks.
 
 ### Where to look
@@ -59,15 +61,18 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 | Eating, sleeping, resting                   | `src/sim/needs.js`                                                        |
 | Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player    |
 | What happens as time passes                 | `src/sim/update.js`                                                       |
-| The saved game                              | `src/sim/save.js`                                                         |
+| What the player can do                      | `src/sim/commands.js` lists it all                                        |
+| The saved game                              | `src/sim/save.js`, and `src/ui/storage.js` for keeping it in the browser  |
 | A panel on screen                           | `src/ui/`, one file for each; `src/ui/navigate.js` opens and closes them  |
 | How people move and hold themselves         | `src/render/people/`: `walk.js`, `posture.js`, `hands.js`, then `pose.js` |
 
 ## Rules for the code
 
 - **Random numbers.** In `world` and `sim`, use `random()` from `src/sim/random.js`, never `Math.random()` or the clock. The same seed and the same orders must give the same game. Dust and other looks use `effectRandom()`.
-- **Saves.** Games live in the player's browser under `wicklings-4`. They must keep loading. The names in a save are fixed, even where the code uses longer ones. When you add a field to the save in `src/sim/save.js`, give it a default for saves that lack it. Never edit `test/fixtures/save-v4.json`.
+- **Saves.** Games live in the player's browser under `wicklings-4`, with a copy of the last one that opened well under `wicklings-4-backup`, see `src/ui/storage.js`. They must keep loading. The names in a save are fixed, even where the code uses longer ones. When you add a field to the save in `src/sim/save.js`, add it to `SavedGame` in `src/types.d.ts` too, and give it a default for saves that lack it. Never edit `test/fixtures/save-v4.json`.
 - **Tasks.** A person's work is a list of steps (see `Task` in `src/types.d.ts`). `reserve()`, `release()` and `useUp()` in `src/sim/stock.js` promise goods to a task, give them back and use them. A task that reserves goods must give them back in `undo()`, because it can be dropped at any moment.
+- **Orders.** What the player orders is made or cancelled by the player, never lost. It waits in `queue`, moves to `making`, and goes back in line when its materials run out: see `chooseRecipe()` in `src/sim/crafting.js`.
+- **Ways.** After any change to the ground, bridges, ladders or what blocks the way, call `groundChanged()`. To ask whether somebody can get somewhere use `canReach()`, which is much cheaper than `distancesFrom()`.
 - **Types.** Write JSDoc on functions. Shapes that are shared go in `src/types.d.ts`, which needs no import. `data`, `util`, `world` and `sim` are checked strictly.
 - **Names.** Write whole words: `person`, `building`, `trail`, `good`. In the rules, `spec` is an entry of `BUILDINGS`, and `building` is one that stands in the village. Short names are for coordinates and for a line or two of arithmetic.
 - **Functions** do one thing and fit on a screen. When one grows several parts, give each part a name. Prefer an early `return` to deep nesting. A file has one subject, and its name says which.

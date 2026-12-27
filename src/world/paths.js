@@ -1,4 +1,4 @@
-import { block, canStand, distanceCache, ladder, paved, topOf } from './grid.js';
+import { block, canStand, ladder, paved, terrain, topOf } from './grid.js';
 import { CELL_COUNT, MAP_WIDTH, inside, ix } from './map.js';
 
 export const STEEP = 0.82; // the most a person steps up from one metre to the next
@@ -46,42 +46,156 @@ export const ROUND = [
   [-1, -1],
 ];
 
-// How far every place is from (c, r) on foot; -1 where there is no way. Cached until the ground changes.
+/* ---------- what each step costs, kept until the ground there changes ---------- */
+
+const WAYS = ROUND.length;
+const OFFSETS = ROUND.map(([dc, dr]) => ix(dc, dr));
+
+// The cost of a step from each cell in each direction of ROUND, 0 where one cannot go
+const costs = new Uint16Array(CELL_COUNT * WAYS);
+// The ground as it was when the costs were worked out
+const knownTop = new Float32Array(CELL_COUNT).fill(NaN);
+const knownMarks = new Uint8Array(CELL_COUNT);
+let knownVersion = -1;
+
+const MOST_MAPS = 260;
+/** @type {Map<number, Int16Array>} */
+const distanceMaps = new Map();
+/** Cells with the same number above 0 can be reached from one another. Null until somebody asks.
+ * @type {Uint16Array | null} */
+let regions = null;
+
+/** @type {(i: number) => number} */
+const marksOf = (i) => block[i] | (ladder[i] << 1) | (paved[i] << 2);
+
 /**
+ * Works out the costs again around the cells that have changed. What is known about ways is only forgotten when
+ * a step really costs something else now: most digging leaves every way as it was.
+ */
+function followGround() {
+  if (knownVersion === terrain.version) return;
+  knownVersion = terrain.version;
+  let changed = false;
+  for (const i of cellsAroundChanges()) if (updateCosts(i)) changed = true;
+  if (!changed) return;
+  distanceMaps.clear();
+  regions = null;
+}
+
+/** The cells that have changed and those next to them, because a slanted step depends on the cells it passes */
+function cellsAroundChanges() {
+  /** @type {Set<number>} */
+  const around = new Set();
+  for (let i = 0; i < CELL_COUNT; i++) {
+    const top = topOf(i),
+      marks = marksOf(i);
+    if (top === knownTop[i] && marks === knownMarks[i]) continue;
+    knownTop[i] = top;
+    knownMarks[i] = marks;
+    around.add(i);
+    for (const offset of OFFSETS) around.add(i + offset);
+  }
+  return around;
+}
+
+/**
+ * @param {number} i
+ * @returns {boolean} whether any step from here costs something else now
+ */
+function updateCosts(i) {
+  const c = i % MAP_WIDTH,
+    r = (i - c) / MAP_WIDTH;
+  if (!inside(c, r)) return false;
+  let changed = false;
+  for (let way = 0; way < WAYS; way++) {
+    const [dc, dr] = ROUND[way],
+      cost = stepCost(i, c, r, c + dc, r + dr);
+    if (costs[i * WAYS + way] === cost) continue;
+    costs[i * WAYS + way] = cost;
+    changed = true;
+  }
+  return changed;
+}
+
+/* ---------- finding the way ---------- */
+
+/**
+ * How far every place is from (c, r) on foot; -1 where there is no way
  * @param {number} c
  * @param {number} r
  * @returns {Int16Array}
  */
 export function distancesFrom(c, r) {
-  const key = ix(c, r);
-  let d = distanceCache.get(key);
-  if (d) return d;
-  if (distanceCache.size > 260) distanceCache.clear();
-  d = new Int16Array(CELL_COUNT).fill(-1);
-  distanceCache.set(key, d);
-  if (!canStand(c, r)) return d;
-  /** @type {number[][]} */
-  const rings = [];
-  const put = (/** @type {number} */ k, /** @type {number} */ v) => {
-    d[k] = v;
-    (rings[v] = rings[v] || []).push(k);
-  };
-  put(key, 0);
-  for (let v = 0; v < rings.length; v++)
-    if (rings[v]) {
-      for (const k of rings[v]) {
-        if (d[k] !== v) continue;
-        const kc = k % MAP_WIDTH,
-          kr = (k - kc) / MAP_WIDTH;
-        for (const [a, b] of ROUND) {
-          const n = ix(kc + a, kr + b),
-            w = stepCost(k, kc, kr, kc + a, kr + b);
-          if (w && (d[n] < 0 || d[n] > v + w)) put(n, v + w);
-        }
+  followGround();
+  const key = ix(c, r),
+    known = distanceMaps.get(key);
+  if (known) return known;
+  if (distanceMaps.size > MOST_MAPS) distanceMaps.clear();
+  const distances = new Int16Array(CELL_COUNT).fill(-1);
+  distanceMaps.set(key, distances);
+  if (canStand(c, r)) spreadFrom(key, distances);
+  return distances;
+}
+
+/**
+ * Goes outward from a cell, the nearest cells first
+ * @param {number} start
+ * @param {Int16Array} distances
+ */
+function spreadFrom(start, distances) {
+  /** @type {number[][]} the cells at each distance */
+  const rings = [[start]];
+  distances[start] = 0;
+  for (let far = 0; far < rings.length; far++) {
+    if (!rings[far]) continue;
+    for (const i of rings[far]) {
+      if (distances[i] !== far) continue; // a shorter way was found since
+      for (let way = 0; way < WAYS; way++) {
+        const cost = costs[i * WAYS + way];
+        if (!cost) continue;
+        const next = i + OFFSETS[way],
+          there = far + cost;
+        if (distances[next] >= 0 && distances[next] <= there) continue;
+        distances[next] = there;
+        (rings[there] ||= []).push(next);
       }
-      rings[v] = [];
     }
-  return d;
+    rings[far] = [];
+  }
+}
+
+/**
+ * Whether there is a way on foot between two cells. Much cheaper than asking how far it is.
+ * @param {Cell} a
+ * @param {Cell} b
+ * @returns {boolean}
+ */
+export function isConnected(a, b) {
+  followGround();
+  regions ||= findRegions();
+  const region = regions[ix(a.c, a.r)];
+  return region > 0 && region === regions[ix(b.c, b.r)] && canStand(a.c, a.r) && canStand(b.c, b.r);
+}
+
+/** Numbers the parts of the land that people can walk around in */
+function findRegions() {
+  const found = new Uint16Array(CELL_COUNT);
+  let count = 0;
+  for (let i = 0; i < CELL_COUNT; i++) {
+    const c = i % MAP_WIDTH;
+    if (found[i] || !canStand(c, (i - c) / MAP_WIDTH)) continue;
+    count++;
+    found[i] = count;
+    const open = [i];
+    for (let at = open.pop(); at !== undefined; at = open.pop())
+      for (let way = 0; way < WAYS; way++) {
+        const next = at + OFFSETS[way];
+        if (!costs[at * WAYS + way] || found[next]) continue;
+        found[next] = count;
+        open.push(next);
+      }
+  }
+  return found;
 }
 
 /**

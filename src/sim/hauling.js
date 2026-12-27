@@ -1,11 +1,10 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS, HEAVY } from '../data/goods.js';
-import { recipeFor } from '../data/recipes.js';
 import { chooseRecipe } from './crafting.js';
 import { gather } from './gathering.js';
 import { canReach, distance } from './geometry.js';
 import { hearth, state } from './state.js';
-import { add, available, release, reserve, takeOut } from './stock.js';
+import { add, available, canSpare, release, reserve, takeOut } from './stock.js';
 
 const ALL = 1e9;
 
@@ -140,31 +139,8 @@ function bringFinishedGoods(person) {
 
 /* ---------- both ---------- */
 
-/**
- * @param {Folk} person
- * @param {Building} building
- * @param {string} good
- */
-const canTakeFrom = (person, building, good) =>
-  building.done &&
-  building.type !== 'lantern' &&
-  !isKept(building, good) &&
-  available(building, good) > 0 &&
-  canReach(person, building);
-
-/**
- * Whether a place needs a good for itself
- * @param {Building} building
- * @param {string} good
- * @returns {boolean}
- */
-function isKept(building, good) {
-  if (building.type === 'hearth' || building.type === 'pile') return false;
-  if (building.type === 'dock') return building.orders[good] < 0;
-  const spec = BUILDINGS[building.type],
-    uses = spec.station ? building.making && recipeFor(building.making).in : spec.in;
-  return !!(uses && uses[good]);
-}
+/** @type {(person: Folk, building: Building, good: string) => boolean} */
+const canTakeFrom = (person, building, good) => canSpare(building, good) && canReach(person, building);
 
 /**
  * @param {Folk} person

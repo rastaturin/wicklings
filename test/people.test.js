@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DAY } from '../src/data/balance.js';
+import { BUILDINGS } from '../src/data/buildings.js';
 import { addFolk, learn, pace, rank } from '../src/sim/folk.js';
-import { assign, crewOf, jobName } from '../src/sim/jobs.js';
+import { assign, closeWorkplace, crewOf, jobName, openWorkplace } from '../src/sim/jobs.js';
 import { bedCount, campfire } from '../src/sim/needs.js';
+import { totalOf } from '../src/sim/stock.js';
 import { give, hearth, newGame, play, ready, state, store } from './helpers.js';
 
 const fromFire = (f) => Math.hypot(f.x - campfire().x, f.z - campfire().z);
@@ -128,4 +130,29 @@ test('practice makes a master, and never less skilled', () => {
     last = rank(f, 'mining');
   }
   assert.equal(last, 4);
+});
+
+test('a workplace that the player closes stays closed, also when the player chose its worker', () => {
+  newGame();
+  store({ bread: 60, log: 10 });
+  const wood = ready('wood', 46, 86);
+  for (const person of state.folk.slice(0, 2)) assign(person, wood);
+  closeWorkplace(wood);
+  play(60);
+  assert.equal(wood.want, 0);
+  assert.equal(crewOf(wood).length, 0);
+  openWorkplace(wood);
+  assert.ok(play(60, () => crewOf(wood).length === 1));
+});
+
+test('two farmers bring in one harvest from one field', () => {
+  newGame();
+  hearth().auto = {};
+  store({ bread: 60, log: 10 });
+  const field = ready('field', 50, 97);
+  field.crop = 1;
+  for (const person of state.folk.slice(0, 2)) assign(person, field);
+  assert.ok(play(120, () => field.crop < 1));
+  play(30); // as long as the other would still be cutting
+  assert.equal(totalOf('grain'), BUILDINGS.field.makes);
 });

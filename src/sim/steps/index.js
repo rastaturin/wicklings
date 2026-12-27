@@ -23,7 +23,7 @@ export function takeStep(person, task, dt) {
   else if (step.do) {
     step.do();
     finishStep(person, task);
-  } else if (step.work) workOn(person, task, step, step.work, dt);
+  } else if (step.work !== undefined) workOn(person, task, /** @type {WorkStep} */ (step), dt);
   else if (step.site) buildOn(person, step.site, dt);
   else if (step.trail) digOn(person, task, step.trail, dt);
 }

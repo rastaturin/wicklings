@@ -1,7 +1,6 @@
 import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { removeBuilding } from '../sim/buildings.js';
-import { assign, crewOf } from '../sim/jobs.js';
+import { closeWorkplace, openWorkplace, removeBuilding } from '../sim/commands.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { chips } from './chips.js';
@@ -59,13 +58,8 @@ const ACTIONS = {
   change: () => choose(true),
   nochange: () => choose(false),
   hire: () => choose(true),
-  shutdown(building) {
-    building.want = 0;
-    for (const person of crewOf(building)) assign(person, 'any');
-  },
-  reopen(building) {
-    building.want = 1;
-  },
+  shutdown: closeWorkplace,
+  reopen: openWorkplace,
   remove(building) {
     removeBuilding(building);
     pick(null);

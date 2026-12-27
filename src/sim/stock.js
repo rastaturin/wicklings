@@ -1,5 +1,6 @@
 import { DAY } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { recipeFor } from '../data/recipes.js';
 import { hearth, state } from './state.js';
 
 /** @type {(b: Site, r: string) => number} */
@@ -59,6 +60,37 @@ export function useUp(site, goods) {
   takeOut(site, goods);
   for (const good in goods) recordFlow(good, -goods[good]);
 }
+
+/* ---------- goods that anybody may fetch ---------- */
+
+/**
+ * Whether a place needs a good for itself
+ * @param {Building} building
+ * @param {string} good
+ * @returns {boolean}
+ */
+export function isKept(building, good) {
+  if (building.type === 'hearth' || building.type === 'pile') return false;
+  if (building.type === 'dock') return building.orders[good] < 0;
+  const spec = BUILDINGS[building.type],
+    uses = spec.station ? building.making && recipeFor(building.making).in : spec.in;
+  return !!(uses && uses[good]);
+}
+
+/** @type {(building: Building, good: string) => boolean} */
+export const canSpare = (building, good) =>
+  building.done && building.type !== 'lantern' && !isKept(building, good) && available(building, good) > 0;
+
+/**
+ * How much of a good could still be brought to a building, with what is on its way to the hearth
+ * @param {string} good
+ * @param {Building} to
+ */
+export const looseGoods = (good, to) =>
+  state.buildings.reduce(
+    (sum, building) => (building !== to && canSpare(building, good) ? sum + available(building, good) : sum),
+    hearth().incoming[good] || 0,
+  );
 
 /* ---------- what was made and used ---------- */
 

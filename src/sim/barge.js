@@ -13,11 +13,29 @@ export const sellAt = (good) => Math.max(1, Math.round(PRICE[good] * marketRate(
 /** @type {(r: string) => number} */
 export const buyAt = (good) => Math.ceil(PRICE[good] * marketRate(good) * 1.4) + 1;
 
+/** @type {() => Building | undefined} */
+export const findDock = () => state.buildings.find((building) => building.type === 'dock' && building.done);
+
+/**
+ * Changes what the barge is to trade the next time it calls
+ * @param {string} good
+ * @param {number} by 1 to buy one more, -1 to sell one more
+ * @returns {boolean} false when there is no trading hoist
+ */
+export function orderTrade(good, by) {
+  const dock = findDock();
+  if (!dock) return false;
+  const n = (dock.orders[good] || 0) + by;
+  if (n) dock.orders[good] = n;
+  else delete dock.orders[good];
+  return true;
+}
+
 /**
  * @param {number} dt
  */
 export function updateBarge(dt) {
-  const building = state.buildings.find((other) => other.type === 'dock' && other.done);
+  const building = findDock();
   state.boat.t -= dt;
   if (state.boat.on > 0) {
     state.boat.on -= dt;

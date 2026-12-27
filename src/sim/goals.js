@@ -1,6 +1,6 @@
-import { ix } from '../world/map.js';
-import { distancesFrom, nearestStandable } from '../world/paths.js';
-import { hearth, state } from './state.js';
+import { nearestStandable } from '../world/paths.js';
+import { isHome } from './geometry.js';
+import { state } from './state.js';
 import { totalOf } from './stock.js';
 
 /* ---------- goals ---------- */
@@ -9,7 +9,7 @@ export const hasBuilding = (k) => state.buildings.some((building) => building.ty
 
 /** @type {(x: number, z: number) => boolean} */
 const isReachable = (x, z) => {
-  const p = nearestStandable(x, z, 5, (c, r) => distancesFrom(hearth().c, hearth().r)[ix(c, r)] >= 0);
+  const p = nearestStandable(x, z, 5, (c, r) => isHome({ c, r }));
   return !!p;
 };
 

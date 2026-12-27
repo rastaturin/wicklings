@@ -10,14 +10,14 @@ export function say(m, act) {
   t.textContent = m;
   ui.undo = act || null;
   if (act) {
-    const b = document.createElement('button');
-    b.textContent = 'Undo';
-    b.onclick = () => {
+    const button = document.createElement('button');
+    button.textContent = 'Undo';
+    button.onclick = () => {
       ui.undo && ui.undo();
       ui.undo = null;
       t.hidden = true;
     };
-    t.append(b);
+    t.append(button);
   }
   t.hidden = false;
   ui.toastT = act ? 7 : 4;
@@ -41,7 +41,6 @@ on('say', (m) => {
 
 on('win', () => {
   emit('sound', 'win');
-  state.clock = 0.9;
   const building = state.buildings.find((other) => other.type === 'lantern');
   goLook(building.x, building.z, 34);
   setTimeout(() => {

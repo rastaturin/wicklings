@@ -1,6 +1,5 @@
-import { state } from '../sim/state.js';
 import { clamp } from '../util/math.js';
-import { landAt, reshaped, terrain } from '../world/grid.js';
+import { reshaped, terrain } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
 import { spans } from './bridges.js';
 import { view } from './view.js';
@@ -32,7 +31,6 @@ export function syncLand() {
     hit.forEach((k) => shapeChunk(chunks[k]));
     herbAt = Math.min(herbAt, view.time - 5);
     if (herbAt < 0) herbAt = -9;
-    for (const tree of state.trees) tree.y = landAt(tree.x, tree.z);
   }
   if (shapedAt !== terrain.shaped) {
     shapedAt = terrain.shaped;

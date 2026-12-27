@@ -3,6 +3,7 @@ import { campfire } from '../sim/needs.js';
 import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
 import { HOLLOW } from '../world/shape.js';
+import { bodies } from './bodies.js';
 import { planGeo } from './building-plans.js';
 import { sees } from './camera.js';
 import { cam, view } from './view.js';
@@ -43,15 +44,17 @@ export function lightLamps() {
       L.push([building.cx, building.y + 9, building.cz + 1, 160, '#ffcf80']);
   }
   if (sky.night > 0.05)
-    for (const person of state.folk)
-      if (!person.inside && person.body && sees(person.x, person.y, person.z))
+    for (const person of state.folk) {
+      const body = bodies.get(person);
+      if (!person.inside && body && sees(person.x, person.y, person.z))
         L.push([
-          person.body.x + Math.cos(person.body.yaw) * 0.3,
-          person.body.y + 1,
-          person.body.z - Math.sin(person.body.yaw) * 0.3,
+          body.x + Math.cos(body.yaw) * 0.3,
+          body.y + 1,
+          body.z - Math.sin(body.yaw) * 0.3,
           sky.night * 2.6,
           '#ffae5c',
         ]);
+    }
   if (sees(HOLLOW.c, 5, HOLLOW.r, 9)) L.push([HOLLOW.c, 6.5, HOLLOW.r, 6 + sky.night * 26, '#62d6c4']);
   L.sort(
     (a, b) =>

@@ -32,10 +32,12 @@ const paneMat = new THREE.MeshBasicMaterial({
 
 const paneGeo = new THREE.PlaneGeometry(0.64, 0.66);
 
+/** The drawn thing for one building, g, with whatever moves or glows on it */
 export function raise(b) {
-  // the drawn thing for one building, with whatever moves or glows on it
   const p = buildingPlan(b.type),
-    G = new THREE.Group();
+    G = new THREE.Group(),
+    /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any, panes?: any }} */
+    shown = { g: G };
   for (const k in p.geo) {
     const m = new THREE.Mesh(p.geo[k], matOf(k));
     m.castShadow = k !== 'lit' && b.type !== 'field';
@@ -47,12 +49,12 @@ export function raise(b) {
     const m = new THREE.InstancedMesh(paneGeo, paneMat.clone(), p.glowAt.length);
     p.glowAt.forEach((q, i) => m.setMatrixAt(i, q));
     G.add(m);
-    b.panes = m;
+    shown.panes = m;
   }
   if (p.sailAt) {
-    b.sails = sails.group();
-    b.sails.position.set(...p.sailAt);
-    G.add(b.sails);
+    shown.sails = sails.group();
+    shown.sails.position.set(...p.sailAt);
+    G.add(shown.sails);
   }
   if (p.fireAt) {
     const [x, y, z, w, h, up] = p.fireAt,
@@ -60,7 +62,7 @@ export function raise(b) {
     m.position.set(x, y, z);
     if (up) m.rotation.x = -Math.PI / 2;
     G.add(m);
-    b.flame = m;
+    shown.flame = m;
   }
   if (p.lampAt) {
     const m = new THREE.Mesh(
@@ -69,12 +71,12 @@ export function raise(b) {
     );
     m.position.fromArray(p.lampAt);
     G.add(m);
-    b.bulb = m;
+    shown.bulb = m;
   }
   if (b.type === 'dock') G.scale.x = nearRiver(b.c, b.r - 2) || 1;
   if (b.type === 'pile') G.rotation.y = b.id;
   G.position.set(b.cx, b.y, b.cz);
-  return G;
+  return shown;
 }
 
 // Scaffolding round a building that is still going up

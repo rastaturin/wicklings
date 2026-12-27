@@ -1,4 +1,5 @@
 import { BARGE_EVERY, BARGE_STAY } from '../data/balance.js';
+import { findDock } from '../sim/barge.js';
 import { state } from '../sim/state.js';
 import { clamp, ease, lerp } from '../util/math.js';
 import { nearRiver } from '../world/grid.js';
@@ -75,7 +76,7 @@ export const bargeMesh = (() => {
 })();
 
 export function sailBarge() {
-  const building = state.buildings.find((other) => other.type === 'dock' && other.done);
+  const building = findDock();
   let away = 1;
   if (building) {
     if (state.boat.on > 0) away = 0;
@@ -85,7 +86,7 @@ export function sailBarge() {
   }
   bargeMesh.visible = !!building && away < 1;
   if (!bargeMesh.visible) return;
-  const z0 = building.bargeZ || (building.bargeZ = building.cz),
+  const z0 = building.cz,
     z = lerp(z0, 118, away),
     side = nearRiver(building.c, building.r - 2),
     x = lerp(river(z), lerp(building.cx + side * 5, river(z0), 0.25), 1 - away);

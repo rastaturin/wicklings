@@ -1,9 +1,10 @@
 // Jobs in words, and the cards to choose one from. Both the people list and a person's panel show them.
 import { BUILDINGS } from '../data/buildings.js';
 import { RANKS, TRADES } from '../data/people.js';
+import { assign } from '../sim/commands.js';
 import { emit } from '../sim/events.js';
 import { rank } from '../sim/folk.js';
-import { assign, crewOf, jobName } from '../sim/jobs.js';
+import { crewOf, jobName } from '../sim/jobs.js';
 import { state } from '../sim/state.js';
 import { veinNames } from '../sim/veins.js';
 import { say } from './messages.js';
@@ -110,7 +111,6 @@ export function giveJob(id, key) {
   if (!person) return;
   const before = place ? crewOf(place) : [];
   assign(person, place || String(key));
-  person.hat = person.job ? person.job.type : person.role === 'any' ? null : person.role;
   const out = before.length > 1 && before.find((other) => other !== person && !other.job);
   chirp(person);
   say(`${person.name} is now ${newJob(place, key)}${out ? `. ${out.name} is free again` : ''}`);

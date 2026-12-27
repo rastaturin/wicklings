@@ -2,12 +2,14 @@ import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { RECIPES, recipeFor } from '../data/recipes.js';
 import { emit } from './events.js';
-import { canReach } from './geometry.js';
+import { canReach, isHome } from './geometry.js';
+import { planMissingParts } from './missing-parts.js';
 import { hearth, state } from './state.js';
 import {
   add,
   available,
   hasAll,
+  looseGoods,
   recordFlow,
   release,
   reserve,
@@ -26,10 +28,61 @@ export const stationFor = (id) =>
 export const takesOrders = (building) =>
   building.done && (building.type === 'hearth' || !!BUILDINGS[building.type].station);
 
-/* ---------- what to make next ---------- */
+/* ---------- what the player orders ---------- */
 
-/** @type {(recipe: Recipe) => boolean} */
-const canPay = (recipe) => hasAll(hearth(), recipe.in);
+/**
+ * Orders one round of a good
+ * @param {string} id
+ * @returns {boolean} false when there is nowhere to make it yet
+ */
+export function orderGood(id) {
+  const station = stationFor(id);
+  if (!station) return false;
+  station.queue.push(id);
+  planMissingParts();
+  return true;
+}
+
+/**
+ * Changes how many of a good the village always keeps in store
+ * @param {string} id
+ * @param {number} rounds how many rounds more, or fewer when below 0
+ * @returns {boolean} false when there is nowhere to make it yet
+ */
+export function keepInStore(id, rounds) {
+  const station = stationFor(id);
+  if (!station) return false;
+  const n = Math.max(0, (station.auto[id] || 0) + rounds * recipeFor(id).makes);
+  if (n) station.auto[id] = n;
+  else delete station.auto[id];
+  return true;
+}
+
+/* ---------- what to make next ----------
+ * An order of the player waits in `queue`. When its turn comes it moves to `making`, with `ordered` set, and it is
+ * done only once the good is made or the player cancels it. Until then it can always go back in line: see putOff().
+ */
+
+/**
+ * Whether the hearth has everything for it, besides what other stations are still to get from there
+ * @param {Building} building
+ * @param {Recipe} recipe
+ */
+const canPay = (building, { in: uses }) =>
+  Object.keys(uses).every((good) => available(hearth(), good) - spokenFor(good, building) >= uses[good]);
+
+/**
+ * How much of a good the other stations have chosen to use, but do not have yet
+ * @param {string} good
+ * @param {Building} building
+ */
+const spokenFor = (good, building) =>
+  state.buildings.reduce((sum, other) => {
+    if (other === building || !other.making || other.crafting || !isHome(other)) return sum;
+    const uses = recipeFor(other.making).in[good] || 0,
+      here = other.type === 'hearth' ? 0 : (other.stock[good] || 0) + (other.incoming[good] || 0);
+    return sum + Math.max(0, uses - here);
+  }, 0);
 
 /**
  * What a station is making, or else what it should make now. It stays with the choice until that is made.
@@ -40,15 +93,33 @@ export function chooseRecipe(building) {
   if (building.making) {
     const recipe = recipeFor(building.making);
     if (!isStuck(building, recipe)) return recipe;
-    building.making = null;
+    putOff(building);
   }
-  const recipe = orderedRecipe(building) || neededRecipe(building) || recipeToKeep(building);
-  if (recipe) building.making = recipe.id;
-  return recipe;
+  const order = building.queue.findIndex((id) => canPay(building, recipeFor(id)));
+  if (order >= 0) {
+    [building.making] = building.queue.splice(order, 1);
+    building.ordered = true;
+  } else building.making = (neededRecipe(building) || recipeToKeep(building))?.id || null;
+  return building.making ? recipeFor(building.making) : null;
 }
 
 /**
- * Whether what it was going to make has run short of something everywhere
+ * Stops making something for now. An order of the player goes back to the front of the line.
+ * @param {Building} building
+ */
+function putOff(building) {
+  if (building.making && building.ordered) building.queue.unshift(building.making);
+  nothingToMake(building);
+}
+
+/** @param {Building} building */
+function nothingToMake(building) {
+  building.making = null;
+  building.ordered = false;
+}
+
+/**
+ * Whether something for what it was going to make can no longer be brought here
  * @param {Building} building
  * @param {Recipe} recipe
  */
@@ -57,17 +128,8 @@ const isStuck = (building, { in: uses }) =>
   building.type !== 'hearth' &&
   Object.keys(uses).some(
     (good) =>
-      (building.stock[good] || 0) + (building.incoming[good] || 0) < uses[good] && totalOf(good) < uses[good],
+      (building.stock[good] || 0) + (building.incoming[good] || 0) + looseGoods(good, building) < uses[good],
   );
-
-/**
- * The first order of the player that can be paid for. It leaves the queue.
- * @param {Building} building
- */
-function orderedRecipe(building) {
-  const i = building.queue.findIndex((id) => canPay(recipeFor(id)));
-  return i < 0 ? null : recipeFor(building.queue.splice(i, 1)[0]);
-}
 
 /**
  * Ladders for a trail, or a part that something else is waiting for
@@ -75,10 +137,14 @@ function orderedRecipe(building) {
  */
 function neededRecipe(building) {
   const ladder = recipeFor('ladder');
-  if (building.type === ladder.at && laddersShort() > available(hearth(), 'ladder') && canPay(ladder))
+  if (
+    building.type === ladder.at &&
+    laddersShort() > available(hearth(), 'ladder') &&
+    canPay(building, ladder)
+  )
     return ladder;
   return RECIPES.find(
-    (recipe) => recipe.at === building.type && state.wanted.has(recipe.id) && canPay(recipe),
+    (recipe) => recipe.at === building.type && state.wanted.has(recipe.id) && canPay(building, recipe),
   );
 }
 
@@ -93,13 +159,13 @@ const laddersShort = () =>
  * Something the player always wants in store. It must not use up the logs for a woodcutter.
  * @param {Building} building
  */
-const recipeToKeep = ({ type, auto }) =>
+const recipeToKeep = (building) =>
   RECIPES.find(
     (recipe) =>
-      recipe.at === type &&
-      auto[recipe.id] &&
-      totalOf(recipe.id) < auto[recipe.id] &&
-      canPay(recipe) &&
+      recipe.at === building.type &&
+      building.auto[recipe.id] &&
+      totalOf(recipe.id) < building.auto[recipe.id] &&
+      canPay(building, recipe) &&
       !spendsLastLogs(recipe.in),
   ) || null;
 
@@ -119,7 +185,7 @@ export function startCraft(person) {
       craft(person, building, recipe);
       return true;
     }
-    if (building.type === 'hearth') building.making = null;
+    if (building.type === 'hearth') putOff(building);
   }
   return false;
 }
@@ -162,7 +228,7 @@ function craft(person, building, recipe) {
         do() {
           used = true;
           leave();
-          building.making = null;
+          nothingToMake(building);
           useUp(building, recipe.in);
           add(building.stock, recipe.id, recipe.makes);
           recordFlow(recipe.id, recipe.makes);
@@ -186,6 +252,6 @@ export function cancelCraft(building, i) {
   }
   const person = building.maker;
   if (person && person.task && person.task.craft === building) dropTask(person);
-  building.making = null;
+  nothingToMake(building);
   building.crafting = false;
 }

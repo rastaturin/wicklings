@@ -21,8 +21,8 @@ export const ui = {
   trail: [],
   /** the id of the person whose jobs are listed */
   open: null,
-  /** when starting over was last asked for */
-  sure: 0,
+  /** when starting over was last asked for, in seconds of view.time */
+  sure: -Infinity,
   /** the tab of the toolbar */
   group: 'Materials',
 };

@@ -39,15 +39,15 @@ const _pole = new V3(); // the way a knee or an elbow points
 
 /**
  * @param {any} person
+ * @param {any} body
  * @param {number} dt
  * @param {number} time
  */
-export function pose(person, dt, time) {
-  const { body } = person,
-    stride = (body.dist / (STRIDE * body.b.tall)) * TAU;
+export function pose(person, body, dt, time) {
+  const stride = (body.dist / (STRIDE * body.b.tall)) * TAU;
   body.act += dt;
-  const swing = swingOf(person),
-    posture = postureOf(person, stride, swing);
+  const swing = swingOf(person, body),
+    posture = postureOf(person, body, stride, swing);
   /** @type {Frame} */
   const frame = {
     person,
@@ -57,14 +57,14 @@ export function pose(person, dt, time) {
     fx: Math.sin(body.yaw),
     fz: Math.cos(body.yaw),
     time,
-    sitting: isSitting(person),
+    sitting: isSitting(person, body),
     posture,
   };
   forward.set(frame.fx, 0, frame.fz);
   poseTorso(frame, dt);
   poseHead(frame);
   for (const foot of body.feet) poseLeg(frame, foot);
-  const grip = handsOf(person, stride, swing, posture);
+  const grip = handsOf(person, body, stride, swing, posture);
   poseArm(frame, 'L', 1, grip.left, hands.left);
   poseArm(frame, 'R', -1, grip.right, hands.right);
   holdTool(frame, grip);

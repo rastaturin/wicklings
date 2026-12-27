@@ -6,10 +6,14 @@ import { isInDark } from './daylight.js';
 import { moveParticles } from './effects.js';
 import { emit } from './events.js';
 import { forgetOldJobs, staffWorkplaces } from './hiring.js';
+import { wearHat } from './jobs.js';
 import { planMissingParts } from './missing-parts.js';
 import { welcomeNewcomer } from './newcomers.js';
 import { state } from './state.js';
 import { inStore, sumOf, turnSlice } from './stock.js';
+
+/** The game always moves on by this many seconds, whatever the screen does */
+export const STEP = 1 / 30;
 
 const WHEAT_RIPENS = 65; // seconds
 const TREE_GROWS = 80;
@@ -52,7 +56,7 @@ function updateSlowly() {
   forgetOldJobs();
   for (const person of state.folk) {
     person.dim = isInDark(person);
-    person.hat = person.job ? person.job.type : person.role === 'any' ? null : person.role;
+    wearHat(person);
   }
   for (const good in GOODS) if (inStore(good) > 0) state.made[good] = 1;
   emit('tick');

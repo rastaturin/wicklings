@@ -3,6 +3,7 @@ import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
 import { AIR } from './air.js';
 import { sailBarge } from './barge.js';
+import { bodies } from './bodies.js';
 import { syncBuilds } from './building-sync.js';
 import { _v, aimEye, sees } from './camera.js';
 import { view } from './view.js';
@@ -57,21 +58,28 @@ export function render(dt, tool, ghost) {
       1,
     );
   });
-  for (const person of state.folk)
-    if (!person.body) {
-      const b = embody(person);
-      folkLayer.add(b.g);
-    }
-  for (const g of folkLayer.children.slice())
-    if (!state.folk.some((person) => person.body.g === g)) folkLayer.remove(g);
-  for (const person of state.folk) {
-    const on = moveBody(person, dt) && sees(person.x, person.y, person.z, 3);
-    person.body.g.visible = on;
-    if (on) pose(person, dt, view.time);
-  }
+  drawPeople(dt);
   for (const g in goodSets) goodSets[g].instanceMatrix.needsUpdate = true;
   sailBarge();
   lightLamps();
   drawSmoke();
   renderer.render(scene, camera);
+}
+
+/** Gives newcomers a body, takes away those of people who are gone, and moves the rest */
+function drawPeople(dt) {
+  for (const person of state.folk) {
+    if (bodies.has(person)) continue;
+    const body = embody(person);
+    bodies.set(person, body);
+    folkLayer.add(body.g);
+  }
+  const drawn = new Set(state.folk.map((person) => bodies.get(person).g));
+  for (const group of folkLayer.children.slice()) if (!drawn.has(group)) folkLayer.remove(group);
+  for (const person of state.folk) {
+    const body = bodies.get(person),
+      on = moveBody(person, body, dt) && sees(person.x, person.y, person.z, 3);
+    body.g.visible = on;
+    if (on) pose(person, body, dt, view.time);
+  }
 }
