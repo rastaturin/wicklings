@@ -32,6 +32,17 @@ mats.gem = airy(
   }),
 );
 
+// Washing on the line
+mats.cloth = airy(
+  new THREE.MeshStandardMaterial({
+    map: TEX.plain,
+    vertexColors: true,
+    roughness: 1,
+    side: THREE.DoubleSide,
+  }),
+  { sway: 0.05 },
+);
+
 mats.lit = airy(new THREE.MeshBasicMaterial({ vertexColors: true }));
 
 export const GRAIN = {
@@ -41,6 +52,7 @@ export const GRAIN = {
   plaster: 0.3,
   brick: 0.5,
   plain: 0.8,
+  cloth: 0.8,
   metal: 0.8,
   lit: 1,
 };

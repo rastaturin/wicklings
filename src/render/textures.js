@@ -193,7 +193,7 @@ export const TEX = {};
   TEX.plaster = asTex(
     paint(
       f.map((q, i) => q * 0.5 + a[i] * 0.5),
-      (i) => grey(218 + (b[i] - 0.5) * 50),
+      (i) => grey(236 + (b[i] - 0.5) * 44),
       1.2,
     ),
   );

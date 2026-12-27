@@ -107,7 +107,7 @@ export class Kit {
       c = A.add(B).multiplyScalar(0.5);
     return this.add(k, g, tint, c.x, c.y, c.z, e.y, e.x, e.z);
   }
-  beam(tint, a, b, w = 0.14) {
+  beam(tint, a, b, w = 0.14, material = 'wood') {
     const A = new V3(...a),
       B = new V3(...b),
       d = B.clone().sub(A),
@@ -117,7 +117,18 @@ export class Kit {
         'YXZ',
       ),
       c = A.add(B).multiplyScalar(0.5);
-    return this.add('wood', g, tint, c.x, c.y, c.z, e.y, e.x, e.z);
+    return this.add(material, g, tint, c.x, c.y, c.z, e.y, e.x, e.z);
+  }
+  /** Lets the whole building lean and twist a little, more the higher it is, as old timber does */
+  settle(east, south, twist) {
+    for (const [P] of Object.values(this.parts).flat())
+      for (let i = 0; i < P.length; i += 3) {
+        const y = Math.max(0, P[i + 1]),
+          x = P[i],
+          z = P[i + 2];
+        P[i] = x + y * (east + twist * z);
+        P[i + 2] = z + y * (south - twist * x);
+      }
   }
   geo() {
     const o = {};

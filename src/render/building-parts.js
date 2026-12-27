@@ -6,74 +6,28 @@ import { rand } from './random.js';
 // Buildings, bridges, ladders and goods, put together from beams, stones, tiles and thatch.
 export const OAK = '#8d6f50';
 export const OLD = '#6e5743';
+export const TIMBER = '#8c7159'; // the frames of houses, silvered by the weather
 export const PALE = '#c2a47c';
-const DARK = '#4c3a2c';
 export const STONEC = '#c2b7a3';
 export const LIMEW = '#efe5cf';
 export const SLATE = '#73767c';
-export const BRICKC = '#bd7f66';
+export const BRICKC = '#d09a80';
 export const IRONC = '#4b4e55';
 
-export function gable(k, m, tint, w, d, y, h) {
-  for (const s of [1, -1]) {
-    const g = new THREE.BufferGeometry(),
-      t = 0.1;
-    g.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(
-        s > 0 ? [0, y, d / 2, 0, y, -d / 2, 0, y + h, 0] : [0, y, -d / 2, 0, y, d / 2, 0, y + h, 0],
-        3,
-      ),
-    );
-    g.setAttribute('normal', new THREE.Float32BufferAttribute([s, 0, 0, s, 0, 0, s, 0, 0], 3));
-    k.add(m, g, tint, s * (w / 2 - t), 0, 0);
-  }
-}
-
-export function door(k, x, z, h = 1.95, w = 1, paint = OAK) {
-  k.box('wood', DARK, x, h / 2, z, w, h, 0.1);
-  for (let i = 0; i < 4; i++)
-    k.box('wood', paint, x + ((i - 1.5) * w) / 4.3, h / 2, z + 0.04, w / 4.6, h - 0.1, 0.08);
-  k.beam(OLD, [x - w / 2 - 0.06, 0, z + 0.04], [x - w / 2 - 0.06, h + 0.06, z + 0.04], 0.15);
-  k.beam(OLD, [x + w / 2 + 0.06, 0, z + 0.04], [x + w / 2 + 0.06, h + 0.06, z + 0.04], 0.15);
-  k.beam(OLD, [x - w / 2 - 0.18, h + 0.06, z + 0.05], [x + w / 2 + 0.18, h + 0.06, z + 0.05], 0.17);
-  k.box('metal', IRONC, x + w * 0.3, h * 0.5, z + 0.11, 0.07, 0.1, 0.06);
-  k.box('wall', STONEC, x, 0.04, z + 0.35, w + 0.5, 0.14, 0.6);
-  flags(k, x, z + 1.05, w, 0.8);
-}
-
-export function win(k, x, y, z, side = 0, w = 0.7, h = 0.72, shutters = '#7d9088') {
-  k.push(x, y, z, side ? Math.PI / 2 : 0);
-  k.box('plain', '#4d5a62', 0, 0, 0, w, h, 0.06);
-  k.beam(OLD, [0, -h / 2, 0.06], [0, h / 2, 0.06], 0.05);
-  k.beam(OLD, [-w / 2, 0, 0.06], [w / 2, 0, 0.06], 0.05);
-  for (const s of [1, -1]) {
-    k.beam(OAK, [(s * w) / 2, -h / 2 - 0.08, 0.05], [(s * w) / 2, h / 2 + 0.08, 0.05], 0.11);
-    k.beam(OAK, [-w / 2 - 0.1, (s * h) / 2, 0.05], [w / 2 + 0.1, (s * h) / 2, 0.05], 0.11);
-    k.box('wood', shutters, s * (w / 2 + 0.24), 0, 0.06, 0.32, h, 0.05);
-  }
-  k.box('wall', STONEC, 0, -h / 2 - 0.12, 0.1, w + 0.26, 0.1, 0.2);
-  k.pop();
-}
-
-export function frame(k, w, d, h, y0, wash = LIMEW) {
-  // timbers over plaster, with braces
-  k.box('plaster', wash, 0, y0 + h / 2, 0, w - 0.12, h, d - 0.12);
-  const B = (a, b, t = 0.17) => k.beam(OLD, a, b, t);
-  for (const s of [1, -1]) {
-    for (const t of [1, -1])
-      B([(s * w) / 2, y0 - 0.05, (t * d) / 2], [(s * w) / 2, y0 + h, (t * d) / 2], 0.22);
-    for (const y of [y0 + 0.06, y0 + h - 0.06]) {
-      B([-w / 2, y, (s * d) / 2], [w / 2, y, (s * d) / 2]);
-      B([(s * w) / 2, y, -d / 2], [(s * w) / 2, y, d / 2]);
-    }
-    const n = Math.round(w / 1.5);
-    for (let i = 1; i < n; i++)
-      B([-w / 2 + (i * w) / n, y0, (s * d) / 2], [-w / 2 + (i * w) / n, y0 + h, (s * d) / 2], 0.14);
-    B([(s * w) / 2, y0, 0], [(s * w) / 2, y0 + h, 0], 0.14);
-    B([s * (w / 2 - 0.05), y0 + 0.1, d / 2], [s * (w / 2 - w / n), y0 + h - 0.1, d / 2], 0.12);
-    B([(s * w) / 2, y0 + 0.1, d / 2], [(s * w) / 2, y0 + h - 0.1, 0.1], 0.12);
-  }
+/** A round wall through [radius, height] points, with its texture laid on in metres */
+export function turned(points, round = 18) {
+  const g = new THREE.LatheGeometry(
+      points.map((q) => new THREE.Vector2(...q)),
+      round,
+    ),
+    U = g.attributes.uv,
+    wide = Math.PI * 2 * Math.max(...points.map((q) => q[0])),
+    along = [0]; // how far up the wall each point is
+  for (let i = 1; i < points.length; i++)
+    along.push(along[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * wide, along[i % points.length]);
+  g.userData.laid = true;
+  return g;
 }
 
 export function base(k, w, d, h) {
@@ -146,8 +100,12 @@ export function chimney(k, x, z, y0, y1, m = 'wall', tint = STONEC) {
   k.box(m, tint, x, (y0 + y1) / 2, z, 0.74, y1 - y0, 0.66, 0, 0, lean);
   k.box(m, tint, x, y1 - 0.12, z, 0.88, 0.14, 0.8, 0, 0, lean);
   k.box(m, tint, x, y1 + 0.02, z, 0.78, 0.16, 0.7, 0, 0, lean);
-  k.rod('plaster', '#b8785a', [x, y1 + 0.08, z], [x, y1 + 0.42, z], 0.2, 0.16, 10);
-  k.rod('plain', '#2b2320', [x, y1 + 0.41, z], [x, y1 + 0.43, z], 0.12, 0.12, 10);
+  k.box('plaster', '#efe5d0', x, y1 - 0.42, z, 0.77, 0.5, 0.69, 0, 0, lean); // the top is limed against the soot
+  for (const side of [-0.17, 0.17]) {
+    const up = y1 + 0.38 + rand(0.12);
+    k.rod('plain', '#cf8460', [x + side, y1 + 0.08, z], [x + side, up, z], 0.14, 0.11, 10);
+    k.rod('plain', '#2b2320', [x + side, up - 0.01, z], [x + side, up + 0.01, z], 0.08, 0.08, 10);
+  }
   k.smokeAt = [x, y1 + 0.55, z];
 }
 

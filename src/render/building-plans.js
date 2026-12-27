@@ -3,7 +3,6 @@ import { TAU, hash } from '../util/math.js';
 import {
   BRICKC,
   IRONC,
-  LIMEW,
   OAK,
   OLD,
   PALE,
@@ -11,92 +10,155 @@ import {
   anvil,
   base,
   chimney,
-  door,
   fence,
   flags,
   footRing,
   footStones,
-  frame,
-  gable,
   posts,
   stone,
-  win,
+  turned,
 } from './building-parts.js';
+import { blossom, climber, weeds } from './greenery.js';
+import { HOME_VARIANTS, homePlans } from './home-plans.js';
 import { Kit } from './kit.js';
+import { door, farWindows, peephole, win } from './openings.js';
+import { doorLight, dove, sign, storks, vane, wheel } from './ornaments.js';
 import { rand, visualRandom } from './random.js';
-import { cone, roof } from './roofs.js';
+import { brow, cone, roof } from './roofs.js';
 import { toolOn } from './tool-shapes.js';
-import { blossom, climber } from './greenery.js';
+import { bare, frame, gabledRoof, truss } from './walls.js';
 
-/* Washed walls and painted doors, the way each family likes it. flip puts the door on the other side. */
-const COTTAGES = [
-  { wash: LIMEW, shutters: '#7d9a94', paint: '#7a94a0', cover: 'straw', straw: '#e2c78f', flip: 1 },
-  { wash: '#e8cfa0', shutters: '#8a9a70', paint: '#7d8a5c', cover: 'straw', straw: '#c9b894', flip: -1 },
-  { wash: '#e6c3ae', shutters: '#8b9aa6', paint: '#8a5a48', cover: 'tile', straw: '', flip: 1 },
-  { wash: '#f1ead9', shutters: '#a8685a', paint: '#a05a4a', cover: 'straw', straw: '#d6bd90', flip: -1 },
-  { wash: '#d5dccb', shutters: '#c4a76a', paint: '#6f8a86', cover: 'wood', straw: '', flip: 1 },
-];
-const HOUSES = [
-  { wash: LIMEW, shutters: '#6f8f96', paint: '#5f7f88', cover: 'slate' },
-  { wash: '#ecd3a4', shutters: '#7f8f62', paint: '#8a5a48', cover: 'tile' },
-  { wash: '#e9cdbb', shutters: '#93a29a', paint: '#6d7f58', cover: 'slate' },
-  { wash: '#f1ead9', shutters: '#b0705c', paint: '#a0604c', cover: 'tile' },
-];
+const WEST = -Math.PI / 2;
 
-/** A little gabled window standing out of the front of the brick house's roof */
-function dormer(k, wash, shutters) {
-  k.box('plaster', wash, 0, 5.05, 1.12, 0.86, 0.9, 0.8);
-  win(k, 0, 5.06, 1.54, 0, 0.48, 0.5, shutters);
+/** A small open turret with a bell in it, astride a ridge */
+function bellTurret(k, x, y, z) {
+  k.box('wood', OAK, x, y + 0.05, z, 0.8, 0.5, 0.8);
+  for (const s of [1, -1])
+    for (const t of [1, -1])
+      k.beam(OAK, [x + s * 0.32, y + 0.2, z + t * 0.32], [x + s * 0.32, y + 1, z + t * 0.32], 0.09);
+  k.add('metal', turned([[0.21, 0], [0.15, 0.12], [0.12, 0.28], [0.02, 0.34]], 12), '#d9b45c', x, y + 0.5, z); // prettier-ignore
+  k.push(x, 0, z);
+  cone(k, 0.68, y + 0.98, 0.85, 5);
+  vane(k, 0, y + 1.85, 0);
+  k.pop();
+}
+
+/** Grass and daisies on a roof of turf */
+function turf(k, w, d, y, h) {
+  const angle = Math.atan2(h, d / 2);
   for (const s of [1, -1]) {
-    k.box('wood', OLD, s * 0.29, 5.66, 1.14, 0.72, 0.09, 1.05, 0, 0, -s * 0.62);
-    k.beam(OLD, [s * 0.58, 5.45, 1.66], [0, 5.88, 1.66], 0.09);
+    k.push(0, y + h + 0.32, 0, s > 0 ? 0 : Math.PI, angle);
+    const long = Math.hypot(h, d / 2) + 0.4;
+    weeds(
+      k,
+      Array.from({ length: 70 }, () => [rand(-0.5, 0.5) * (w + 0.6), 0.1 + rand(long)]),
+    );
+    k.pop();
+  }
+}
+
+function antlers(k, x, y, z) {
+  k.box('wood', OLD, x, y, z, 0.2, 0.3, 0.06);
+  for (const s of [1, -1]) {
+    k.rod('plain', '#e6dac0', [x + s * 0.05, y + 0.08, z], [x + s * 0.32, y + 0.3, z + 0.12], 0.03, 0.02, 5);
+    k.rod(
+      'plain',
+      '#e6dac0',
+      [x + s * 0.32, y + 0.3, z + 0.12],
+      [x + s * 0.3, y + 0.58, z + 0.1],
+      0.02,
+      0.008,
+      5,
+    );
+    k.rod(
+      'plain',
+      '#e6dac0',
+      [x + s * 0.2, y + 0.2, z + 0.08],
+      [x + s * 0.16, y + 0.45, z + 0.1],
+      0.018,
+      0.007,
+      5,
+    );
   }
 }
 
 /* Every plan stands with its door to the south (+z) and the middle of its plot at 0. */
 const PLANS = {
+  ...homePlans,
   hearth(k) {
-    base(k, 6, 3.9, 0.7);
-    frame(k, 6, 3.9, 1.75, 0.7);
-    gable(k, 'plaster', LIMEW, 6, 3.9, 2.45, 2.45);
-    for (const s of [1, -1]) {
-      k.beam(OLD, [s * 2.96, 2.45, 0], [s * 2.96, 4.6, 0], 0.14);
-      k.beam(OLD, [s * 2.96, 2.5, 1.2], [s * 2.96, 3.7, 0], 0.11);
+    // the hall everybody shares: a porch for the door, a bell on the roof, and storks at the end of it
+    const wash = '#f8f0dd',
+      straw = '#e3c88f';
+    k.push(0, 0, -0.2);
+    base(k, 6, 3.5, 0.6);
+    frame(k, 6, 3.5, 1.85, 0.6, wash, 1);
+    gabledRoof(k, 6, 3.5, 2.4, 2.75, { cover: 'straw', wash, hip: 1.35, over: 0.34, straw });
+    k.pop();
+    k.push(0, 0, 1.25, WEST);
+    frame(k, 1.8, 2.3, 2.3, 0.1, wash, 2);
+    gabledRoof(k, 1.8, 2.3, 2.35, 1.65, { cover: 'straw', wash, over: 0.34, straw });
+    k.pop();
+    door(k, 0, 2.18, 2.1, 1.2, '#c98a5c');
+    peephole(k, 0, 3.0, 2.14, 0, 0.42, 0.6);
+    doorLight(k, 0.86, 1.75, 2.17);
+    for (const x of [-2.05, 2.05]) {
+      win(k, x, 1.55, 1.57, 0, 0.85, 0.8, '#7fa2ab');
+      k.box('wood', '#a9835c', x, 0.98, 1.75, 1, 0.17, 0.2);
+      blossom(k, x, 1.08, 1.77, 0.95, x > 0 ? 0 : 3);
+      k.box('plaster', wash, x, 3.05, 1.05, 0.9, 0.8, 1.1);
+      win(k, x, 3.08, 1.62, 0, 0.6, 0.48, '');
+      brow(k, x, 2.86, 1.6, 1.15, 0.64, 1.9, straw);
     }
-    roof(k, 'straw', 6, 3.9, 2.35, 2.55, 0.55);
-    door(k, 0, 1.98, 2.05, 1.1, '#8a5a44');
-    win(k, -1.95, 1.55, 1.97);
-    win(k, 1.95, 1.55, 1.97);
-    win(k, 3.02, 1.55, 0.85, 1);
-    chimney(k, -1.8, -0.75, 2.6, 5.6);
-    climber(k, -2.4, 1.98, 1.1, 2.3);
-    blossom(k, 1.95, 1.07, 2.14, 0.9);
-    k.box('wood', OAK, 2.1, 0.42, 2.45, 1.5, 0.08, 0.4);
-    for (const x of [1.5, 2.7]) k.beam(OLD, [x, 0, 2.45], [x, 0.4, 2.45], 0.1);
-    k.rod('wood', OAK, [-2.9, 0, 2.5], [-2.9, 0.8, 2.5], 0.32, 0.32, 12);
-    k.rod('metal', IRONC, [-2.9, 0.2, 2.5], [-2.9, 0.27, 2.5], 0.335, 0.335, 12);
-    k.rod('metal', IRONC, [-2.9, 0.56, 2.5], [-2.9, 0.63, 2.5], 0.335, 0.335, 12);
+    for (const z of [-1, 0.6]) win(k, 3.02, 1.6, z, 1, 0.7, 0.78, '#7fa2ab');
+    peephole(k, 3.0, 3.0, -0.2, 1, 0.42, 0.6);
+    farWindows(
+      k,
+      [
+        [-2.1, 1.6, 1.97],
+        [0, 1.6, 1.97],
+        [2.1, 1.6, 1.97],
+      ],
+      [
+        [3.02, 1.6, 0.9],
+        [3.02, 1.6, -0.5],
+      ],
+      '#7fa2ab',
+    );
+    chimney(k, -1.75, -1, 2.6, 6.0);
+    bellTurret(k, 0.3, 5.05, -0.2);
+    storks(k, 1.6, 5.25, -0.2);
+    climber(k, -1.3, 1.58, 0.5, 2.1);
+    k.box('wood', OAK, 2.05, 0.42, 2.1, 1.5, 0.08, 0.36);
+    for (const x of [1.45, 2.65]) k.beam(OLD, [x, 0, 2.1], [x, 0.4, 2.1], 0.1);
+    k.rod('wood', OAK, [-2.9, 0, 2.05], [-2.9, 0.8, 2.05], 0.32, 0.32, 12);
+    for (const y of [0.2, 0.56])
+      k.rod('metal', IRONC, [-2.9, y, 2.05], [-2.9, y + 0.07, 2.05], 0.335, 0.335, 12);
   },
   wood(k) {
     base(k, 3.6, 2.8, 0.3);
-    win(k, 1.95, 1.35, 0, 1, 0.55, 0.55, '#8a9a70');
+    win(k, 1.95, 1.35, 0, 1, 0.6, 0.6, '#8fa36a');
     for (let i = 0; i < 8; i++) {
-      const y = 0.28 + i * 0.25;
+      const y = 0.28 + i * 0.25,
+        log = i % 3 ? '#a3825f' : '#947253';
       for (const s of [1, -1]) {
-        if (s < 0 || i > 6) k.rod('wood', OAK, [-2.05, y, s * 1.4], [2.05, y, s * 1.4], 0.14, 0.13, 7);
+        if (s < 0 || i > 6) k.rod('wood', log, [-2.05, y, s * 1.4], [2.05, y, s * 1.4], 0.14, 0.13, 8);
         else {
-          k.rod('wood', OAK, [-2.05, y, 1.4], [-0.55, y, 1.4], 0.14, 0.13, 7);
-          k.rod('wood', OAK, [0.55, y, 1.4], [2.05, y, 1.4], 0.13, 0.14, 7);
+          k.rod('wood', log, [-2.05, y, 1.4], [-0.55, y, 1.4], 0.14, 0.13, 8);
+          k.rod('wood', log, [0.55, y, 1.4], [2.05, y, 1.4], 0.13, 0.14, 8);
         }
-        k.rod('wood', OAK, [s * 1.8, y + 0.12, -1.65], [s * 1.8, y + 0.12, 1.65], 0.14, 0.13, 7);
+        k.rod('wood', log, [s * 1.8, y + 0.12, -1.65], [s * 1.8, y + 0.12, 1.65], 0.14, 0.13, 8);
       }
     }
     k.box('plain', '#17110d', 0, 1.1, 0, 3.4, 2, 2.6);
-    gable(k, 'wood', OAK, 3.7, 2.8, 2.3, 1.45);
-    roof(k, 'wood', 3.6, 2.8, 2.25, 1.6, 0.5, 7);
-    door(k, 0, 1.42, 1.85, 0.95);
-    k.rod('wood', PALE, [2.05, 0, 2.3], [2.05, 0.42, 2.3], 0.3, 0.28, 10);
-    toolOn(k, 'axe', 2.0, 0.4, 2.3, 0.6, 0, -0.5);
+    gabledRoof(k, 3.7, 2.8, 2.3, 1.45, { cover: 'straw', boards: true, straw: '#93a262' });
+    turf(k, 3.7, 2.8, 2.3, 1.45);
+    door(k, 0, 1.42, 1.85, 0.95, '#8f7350', '');
+    antlers(k, 0, 2.42, 1.62);
+    chimney(k, -1.1, -0.5, 2.3, 4.4);
+    k.smokeAt = undefined; // nobody lives here
+    k.rod('wood', PALE, [2.05, 0, 1.7], [2.05, 0.42, 1.7], 0.3, 0.28, 10);
+    toolOn(k, 'axe', 2.0, 0.4, 1.7, 0.6, 0, -0.5);
+    wheel(k, -1.45, 0, 1.68, 0.1, 0.4);
   },
   mine(k) {
     for (const [x, z] of [
@@ -127,7 +189,8 @@ const PLANS = {
     footStones(k, 5.2, 3, 3);
     k.box('wall', STONEC, 0, 0.12, -1.55, 5.3, 0.5, 0.3);
     k.beam(OAK, [0, -0.3, -1.5], [0, 2.3, -1.5], 0.18);
-    roof(k, 'wood', 5.2, 3, 2.3, 1.45, 0.5, 7);
+    roof(k, 'wood', 5.2, 3, 2.3, 1.6, { over: 0.45 });
+    truss(k, 5.2, 3, 2.3, 1.6);
     for (let i = 0; i < 6; i++) k.box('wood', PALE, 0, 0.25 + i * 0.3, -1.48, 5.1, 0.27, 0.07);
     for (const x of [-1.6, 1.2])
       for (const s of [1, -1]) k.beam(OLD, [x + s * 0.35, 0, 0.2], [x - s * 0.2, 1, 0.2], 0.12);
@@ -149,8 +212,8 @@ const PLANS = {
       [0.52, 3.35],
       [0.3, 3.35],
       [0.3, 3],
-    ].map((q) => new THREE.Vector2(...q));
-    k.add('wall', new THREE.LatheGeometry(p, 20), '#c9ab90');
+    ];
+    k.add('wall', turned(p, 20), '#dcbda0');
     for (const y of [0.35, 1.35])
       k.add(
         'wall',
@@ -193,83 +256,71 @@ const PLANS = {
     for (const x of [-4.9, 4.9]) for (const z of [-3.4, 3.2]) k.beam(OAK, [x, -0.2, z], [x, 0.9, z], 0.1);
   },
   mill(k) {
-    const p = [
-      [2.1, -0.3],
-      [2.05, 1],
-      [1.8, 3.2],
-      [1.55, 5.2],
-    ].map((q) => new THREE.Vector2(...q));
-    k.add('wall', new THREE.LatheGeometry(p.slice(0, 2), 16), STONEC);
-    k.add('plaster', new THREE.LatheGeometry(p.slice(1), 16), LIMEW);
-    k.add('wood', new THREE.TorusGeometry(1.62, 0.1, 5, 18), OLD, 0, 5.15, 0, 0, Math.PI / 2);
-    cone(k, 1.95, 5.2, 1.9);
+    const wash = '#faf3e4';
+    k.add('wall', turned([[2.15, -0.3], [2.05, 1.05]]), '#d6cbb5'); // prettier-ignore
+    k.add('plaster', turned([[2.03, 1], [1.8, 2.4], [1.62, 3.9], [1.56, 5.2]]), wash); // prettier-ignore
+    k.add('wood', new THREE.TorusGeometry(1.62, 0.1, 5, 20), OLD, 0, 5.12, 0, 0, Math.PI / 2);
+    k.add('wood', new THREE.TorusGeometry(1.76, 0.06, 5, 20), OLD, 0, 2.7, 0, 0, Math.PI / 2);
+    cone(k, 2.0, 5.15, 2.2, 10);
+    vane(k, 0, 7.35, 0);
     k.rod('wood', OLD, [0, 5.3, 1.2], [0, 5.4, 2.35], 0.16, 0.13, 8);
-    door(k, 0, 2.02, 1.95, 1);
-    win(k, 0.02, 3.3, 1.79, 0, 0.6, 0.6);
-    win(k, 1.95, 2.3, 0.1, 1, 0.6, 0.6);
+    door(k, 0, 2.02, 1.95, 1, '#6f9aa6');
+    peephole(k, 0, 3.3, 1.72, 0, 0.42, 0.6);
+    for (const [y, a, out] of [
+      [1.85, 1.5, 1.91],
+      [3.5, 0.95, 1.69],
+      [4.4, 1.75, 1.62],
+    ]) {
+      k.push(0, 0, 0, a);
+      win(k, 0, y, out, 0, 0.55, 0.62, y < 2 ? '#8fb0b0' : '');
+      k.pop();
+    }
+    k.push(0, 0, 0, 0.8);
+    bare(k, 0, 1.3, 1.98);
+    bare(k, 0.5, 4.5, 1.52);
+    k.pop();
+    sign(k, 1.0, 2.35, 1.6, 'sheaf');
     k.sailAt = [0, 5.4, 2.3];
     footRing(k, 2.15);
     flags(k, 0, 2.9, 1.4, 1);
-    k.rod('wall', STONEC, [1.8, 0, 2.2], [1.8, 0.22, 2.2], 0.5, 0.5, 14);
+    k.rod('wall', '#d6cbb5', [1.8, 0, 2.05], [1.8, 0.22, 2.05], 0.45, 0.45, 16);
   },
   bake(k) {
-    base(k, 5, 3, 0.5);
-    k.box('plaster', '#ecd9b8', 0, 1.3, 0, 5, 1.9, 3);
-    for (const x of [-2.4, 2.4]) k.box('wall', STONEC, x, 1.2, 1.38, 0.34, 2, 0.32);
-    gable(k, 'plaster', '#ecd9b8', 5.1, 3, 2.25, 1.65);
-    roof(k, 'tile', 5, 3, 2.2, 1.85, 0.4, 9);
-    door(k, -1.2, 1.52, 1.95, 1, '#6f8580');
-    climber(k, -2.2, 1.52, 0.9, 2.2);
-    win(k, 2.52, 1.4, 0, 1);
-    k.add('brick', new THREE.SphereGeometry(0.95, 14, 8, 0, TAU, 0, Math.PI / 2), BRICKC, 1.3, 0.55, 1.55);
-    k.box('brick', BRICKC, 1.3, 0.25, 1.75, 1.9, 0.7, 1.3);
-    k.box('lit', '#120c09', 1.3, 0.82, 2.42, 0.62, 0.5, 0.1);
-    k.box('brick', '#8d4632', 1.3, 1.12, 2.4, 0.8, 0.14, 0.16);
-    k.fireAt = [1.3, 0.75, 2.49, 0.5, 0.36];
-    flags(k, 1.3, 3, 1.8, 0.8);
-    chimney(k, 1.5, -0.4, 2.6, 4.75, 'brick', BRICKC);
-  },
-  home(k, variant) {
-    const { wash, shutters, paint, cover, straw, flip } = COTTAGES[variant];
-    base(k, 3.9, 2.9, 0.5);
-    frame(k, 3.9, 2.9, 1.65, 0.5, wash);
-    gable(k, 'plaster', wash, 3.9, 2.9, 2.15, 1.85);
-    for (const s of [1, -1]) k.beam(OLD, [s * 1.92, 2.15, 0], [s * 1.92, 3.7, 0], 0.12);
-    roof(k, cover, 3.9, 2.9, 2.08, cover === 'straw' ? 1.95 : 1.9, 0.45, 9, straw);
-    door(k, -0.4 * flip, 1.48, 1.9, 0.95, paint);
-    win(k, 1.1 * flip, 1.35, 1.47, 0, 0.7, 0.72, shutters);
-    win(k, 1.97, 1.35, 0, 1, 0.7, 0.72, shutters);
-    chimney(k, 1.1 * flip, -0.5, 2.3, 4.55, variant % 2 ? 'brick' : 'wall', variant % 2 ? BRICKC : STONEC);
-    k.box('wood', OAK, 1.1 * flip, 0.85, 1.68, 0.9, 0.2, 0.26);
-    blossom(k, 1.1 * flip, 0.95, 1.7, 0.85, variant);
-  },
-  house(k, variant) {
-    // brick below, timber and plaster above, and the upper floor reaches out over the street
-    const { wash, shutters, paint, cover } = HOUSES[variant];
-    base(k, 4.1, 3.5, 0.4);
-    k.box('brick', BRICKC, 0, 1.3, 0, 4, 2, 3.4);
-    for (const x of [-1.75, -0.75, 0.75, 1.75]) k.box('wood', OLD, x, 2.2, 1.78, 0.16, 0.2, 0.3);
-    frame(k, 4.3, 3.7, 1.8, 2.3, wash);
-    gable(k, 'plaster', wash, 4.3, 3.7, 4.1, 2.1);
-    for (const s of [1, -1]) {
-      k.beam(OLD, [s * 2.12, 4.1, 0], [s * 2.12, 5.9, 0], 0.13);
-      k.beam(OLD, [s * 2.12, 4.9, -0.95], [s * 2.12, 4.9, 0.95], 0.12);
-    }
-    roof(k, cover, 4.3, 3.7, 4.05, 2.15, 0.38, 10);
-    door(k, 0, 1.72, 2, 1.05, paint);
-    for (const x of [-1.35, 1.35]) {
-      win(k, x, 1.3, 1.72, 0, 0.6, 0.72, shutters);
-      win(k, x, 3.2, 1.87, 0, 0.62, 0.72, shutters);
-      blossom(k, x, 2.78, 2.02, 0.7, variant + 1);
-    }
-    win(k, 0, 3.2, 1.87, 0, 0.62, 0.72, shutters);
-    for (const z of [-0.85, 0.85]) {
-      win(k, 2.02, 1.3, z, 1, 0.62, 0.72, shutters);
-      win(k, 2.17, 3.2, z, 1, 0.62, 0.72, shutters);
-    }
-    dormer(k, wash, shutters);
-    chimney(k, -1.2, -0.5, 4.6, 6.8, 'brick', BRICKC);
-    climber(k, 1.9, 1.72, 0.8, 2.9, variant);
+    const wash = '#f6dcab';
+    k.push(0, 0, -0.1);
+    base(k, 5, 2.8, 0.5);
+    frame(k, 5, 2.8, 1.8, 0.5, wash, 2);
+    gabledRoof(k, 5, 2.8, 2.25, 2.0, { cover: 'tile', wash, hip: 0.9, over: 0.38 });
+    k.pop();
+    k.push(-1.2, 0, 0.75, WEST);
+    frame(k, 1.4, 1.9, 2.15, 0.2, wash, 1);
+    gabledRoof(k, 1.4, 1.9, 2.3, 1.4, { cover: 'tile', wash, over: 0.26 });
+    k.pop();
+    door(k, -1.2, 1.46, 1.95, 1, '#6f9aa6');
+    peephole(k, -1.2, 2.95, 1.44, 0, 0.36, 0.5);
+    sign(k, -2.05, 1.9, 1.46, 'pretzel');
+    win(k, 2.52, 1.45, -0.1, 1, 0.85, 0.78, '#8fb0b0');
+    farWindows(
+      k,
+      [
+        [-1.6, 1.45, 1.52],
+        [1.2, 1.45, 1.52],
+      ],
+      [[2.52, 1.45, 0.3]],
+      '#8fb0b0',
+    );
+    // the oven, with loaves cooling beside it
+    k.add('brick', new THREE.SphereGeometry(0.95, 16, 8, 0, TAU, 0, Math.PI / 2), BRICKC, 1.3, 0.55, 1.4);
+    k.box('brick', BRICKC, 1.3, 0.25, 1.6, 1.9, 0.7, 1.3);
+    k.box('lit', '#2a1710', 1.3, 0.82, 2.27, 0.62, 0.5, 0.1);
+    k.box('wall', '#d6cbb5', 1.3, 1.12, 2.25, 0.8, 0.14, 0.16);
+    for (const x of [0.6, 0.78, 2.0])
+      k.add('plain', new THREE.SphereGeometry(0.1, 8, 6).scale(1.3, 0.8, 1), '#d39a54', x, 0.66, 2.1);
+    k.fireAt = [1.3, 0.75, 2.34, 0.5, 0.36];
+    flags(k, 1.3, 2.9, 1.8, 0.8);
+    chimney(k, 1.5, -0.55, 2.6, 5.0, 'brick', BRICKC);
+    dove(k, 0.4, 4.14, -0.1, 2.4);
+    climber(k, -0.02, 1.32, 0.5, 2.0);
   },
   lamp(k) {
     k.beam(OLD, [0, -0.4, 0], [0, 2.7, 0], 0.14);
@@ -288,7 +339,8 @@ const PLANS = {
     flags(k, 0, 0.2, 3.6, 2.4);
     footStones(k, 3.4, 2, 2);
     k.box('wall', STONEC, 0, 0.14, -1.02, 3.5, 0.5, 0.28);
-    roof(k, 'wood', 3.4, 2, 2.1, 1, 0.4, 5);
+    roof(k, 'wood', 3.4, 2, 2.1, 1.15, { over: 0.36 });
+    truss(k, 3.4, 2, 2.1, 1.15);
     k.box('wood', PALE, 0, 0.82, -0.55, 2.7, 0.12, 0.75);
     for (const x of [-1.2, 1.2]) for (const z of [-0.85, -0.25]) k.beam(OAK, [x, 0, z], [x, 0.8, z], 0.12);
     toolOn(k, 'hammer', -0.7, 0.92, -0.6, 0.7, Math.PI / 2, 0);
@@ -306,11 +358,14 @@ const PLANS = {
     for (const x of [0.2, 2.45]) k.beam(OAK, [x, -0.2, 1.4], [x, 2.35, 1.4], 0.2);
     k.beam(OAK, [-2.6, 2.35, 1.4], [2.65, 2.35, 1.4], 0.2);
     k.beam(OAK, [2.45, 2.35, -1.4], [2.45, 2.35, 1.4], 0.18);
-    roof(k, 'slate', 5.2, 3.1, 2.3, 1.7, 0.4, 8);
+    roof(k, 'slate', 5.2, 3.1, 2.3, 1.85, { over: 0.38, hip: 0.95 });
+    truss(k, 5.0, 3.1, 2.3, 1.25);
+    sign(k, 0.2, 1.75, 1.5, 'horseshoe');
+    wheel(k, -2.0, 0.2, 1.62, 0.1, 0.42);
     k.box('wall', '#8b7f74', -1.1, 0.55, -0.6, 1.6, 1.1, 1.2);
     k.box('wall', '#8b7f74', -1.1, 1.9, -0.85, 1.3, 0.9, 0.8);
     k.fireAt = [-1.1, 1.13, -0.55, 1, 0.7, 1];
-    chimney(k, -1.1, -0.85, 2.3, 4.9);
+    chimney(k, -1.1, -0.85, 2.3, 5.1);
     k.rod('wood', OAK, [0.8, 0.02, -0.5], [0.8, 0.6, -0.5], 0.3, 0.33, 12);
     k.rod('plain', '#2c4048', [0.8, 0.56, -0.5], [0.8, 0.58, -0.5], 0.29, 0.29, 12);
     anvil(k, 0.98, 1.95);
@@ -366,7 +421,7 @@ const PLANS = {
   lantern(k) {
     k.add(
       'wall',
-      new THREE.LatheGeometry(
+      turned(
         [
           [2.4, -0.4],
           [2.35, 0.9],
@@ -376,7 +431,7 @@ const PLANS = {
           [1.9, 7.8],
           [1.95, 8.15],
           [1.1, 8.15],
-        ].map((q) => new THREE.Vector2(...q)),
+        ],
         18,
       ),
       '#a9a193',
@@ -414,17 +469,17 @@ const PLANS = {
 };
 
 export const TALL = {
-  hearth: 5.8,
+  hearth: 6.4,
   wood: 4.2,
   mine: 2.6,
   saw: 4,
   kiln: 3.5,
   farm: 1.2,
   field: 1.3,
-  mill: 7.2,
-  bake: 4.8,
-  home: 5,
-  house: 7,
+  mill: 7.8,
+  bake: 5.2,
+  home: 5.1,
+  house: 7.4,
   lamp: 2.8,
   bench: 3.2,
   forge: 5,
@@ -434,11 +489,11 @@ export const TALL = {
   lantern: 12,
 };
 
-const VARIANTS = { home: 5, house: 4 }; // no two cottages side by side have to look the same
-
 /** Which of its looks a building has. It goes by the place, so that it stays the same in a saved game. */
 export const variantOf = ({ type, c, r }) =>
-  VARIANTS[type] ? Math.floor(hash(c * 0.731 + r * 0.419) * VARIANTS[type]) : 0;
+  HOME_VARIANTS[type] ? Math.floor(hash(c * 0.731 + r * 0.419) * HOME_VARIANTS[type]) : 0;
+
+const LEANING = ['hearth', 'wood', 'saw', 'bake', 'home', 'house', 'bench', 'forge'];
 
 const planGeo = {}; // built once each: geometry by material, and where light and smoke come from
 
@@ -448,6 +503,7 @@ export function buildingPlan(type, variant = 0) {
   visualRandom.seed = 31 + type.length * 17 + type.charCodeAt(0) + variant * 101;
   const k = new Kit();
   PLANS[type](k, variant);
+  if (LEANING.includes(type)) k.settle(rand(-0.022, 0.022), rand(-0.012, 0.02), rand(-0.007, 0.007));
   return (planGeo[key] = {
     geo: k.geo(),
     smokeAt: k.smokeAt,
