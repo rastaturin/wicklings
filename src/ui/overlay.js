@@ -10,6 +10,8 @@ import { jobName } from '../sim/jobs.js';
 import { hearth, state } from '../sim/state.js';
 import { trailLacks, trailTip } from '../sim/trails.js';
 import { veinTier } from '../sim/veins.js';
+import { isFind } from '../sim/finds.js';
+import { isSeen } from '../world/fog.js';
 import { topOf } from '../world/grid.js';
 import { ix } from '../world/map.js';
 import { keepSaying } from './messages.js';
@@ -58,7 +60,7 @@ function buildingSigns() {
   for (const entry of craftList()) if (!orders.has(entry.building)) orders.set(entry.building, entry);
   for (const building of state.buildings) {
     const { cx, y, cz, w, d } = building;
-    if (!sees(cx, y, cz, 5)) continue;
+    if (!sees(cx, y, cz, 5) || !isSeen(building.c, building.r)) continue;
     const [mx, sy] = toScreen(cx, y + signHeight(building), cz),
       sx = BUILDINGS[building.type].fits ? mx - 38 : mx, // beside the sign of its host
       sign = signOf(building, orders.get(building));
@@ -82,6 +84,7 @@ function signHeight({ type, done, progress }) {
  * @param {CraftEntry} [order]
  */
 function signOf(building, order) {
+  if (isFind(building)) return building.choice === undefined ? { content: words('?', '#f3d28a', 24) } : null;
   if (order && (building.type !== 'hearth' || order.state === 'work'))
     return { content: order.id, part: order.part, alarm: order.state === 'short' };
   if (building.done) return building.lack ? { content: 'pick' + pickNeeded(building), alarm: true } : null;

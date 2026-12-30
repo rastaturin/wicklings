@@ -1,23 +1,19 @@
 // The way to anything in the game: every step the player still has to take, in order, and which can be taken now.
 import { BUILDINGS } from '../data/buildings.js';
 import { RECIPES } from '../data/recipes.js';
+import { isSeen } from '../world/fog.js';
 import { nearestStandable } from '../world/paths.js';
+import { SITES, river } from '../world/shape.js';
 import { addonOf, hostOf, whyNotFit } from './addons.js';
 import { isHome } from './geometry.js';
+import { hasSeen } from './scouting.js';
 import { state } from './state.js';
 import { totalOf } from './stock.js';
 import { veinGood, veinsLeft } from './veins.js';
 
-/** Where to dig for each good, for a quarry that is still to be built
- * @type {Record<string, Spot>} */
-const DIGGINGS = {
-  stone: { x: 74, z: 58 },
-  clay: { x: 73, z: 90 },
-  coal: { x: 47, z: 77 },
-  sand: { x: 62, z: 106 },
-  ore: { x: 117, z: 79 },
-  glow: { x: 146, z: 74 },
-};
+/** Where to dig for each good: the nearest place that somebody has seen, or else one that is still to be found
+ * @type {(good: string) => Spot} */
+const diggingFor = (good) => SITES[good].find(({ x, z }) => isSeen(x, z)) || SITES[good][0];
 
 const ORDERED = ['lens', 'pick2', 'pick3']; // nobody makes these unasked
 
@@ -77,7 +73,7 @@ export function wayTo(target) {
       gives('pump', good);
       return after;
     }
-    if (DIGGINGS[good]) return dig(good);
+    if (SITES[good]) return dig(good);
     const maker = Object.keys(BUILDINGS).find((type) => BUILDINGS[type].out === good);
     if (!maker) return [];
     const spec = BUILDINGS[maker],
@@ -97,7 +93,7 @@ export function wayTo(target) {
   function dig(good) {
     const key = 'mine:' + good;
     if (steps.has(key)) return known(key);
-    const at = DIGGINGS[good],
+    const at = diggingFor(good),
       has = (/** @type {Building} */ mine) => veinsLeft(mine).some((vein) => veinGood(vein) === good),
       quarries = state.buildings.filter((building) => building.type === 'mine' && has(building)),
       quarry = quarries.find((building) => building.done) || quarries[0],
@@ -108,13 +104,18 @@ export function wayTo(target) {
       return pick;
     }
     // limestone lies under the clay too, so one quarry can do for both
-    if (good === 'stone' && !quarry) {
+    if (good === 'stone' && !quarry && hasSeen('clay')) {
       const after = join(pick, dig('clay'));
       gives('mine:clay', good);
       return after;
     }
     const { cost = {} } = BUILDINGS.mine,
-      after = join(pick, quarry ? [] : trailTo(good, at), quarry ? [] : goodsFor(cost));
+      after = join(
+        pick,
+        quarry ? [] : seek(good),
+        quarry ? [] : trailTo(good, at),
+        quarry ? [] : goodsFor(cost),
+      );
     const blockers = put({
       key,
       kind: 'mine',
@@ -128,11 +129,23 @@ export function wayTo(target) {
     return blockers;
   }
 
+  /** Somebody has to find the place first
+   * @type {(what: string) => string[]} */
+  function seek(what) {
+    const key = 'scout:' + what;
+    if (hasSeen(what)) return [];
+    if (steps.has(key)) return known(key);
+    const going = state.folk.some((person) => person.task?.scouts);
+    return put({ key, kind: 'scout', id: what, after: [], cost: {}, state: going ? 'going' : undefined });
+  }
+
   /** @type {(good: string, at: Spot) => string[]} */
   function trailTo(good, at) {
     if (nearestStandable(at.x, at.z, 5, (c, r) => isHome({ c, r }))) return [];
-    const across = good === 'ore' ? [] : trailTo('ore', DIGGINGS.ore),
-      after = good === 'glow' ? join(across, needGood('pick3', 1)) : across,
+    const west = at.x < river(at.z),
+      across = west || good === 'ore' ? [] : trailTo('ore', diggingFor('ore')),
+      found = SITES[good] || good === 'lantern' ? seek(good) : [],
+      after = good === 'glow' ? join(across, found, needGood('pick3', 1)) : join(across, found),
       key = 'trail:' + good;
     if (steps.has(key)) return known(key);
     return put({ key, kind: 'trail', id: good, at, after, cost: {}, state: state.trails.length && !after.length ? 'going' : undefined }); // prettier-ignore

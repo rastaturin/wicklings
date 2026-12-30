@@ -1,10 +1,15 @@
+import * as THREE from 'three';
 import { hash } from '../util/math.js';
 import { landAt0 } from '../world/grid.js';
 import { HOLLOW } from '../world/shape.js';
 import { crystal } from './good-shapes.js';
 import { Kit } from './kit.js';
 
-export const crystals = (() => {
+export const crystals = new THREE.Group();
+
+/** Lets the crystals grow in the hollow of this valley */
+export function growCrystals() {
+  for (const old of crystals.children.slice()) old.removeFromParent();
   const k = new Kit();
   for (let i = 0; i < 16; i++) {
     const a = i * 2.4,
@@ -15,5 +20,5 @@ export const crystals = (() => {
     crystal(k, 0.9 + hash(i) * 1.5);
     k.pop();
   }
-  return k.group();
-})();
+  crystals.add(k.group());
+}

@@ -96,7 +96,7 @@ export function sourcesOf(r) {
         clay: 'Red ground',
         stone: 'Grey ground, and a little under every meadow',
         coal: 'Black ground',
-        ore: 'Rusty ground across the river',
+        ore: 'Rusty ground, most of it across the river',
         copperore: 'Under the water of a quarry with a pump',
         glow: 'Only in the hollow behind the granite wall',
       }[r],

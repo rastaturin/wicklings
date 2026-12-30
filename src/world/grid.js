@@ -1,10 +1,15 @@
+import { SAND } from '../data/materials.js';
 import { clamp, lerp } from '../util/math.js';
 import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, inside, ix } from './map.js';
-import { originalLand } from './shape.js';
+import { SITES, layOut, originalLand, river } from './shape.js';
 
 export const terrain = {
   version: 0,
   shaped: 0,
+  /** how often a valley was laid down, and which one it is now */
+  laid: 0,
+  /** @type {number | null | undefined} */
+  seed: undefined,
 };
 
 export const ground = new Float32Array(CELL_COUNT);
@@ -19,12 +24,44 @@ export const paved = new Uint8Array(CELL_COUNT);
 export const mat = new Uint8Array(CELL_COUNT);
 export const wear = new Float32Array(CELL_COUNT);
 
-for (let r = 0; r < MAP_DEPTH; r++)
-  for (let c = 0; c < MAP_WIDTH; c++) {
-    const [y, m] = originalLand(c, r);
-    originalGround[ix(c, r)] = y;
-    mat[ix(c, r)] = m;
-  }
+layLand(null);
+
+/**
+ * Lays down the land of another valley, as it was before anybody dug
+ * @param {number | null} seed null for the valley of version 4
+ */
+export function layLand(seed) {
+  if (terrain.seed === seed) return;
+  terrain.seed = seed;
+  terrain.laid++;
+  layOut(seed);
+  for (let r = 0; r < MAP_DEPTH; r++)
+    for (let c = 0; c < MAP_WIDTH; c++) {
+      const [y, m] = originalLand(c, r);
+      originalGround[ix(c, r)] = y;
+      mat[ix(c, r)] = m;
+    }
+  if (seed !== null) SITES.sand = [bestSand()];
+}
+
+/** Where a quarry finds the most sand on the near bank */
+function bestSand() {
+  let best = SITES.sand[0],
+    most = 0;
+  for (let r = 98; r < 110; r++)
+    for (let c = 44; c < river(r) - 12; c++) {
+      let sand = -Math.abs(c - 62) * 0.3;
+      for (let dr = -4; dr <= 2; dr++)
+        for (let dc = -4; dc <= 4; dc++) {
+          const i = ix(c + dc, r + dr);
+          if (mat[i] === SAND && originalGround[i] > 0.4) sand++;
+        }
+      if (sand <= most) continue;
+      most = sand;
+      best = { x: c, z: r };
+    }
+  return best;
+}
 
 export function resetGround() {
   ground.set(originalGround);
@@ -106,7 +143,10 @@ export function setGround(i, y) {
 /** @type {(c: number, r: number) => number} */
 export const nearRiver = (c, r) => {
   for (let k = 2; k <= 6; k++)
-    for (const s of [1, -1]) if (ground[ix(clamp(c + s * k, 0, MAP_WIDTH - 1), r)] < 0 && r < 112) return s;
+    for (const s of [1, -1]) {
+      const at = clamp(c + s * k, 0, MAP_WIDTH - 1);
+      if (ground[ix(at, r)] < 0 && r < 112 && Math.abs(at - river(r)) < 9) return s; // a lake is no river
+    }
   return 0;
 };
 

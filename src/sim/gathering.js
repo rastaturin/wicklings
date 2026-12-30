@@ -1,12 +1,11 @@
 // What people pick up from the ground when a village has run out of the first things it needs
 import { nearestStandable } from '../world/paths.js';
+import { SITES } from '../world/shape.js';
 import { canReach } from './geometry.js';
 import { random } from './random.js';
 import { hearth, state } from './state.js';
 import { add, recordFlow, shortOfLogs, totalOf } from './stock.js';
 import { pickIn } from './tools.js';
-
-const STONES = { x: 74, z: 60 }; // where the loose fieldstones lie
 
 /** @type {(person: Folk) => boolean} */
 export const gather = (person) => gatherWood(person) || gatherStones(person);
@@ -32,7 +31,8 @@ function gatherWood(person) {
 function gatherStones(person) {
   if (totalOf('stone') >= 2 || pickIn(1) || state.folk.some((other) => other.pick) || somebodyGathers())
     return false;
-  const spot = nearestStandable(STONES.x + random() * 4 - 2, STONES.z + random() * 4 - 2, 4);
+  const [stones] = SITES.stone, // loose fieldstones lie there too
+    spot = nearestStandable(stones.x + random() * 4 - 2, stones.z + random() * 4 - 2, 4);
   return bringHome(person, spot, 'Gathering fieldstones', 'stone', 2, true);
 }
 

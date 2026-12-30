@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hostOf } from '../sim/addons.js';
 import { ADDONS } from '../data/buildings.js';
 import { state } from '../sim/state.js';
+import { isSeen } from '../world/fog.js';
 import { lerp } from '../util/math.js';
 import { movePart } from './addons.js';
 import { TALL } from './building-plans.js';
@@ -28,7 +29,7 @@ export function syncBuilds(dt) {
   for (const [building, shown] of shownB) if (!state.buildings.includes(building)) remove(building, shown);
   for (const building of state.buildings) {
     const shown = shownB.get(building) || add(building),
-      inView = sees(building.cx, building.y + 2, building.cz, 9),
+      inView = sees(building.cx, building.y + 2, building.cz, 9) && isSeen(building.c, building.r),
       stage = stageOf(building);
     shown.g.visible = inView && stage !== PLANNED;
     if (shown.extra) shown.extra.visible = inView;

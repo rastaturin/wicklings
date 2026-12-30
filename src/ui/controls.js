@@ -2,6 +2,7 @@ import { goLook } from '../render/camera.js';
 import { view } from '../render/view.js';
 import { loadSave, newWorld } from '../sim/commands.js';
 import { freshSeed } from '../sim/random.js';
+import { hearth } from '../sim/state.js';
 import { makeSave } from '../sim/save.js';
 import { $ } from '../util/dom.js';
 import { clamp } from '../util/math.js';
@@ -49,7 +50,7 @@ function showValley(enter) {
   enter();
   pick(null);
   storeGame();
-  goLook(60, 81, startH());
+  goLook(hearth().cx - 2, hearth().cz + 5, startH());
 }
 
 $('#turn').onclick = () => {

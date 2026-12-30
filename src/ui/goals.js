@@ -65,6 +65,6 @@ export function showGoal() {
 $('#goal').onclick = () => {
   if (ui.target) return openPage('plan', ui.target);
   if (!GOALS[goal].d) return openPage('plan', 'lantern');
-  const [x, y] = GOALS[goal].at;
+  const [x, y] = GOALS[goal].at();
   goLook(x, y, 24);
 };

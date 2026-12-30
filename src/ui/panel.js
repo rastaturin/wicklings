@@ -1,6 +1,6 @@
 import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { closeWorkplace, fitAddon, openWorkplace, removeBuilding } from '../sim/commands.js';
+import { chooseFind, closeWorkplace, fitAddon, openWorkplace, removeBuilding } from '../sim/commands.js';
 import { addonOf } from '../sim/addons.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
@@ -81,7 +81,7 @@ function choose(on) {
 $('#panel').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button || follow(button)) return;
-  const { a: action, job, who, hire, free, fit } = button.dataset;
+  const { a: action, job, who, hire, free, fit, choose: choice } = button.dataset;
   if (!ui.picked) {
     if (action === 'close') dropTool();
     return;
@@ -93,5 +93,6 @@ $('#panel').onclick = (e) => {
   if (hire) giveJob(hire, picked.id);
   if (fit && fitAddon(picked, fit)) ping(440, 0.15);
   if (free) giveJob(free, 'any');
+  if (choice && chooseFind(picked, +choice)) ping(440, 0.15);
   changed();
 };

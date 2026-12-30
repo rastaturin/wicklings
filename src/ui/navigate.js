@@ -18,9 +18,11 @@ export function pickTool(tool) {
   canvas.classList.toggle('aim', !!ui.tool);
   if (ui.tool)
     say(
-      ui.tool === 'trail'
-        ? 'Drag from where your folk can walk. Water gets a bridge, cliffs get ladders'
-        : 'Tap a flat spot to place it',
+      ui.tool === 'scout'
+        ? 'Tap a place in the fog. A scout goes there and looks around'
+        : ui.tool === 'trail'
+          ? 'Drag from where your folk can walk. Water gets a bridge, cliffs get ladders'
+          : 'Tap a flat spot to place it',
     );
   else $('#tip').hidden = true;
   ui.toastT = ui.tool ? 1e9 : 0;
@@ -96,7 +98,7 @@ function takeStep(step) {
     goLook(host.cx, host.cz, 24);
     return pick({ kind: 'build', o: host });
   }
-  if (kind !== 'build') {
+  if (kind !== 'build' && kind !== 'scout') {
     const [x, z] = what.split(',').map(Number);
     goLook(x, z, 30);
   }

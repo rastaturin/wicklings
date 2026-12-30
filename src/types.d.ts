@@ -48,6 +48,15 @@ interface Recipe {
   text: string;
 }
 
+/** One of two ways to settle a find */
+interface FindChoice {
+  name: string;
+  text: string;
+  cost?: Goods;
+  gives?: Goods;
+  coins?: number;
+}
+
 interface BuildingType {
   name: string;
   /** width and depth of the plot, in cells */
@@ -140,6 +149,12 @@ interface Building extends Site {
   deep?: number;
   /** a pump has opened the second layer */
   layer?: boolean;
+
+  /* finds, see data/finds.js */
+  /** somebody has seen it */
+  found?: boolean;
+  /** which of the two the player chose */
+  choice?: number;
   /** no pick is good enough for what is left */
   lack?: boolean;
 }
@@ -209,6 +224,7 @@ interface Task {
   idle?: boolean;
   /** picking up wood or stones; one person at a time does that */
   gathers?: boolean;
+  scouts?: boolean;
   craft?: Building;
 }
 
@@ -332,6 +348,13 @@ interface State {
   /** goods that have ever been in the village */
   made: Record<string, number>;
   coins: number;
+  /** the seed of the land, or null for the valley of version 4 */
+  valley: number | null;
+  /** kinds of ground that somebody has seen */
+  known: Record<string, number>;
+  /** scouts sent out, and finds settled */
+  scouted: number;
+  settled: number;
   /** price of each good against its usual price; 1 when absent */
   market: Record<string, number>;
   /** the barge: seconds until it comes, seconds it still stays, what it did last time */
@@ -364,6 +387,13 @@ interface SavedGame extends Pick<State, 'age' | 'won' | 'made' | 'coins' | 'mark
   clock: number;
   /** since 4.1 */
   rng?: number;
+  /** these since the valley differs from game to game */
+  valley?: number | null;
+  known?: Record<string, number>;
+  scouted?: number;
+  settled?: number;
+  /** runs of cells, see packSeen() */
+  seen?: number[];
   /** what people had in their hands */
   carried: Goods;
   /** the land where it is not as it was: cell, value, cell, value */
@@ -385,7 +415,7 @@ interface SavedBuilding
       'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'queue' | 'auto' | 'orders' | 'crop' | 'deep'
     >,
     // making and ordered since 4.2; the others only quarries have
-    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full' | 'layer'>> {
+    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full' | 'layer' | 'found' | 'choice'>> {
   prog: number;
 }
 
@@ -421,7 +451,7 @@ type OldPerson = { name: string } & Partial<
 interface WayStep {
   key: string;
   /** build a building, fit an add-on, put up one more building to fit it on, dig for a good, draw a trail, order a good */
-  kind: 'build' | 'fit' | 'host' | 'mine' | 'trail' | 'order';
+  kind: 'build' | 'fit' | 'host' | 'mine' | 'trail' | 'order' | 'scout';
   /** the building, the add-on, or the good */
   id: string;
   /** now: the player can do it. later: something comes first. going: ordered or planned already */

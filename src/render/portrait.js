@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
+import { withoutFog } from './air.js';
 import { TILT } from './camera.js';
 import { view } from './view.js';
 import { renderer } from './renderer.js';
@@ -34,7 +35,7 @@ export function portrait(o, h, mid, w = 156, ht = 156, tilt = TILT, turn = Math.
   booth.add(g);
   renderer.shadowMap.enabled = false;
   renderer.toneMappingExposure = 1.05;
-  renderer.render(booth, portraitCamera);
+  withoutFog(() => renderer.render(booth, portraitCamera));
   const u = canvas.toDataURL();
   booth.remove(g);
   renderer.shadowMap.enabled = true;

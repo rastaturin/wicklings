@@ -7,6 +7,7 @@ import { forgetOldJobs, staffWorkplaces } from './hiring.js';
 import { wearHat } from './jobs.js';
 import { planMissingParts } from './missing-parts.js';
 import { welcomeNewcomer } from './newcomers.js';
+import { lookAround } from './scouting.js';
 import { state } from './state.js';
 import { inStore, sumOf, turnSlice } from './stock.js';
 
@@ -50,6 +51,7 @@ function updateSlowly() {
   staffWorkplaces();
   removeEmptyPiles();
   welcomeNewcomer();
+  lookAround();
   forgetOldJobs();
   for (const person of state.folk) {
     wearHat(person);

@@ -15,6 +15,7 @@ import {
   turned,
 } from './building-parts.js';
 import { ADDON_TALL, addonPlans } from './addons.js';
+import { FIND_TALL, findPlans } from './find-plans.js';
 import { HOME_VARIANTS, dormer, homePlans } from './home-plans.js';
 import { Kit } from './kit.js';
 import { door, farWindows, peephole, win } from './openings.js';
@@ -162,6 +163,7 @@ const PLANS = {
   ...homePlans,
   ...workshopPlans,
   ...addonPlans,
+  ...findPlans,
   hearth: villageHall,
   mine: quarry,
   farm(k) {
@@ -282,6 +284,7 @@ export const TALL = {
   pile: 1,
   lantern: 12,
   ...ADDON_TALL,
+  ...FIND_TALL,
 };
 
 /** Which of its looks a building has. It goes by the place, so that it stays the same in a saved game. */

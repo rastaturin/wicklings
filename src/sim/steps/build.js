@@ -4,6 +4,7 @@ import { effectRandom, puff } from '../effects.js';
 import { emit } from '../events.js';
 import { learn, speedAt } from '../folk.js';
 import { faceToward } from '../movement.js';
+import { seeAround } from '../scouting.js';
 import { state } from '../state.js';
 import { recordFlow } from '../stock.js';
 import { deepenQuarry, openSecondLayer } from '../veins.js';
@@ -42,6 +43,7 @@ export function buildOn(person, site, dt) {
 function finishBuilding(building) {
   building.progress = 1;
   building.done = true;
+  seeAround(building);
   for (const good in building.need) recordFlow(good, -building.need[good]);
   building.stock = {};
   building.reserved = {};

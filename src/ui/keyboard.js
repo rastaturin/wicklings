@@ -15,7 +15,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'e') ui.spinTo += Math.PI / 2;
   if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') $('#pause').click();
   const n = +e.key;
-  if (n >= 1 && n <= 8) {
+  if (n >= 1 && n <= 9) {
     const b = $('#tools').querySelectorAll('button')[n - 1];
     b && b.click();
   }

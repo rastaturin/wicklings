@@ -10,6 +10,7 @@ import {
   terrain,
   wear,
 } from '../world/grid.js';
+import { packSeen, unpackSeen } from '../world/fog.js';
 import { CELL_COUNT } from '../world/map.js';
 import { addBuilding } from './buildings.js';
 import { addFolk } from './folk.js';
@@ -44,9 +45,14 @@ export function makeSave() {
   /** @type {Goods} */
   const carried = {};
   for (const person of state.folk) if (person.carry) add(carried, person.carry, person.carryCount);
-  const { rng, age, won, made, coins, market, flow, boat } = state;
+  const { valley, known, scouted, settled, rng, age, won, made, coins, market, flow, boat } = state;
   return {
     v: 4,
+    valley,
+    known,
+    scouted,
+    settled,
+    seen: valley === null ? undefined : packSeen(),
     rng,
     age,
     clock: NOON, // it is always day; versions before 4.3 need a time
@@ -76,7 +82,7 @@ const round = (n) => Math.round(n * 100) / 100;
 function saveBuilding(building) {
   const { type, c, r, y, stock, progress, done, want, queue, auto, orders, crop } = building,
     { making, ordered } = building,
-    { left, deep, veins, full, layer } = building;
+    { left, deep, veins, full, layer, found, choice } = building;
   return {
     type,
     c,
@@ -97,6 +103,8 @@ function saveBuilding(building) {
     veins,
     full,
     layer,
+    found,
+    choice,
   };
 }
 
@@ -138,9 +146,11 @@ function loadFolk({ c, r, name, job, rest: _, ...others }) {
  */
 export function loadSave(save) {
   if (save.builds[0]?.type !== 'hearth' || !save.folk.length) throw new Error('No village in this save');
-  newWorld(save.rng ?? freshSeed()); // games saved before version 4.1 have no seed
-  const { age, won, made, coins, market, flow, boat } = save;
-  Object.assign(state, { age, won, made, coins, market, flow, boat });
+  newWorld(save.rng ?? freshSeed(), save.valley ?? null); // games saved before version 4.1 have no seed
+  const { age, won, made, coins, market, flow, boat, known = {}, scouted = 0, settled = 0 } = save;
+  Object.assign(state, { age, won, made, coins, market, flow, boat, known, scouted, settled });
+  if (save.seen) unpackSeen(save.seen);
+  if (save.rng !== undefined) state.rng = save.rng; // hiding the finds has moved it on
   state.sliced = Math.floor(age / (DAY / 10));
   loadLand(save);
   state.buildings = [];

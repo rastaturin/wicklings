@@ -146,6 +146,35 @@ toolPic.trail = (() => {
   return portrait(G, 5, 0.4, 186, 156);
 })();
 
+toolPic.scout = picture(186, 156, (g) => {
+  // a spyglass over a bank of fog
+  g.save();
+  g.translate(92, 66);
+  g.rotate(-0.45);
+  for (const [x, w, h, colour] of [
+    [-62, 40, 22, '#8a5f33'],
+    [-24, 42, 30, '#a87641'],
+    [16, 46, 40, '#c08a4c'],
+  ]) {
+    g.fillStyle = String(colour);
+    g.fillRect(+x, -h / 2, +w, +h);
+    g.fillStyle = '#e8c877';
+    g.fillRect(+x + +w - 7, -h / 2 - 2, 8, +h + 4);
+  }
+  g.restore();
+  g.fillStyle = 'rgba(214,224,222,.92)';
+  for (const [x, y, r] of [
+    [40, 126, 20],
+    [70, 118, 26],
+    [104, 122, 24],
+    [138, 126, 20],
+  ]) {
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fill();
+  }
+});
+
 toolPic.craft = picture(186, 156, (g) => {
   g.save();
   g.translate(78, 84);

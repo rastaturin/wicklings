@@ -1197,3 +1197,36 @@ h3 .btn {
   font-style: normal;
   font-weight: 700;
 }
+
+/* ---------- finds ---------- */
+.choice {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(243, 210, 138, 0.55);
+  border-radius: 8px;
+  background: rgba(243, 210, 138, 0.1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choice:hover:not(:disabled) {
+  background: rgba(243, 210, 138, 0.24);
+}
+.choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.choice b,
+.choice small,
+.choice span {
+  display: block;
+}
+.choice img {
+  width: 24px;
+  height: 24px;
+  margin: 0 2px 0 6px;
+  vertical-align: middle;
+}

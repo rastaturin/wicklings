@@ -1,6 +1,7 @@
 import { state } from '../sim/state.js';
 import { hash } from '../util/math.js';
 import { CELL_COUNT, ix, inside } from '../world/map.js';
+import { FIND_TYPES } from '../data/finds.js';
 import { BUILDINGS } from '../data/buildings.js';
 
 /* ---------- the earth under and around buildings, trodden bare so that they do not look set down on a lawn ---------- */
@@ -9,7 +10,7 @@ import { BUILDINGS } from '../data/buildings.js';
 export const footing = new Float32Array(CELL_COUNT);
 
 // fields and gardens bring their own earth, and these stand in the grass
-const NONE = ['field', 'farm', 'pile', 'lamp', 'chest'];
+const NONE = ['field', 'farm', 'pile', 'lamp', 'chest', ...Object.keys(FIND_TYPES)];
 
 /** Lays the earth anew for the buildings that stand now, and says which cells changed */
 export function layFootings() {

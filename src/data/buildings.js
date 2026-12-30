@@ -1,5 +1,8 @@
+import { FIND_TYPES } from './finds.js';
+
 /** @type {Record<string, BuildingType>} */
 export const BUILDINGS = {
+  ...FIND_TYPES,
   hearth: {
     name: 'Hearth',
     w: 7,
@@ -267,4 +270,4 @@ export const ADDONS = Object.keys(BUILDINGS).filter((type) => BUILDINGS[type].fi
 
 /** @type {Record<string, number>} */
 export const openAir = { mine: 1, farm: 1, field: 1, pile: 1, chest: 1, lamp: 1 };
-for (const type of ADDONS) openAir[type] = 1; // people walk through these
+for (const type of [...ADDONS, ...Object.keys(FIND_TYPES)]) openAir[type] = 1; // people walk through these

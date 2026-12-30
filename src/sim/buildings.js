@@ -12,6 +12,7 @@ import {
   terrain,
   topOf,
 } from '../world/grid.js';
+import { isSeen } from '../world/fog.js';
 import { inside, ix } from '../world/map.js';
 import { addonOf, whyNotFit } from './addons.js';
 import { puff } from './effects.js';
@@ -83,9 +84,21 @@ export function addBuilding(type, c, r, done) {
  */
 export function canBuild(type, x, z) {
   // (x, z) is the middle of the plot; the door is on its south side
+  const c = Math.floor(x),
+    r = Math.floor(z + BUILDINGS[type].d / 2 + 0.01),
+    place = checkPlot(type, c, r);
+  return inside(c, r) && !isSeen(c, r)
+    ? { ...place, note: '', error: 'Nobody has been there. Send a scout first' }
+    : place;
+}
+
+/** Why something cannot stand here, or ''. The fog does not matter.
+ * @type {(type: string, c: number, r: number) => string} */
+export const fitsHere = (type, c, r) => checkPlot(type, c, r).error;
+
+/** @type {(type: string, c: number, r: number) => Placement} */
+function checkPlot(type, c, r) {
   const spec = BUILDINGS[type],
-    c = Math.floor(x),
-    r = Math.floor(z + spec.d / 2 + 0.01),
     p = { c, r, x: c + 0.5, z: r + 0.5 },
     bad = (/** @type {string} */ error) => ({ ...p, y: inside(c, r) ? topOf(ix(c, r)) : 5, error });
   if (!inside(c - spec.w, r - spec.d) || !inside(c + spec.w, r + 1)) return bad('Too close to the edge');

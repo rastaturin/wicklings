@@ -3,7 +3,7 @@ import { holdCamera, pan, toLand, zoom } from '../render/camera.js';
 import { cam, view } from '../render/view.js';
 import { canvas } from '../render/screen.js';
 import { canBuild } from '../sim/buildings.js';
-import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding } from '../sim/commands.js';
+import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding, sendScout } from '../sim/commands.js';
 import { isHome } from '../sim/geometry.js';
 import { hearth } from '../sim/state.js';
 import { clamp } from '../util/math.js';
@@ -101,6 +101,7 @@ function pointerUp(e) {
   if (e.type === 'pointercancel') ui.plan = null;
   else if (was.pan && was.far) return;
   else if (ui.tool === 'trail') placeTrail(ui.plan);
+  else if (ui.tool === 'scout') scoutAt(toLand(e.clientX, e.clientY));
   else if (ui.tool) {
     aimAt(e.clientX, e.clientY);
     place(ui.tool, ui.ghost);
@@ -114,6 +115,18 @@ function placeTrail(plan) {
   const trail = addTrail(plan);
   dropTool();
   say('Trail planned. ' + trailNeeds(plan), () => cancelTrail(trail));
+  ping(440, 0.15);
+}
+
+function scoutAt({ x, z }) {
+  const sent = sendScout(x, z);
+  if (!sent) return keepSaying('Everybody has their hands full. Try again in a moment');
+  dropTool();
+  say(
+    sent.short > 6
+      ? `${sent.person.name} goes as near as they can. A trail would lead further`
+      : `${sent.person.name} goes to have a look`,
+  );
   ping(440, 0.15);
 }
 

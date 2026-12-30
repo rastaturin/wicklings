@@ -1,7 +1,7 @@
 import { campfire } from '../sim/needs.js';
 import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
-import { AIR } from './air.js';
+import { AIR, rollFog } from './air.js';
 import { sailBarge } from './barge.js';
 import { bodies } from './bodies.js';
 import { syncBuilds } from './building-sync.js';
@@ -40,6 +40,7 @@ function watched() {
 export function render(dt, tool, ghost) {
   AIR.uTime.value = calm ? 0 : view.time;
   aimEye();
+  rollFog();
   syncLand();
   lightDay();
   syncBuilds(dt);

@@ -13,14 +13,24 @@ const GROUND = {
   clay: 'on red ground',
   coal: 'on black ground',
   sand: 'on the beach',
-  ore: 'on rusty ground across the river',
+  ore: 'on rusty ground',
   glow: 'in the crystal hollow',
 };
 
 const TRAILS = {
-  ore: 'Bridge the river with a trail',
+  ore: 'Draw a trail to the iron ore',
   glow: 'Cut a trail into the crystal hollow',
   lantern: 'Draw a trail up the cliff to the lantern',
+};
+
+const SOUGHT = {
+  stone: 'limestone',
+  clay: 'clay',
+  coal: 'coal',
+  sand: 'a beach in the south',
+  ore: 'iron ore across the river',
+  glow: 'the crystal hollow across the river',
+  lantern: 'the Old Lantern on the northern cliff',
 };
 
 const article = (name) => (/^[AEIOU]/.test(name) ? 'an ' : 'a ') + lower(name);
@@ -36,6 +46,7 @@ export function stepTitle({ kind, id, river }) {
     return `Build another ${lower(BUILDINGS[id].name)}${river ? ' on the river bank' : ''}`;
   if (kind === 'fit') return `Add ${withArticle(id)} to a ${lower(BUILDINGS[BUILDINGS[id].fits].name)}`;
   if (kind === 'mine') return `Build a quarry ${GROUND[id]}`;
+  if (kind === 'scout') return `Scout for ${SOUGHT[id]}`;
   if (kind === 'trail') return TRAILS[id] || 'Draw a trail to it';
   return `Order ${id === 'lens' ? 'the great lens' : lower(GOODS[id])}`;
 }
@@ -45,8 +56,8 @@ const pictureOf = ({ kind, id }) =>
     ? goodPic[id]
     : kind === 'mine'
       ? toolPic.mine
-      : kind === 'trail'
-        ? toolPic.trail
+      : kind === 'trail' || kind === 'scout'
+        ? toolPic[kind]
         : toolPic[id];
 
 /** The name of what a way leads to */
@@ -62,6 +73,7 @@ function buttonOf(step) {
   if (kind === 'order') return `<button class="btn go" data-do="order:${id}">Order it</button>`;
   if (kind === 'fit') return `<button class="btn go" data-do="host:${host}">Choose it</button>`;
   if (kind === 'trail') return `<button class="btn go" data-do="trail:${at.x},${at.z}">Draw it</button>`;
+  if (kind === 'scout') return '<button class="btn go" data-do="scout">Send a scout</button>';
   if (kind === 'mine') return `<button class="btn go" data-do="mine:${at.x},${at.z}">Place it</button>`;
   return `<button class="btn go" data-do="build:${id}">Place it</button>`;
 }

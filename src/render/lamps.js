@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { campfire } from '../sim/needs.js';
 import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
+import { isSeen } from '../world/fog.js';
 import { HOLLOW } from '../world/shape.js';
 import { buildingPlan, variantOf } from './building-plans.js';
 import { sees } from './camera.js';
@@ -37,7 +38,8 @@ export function lightLamps() {
     if (building.type === 'lantern' && state.won)
       L.push([building.cx, building.y + 9, building.cz + 1, 160, '#ffcf80']);
   }
-  if (sees(HOLLOW.c, 5, HOLLOW.r, 9)) L.push([HOLLOW.c, 6.5, HOLLOW.r, 9, '#62d6c4']);
+  if (isSeen(HOLLOW.c, HOLLOW.r) && sees(HOLLOW.c, 5, HOLLOW.r, 9))
+    L.push([HOLLOW.c, 6.5, HOLLOW.r, 9, '#62d6c4']);
   L.sort(
     (a, b) =>
       Math.hypot(a[0] - cam.x, a[2] - cam.z) -

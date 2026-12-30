@@ -1,7 +1,11 @@
 import { BUILDINGS } from '../data/buildings.js';
+import { CHOICES } from '../data/finds.js';
+import { TRADES } from '../data/people.js';
 import { GOODS, PICK } from '../data/goods.js';
 import { RECIPES } from '../data/recipes.js';
 import { addonOf, addonsFor, whyNotFit } from '../sim/addons.js';
+import { isFind, lacksFor, tradeAt } from '../sim/finds.js';
+import { isHome } from '../sim/geometry.js';
 import { craftList } from '../sim/craft-list.js';
 import { takesOrders } from '../sim/crafting.js';
 import { crewOf } from '../sim/jobs.js';
@@ -27,6 +31,7 @@ export const buildingHTML = (building, choosing) =>
     heading(building),
     building.done ? production(building) : materials(building),
     building.done ? machine(building) : '',
+    isFind(building) ? choices(building) : '',
     building.left ? ground(building) : '',
     residents(building),
     building.type === 'hearth' ? larder() : '',
@@ -108,6 +113,27 @@ function veinHTML(vein, left) {
     name = veinName(vein);
   return `<button class="vein" data-good="${good}"><img src="${goodPic[good]}" alt=""><span>${name[0].toUpperCase() + name.slice(1)}, ${tier ? PICK[tier].n : 'by hand'}</span><b>${left}</b></button>`;
 }
+
+/* ---------- finds ---------- */
+
+function choices(find) {
+  const known = find.type === 'camp' ? `<p>They know ${TRADES[tradeAt(find)].toLowerCase()} well.</p>` : '',
+    far = isHome(find) ? '' : '<p><strong>There is no way there yet. Draw a trail.</strong></p>';
+  if (find.choice !== undefined)
+    return `${known}<p><b>${CHOICES[find.type][find.choice].name}.</b> ${far ? 'Somebody goes as soon as there is a way.' : 'Somebody is on the way.'}</p>${far}`;
+  return `${known}<h3>Choose one. The other is lost.</h3>${CHOICES[find.type].map(choiceHTML).join('')}${far}`;
+}
+
+function choiceHTML({ name, text, cost, gives, coins }, i) {
+  const no = lacksFor(cost).length > 0;
+  return `<button class="choice" data-choose="${i}" ${no ? 'disabled' : ''}><b>${name}</b><small>${text}</small>${gives ? `<span>Gives ${chipsOf(gives)}${coins ? ` and ${coins} coins` : ''}</span>` : ''}${cost ? `<span>Needs ${chipsOf(cost)}${no ? ', and there is not enough yet' : ''}</span>` : ''}</button>`;
+}
+
+/** Goods inside a button, so they are no buttons themselves */
+const chipsOf = (goods) =>
+  Object.keys(goods)
+    .map((good) => `<img src="${goodPic[good]}" alt="">${goods[good]} ${GOODS[good].toLowerCase()}`)
+    .join(' ');
 
 /* ---------- homes ---------- */
 

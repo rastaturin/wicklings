@@ -5,6 +5,7 @@ import { TALL } from '../render/building-plans.js';
 import { _v, toScreen, viewDirection, zoom } from '../render/camera.js';
 import { view } from '../render/view.js';
 import { camera } from '../render/scene.js';
+import { isSeen } from '../world/fog.js';
 import { state } from '../sim/state.js';
 
 /** The nearest person on the screen, with some room for a finger */
@@ -33,6 +34,7 @@ export function buildingAt(x, y) {
   let best = null,
     nearest = 1e9;
   for (const building of state.buildings) {
+    if (!isSeen(building.c, building.r)) continue;
     if (BUILDINGS[building.type].fits) continue; // a tap on a machine means its host
     const far = distanceToBox(eye, ray, boxOf(building));
     if (far >= nearest) continue;

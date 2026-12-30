@@ -3,6 +3,7 @@ import { canStand } from '../world/grid.js';
 import { isSupplied } from './buildings.js';
 import { puff } from './effects.js';
 import { emit } from './events.js';
+import { settleFind } from './finds.js';
 import { canReach } from './geometry.js';
 import { hearth, state } from './state.js';
 import { add, available } from './stock.js';
@@ -17,7 +18,8 @@ const HAMMER_LASTS = 8; // buildings
  * @param {Folk} person
  * @returns {boolean}
  */
-export const findLabour = (person) => openChest(person) || makeTrail(person) || build(person);
+export const findLabour = (person) =>
+  openChest(person) || settleFind(person) || makeTrail(person) || build(person);
 
 /** @type {(person: Folk) => boolean} */
 function openChest(person) {

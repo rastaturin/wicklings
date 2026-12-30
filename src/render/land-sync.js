@@ -1,6 +1,8 @@
 import { clamp } from '../util/math.js';
 import { reshaped, terrain } from '../world/grid.js';
 import { MAP_DEPTH, MAP_WIDTH } from '../world/map.js';
+import { growCrystals } from './crystals.js';
+import { fillRiver } from './water.js';
 import { spans } from './bridges.js';
 import { layFootings } from './footings.js';
 import { view } from './view.js';
@@ -15,7 +17,14 @@ let spanMesh = null;
 let herbAt = -9;
 export const shownB = new Map();
 
+let laidAt = -1;
+
 export function syncLand() {
+  if (laidAt !== terrain.laid) {
+    laidAt = terrain.laid;
+    fillRiver();
+    growCrystals();
+  }
   const relaid = shapedAt === terrain.shaped ? [] : layFootings();
   if (reshaped.length || relaid.length) {
     const hit = new Set();

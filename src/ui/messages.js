@@ -1,8 +1,9 @@
+import { BUILDINGS } from '../data/buildings.js';
 import { goLook } from '../render/camera.js';
 import { emit, on } from '../sim/events.js';
 import { state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
-import { ui } from './ui-state.js';
+import { changed, ui } from './ui-state.js';
 
 /* ---------- messages ---------- */
 export function say(m, act) {
@@ -37,6 +38,16 @@ export function fadeMessage(dt) {
 
 on('say', (m) => {
   if (!ui.tool) say(m);
+});
+
+// The player sees what was found, unless they are busy with something else
+on('find', (building) => {
+  emit('sound', 'win');
+  say(`Found: ${BUILDINGS[building.type].name.toLowerCase()}`);
+  if (ui.tool || ui.picked || ui.page) return;
+  goLook(building.cx, building.cz, 24);
+  ui.picked = { kind: 'build', o: building };
+  changed();
 });
 
 on('win', () => {
