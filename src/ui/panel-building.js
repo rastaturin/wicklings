@@ -18,6 +18,7 @@ import { flowPerDay, mealsInStore } from '../sim/stock.js';
 import { veinGood, veinName, veinTier } from '../sim/veins.js';
 import { chips } from './chips.js';
 import { jobLine, skillAt } from './job-cards.js';
+import { wantsHTML } from './people.js';
 import { makingHTML } from './making.js';
 import { facePic, goodPic, toolPic } from './pictures.js';
 import { requiresHTML } from './requires.js';
@@ -136,7 +137,7 @@ function residents(building) {
   return `<p>${here} of ${homes} places taken.</p>`;
 }
 
-const larder = () => `<p>Food for ${(mealsInStore() / state.folk.length).toFixed(1)} days.</p>`;
+const larder = () => `${wantsHTML()}<p>Food for ${(mealsInStore() / state.folk.length).toFixed(1)} days.</p>`;
 
 /* ---------- where things are made or traded ---------- */
 

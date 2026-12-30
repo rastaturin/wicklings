@@ -11,6 +11,7 @@ import { welcomeNewcomer } from './newcomers.js';
 import { lookAround } from './scouting.js';
 import { state } from './state.js';
 import { inStore, sumOf, turnSlice } from './stock.js';
+import { supplyWants } from './wants.js';
 import { updateWorldBeyond } from './world.js';
 
 /** The game always moves on by this many seconds, whatever the screen does */
@@ -57,6 +58,7 @@ function updateSlowly() {
   lookAround();
   inviteGuest();
   updateWorldBeyond();
+  supplyWants();
   forgetOldJobs();
   for (const person of state.folk) {
     wearHat(person);

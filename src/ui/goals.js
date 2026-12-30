@@ -1,6 +1,6 @@
 import { GOODS } from '../data/goods.js';
 import { goLook } from '../render/camera.js';
-import { GOALS } from '../sim/goals.js';
+import { goals } from '../sim/goals.js';
 import { pick } from './navigate.js';
 import { onChange } from './ui-state.js';
 import { state } from '../sim/state.js';
@@ -11,10 +11,10 @@ let goal = 0;
 onChange(showGoal);
 
 export function showGoal() {
-  const g = GOALS.find((g) => !g.ok());
+  const g = goals().find((g) => !g.ok());
   $('#goal').hidden = !g;
   if (!g) return;
-  goal = GOALS.indexOf(g);
+  goal = goals().indexOf(g);
   let d = g.d;
   if (!d) {
     const building = state.buildings.find((other) => other.type === 'lantern');
@@ -27,12 +27,15 @@ export function showGoal() {
   }
   setText($('#goal b'), g.t);
   setText($('#goal small'), d);
-  const h = GOALS.map((g) => `<i class="${g.ok() ? 'on' : ''}"></i>`).join('');
+  const h = goals()
+    .map((g) => `<i class="${g.ok() ? 'on' : ''}"></i>`)
+    .join('');
   if ($('#dots').innerHTML !== h) $('#dots').innerHTML = h;
 }
 
 $('#goal').onclick = () => {
-  const [x, y] = GOALS[goal].at();
+  showGoal();
+  const [x, y] = goals()[goal].at();
   goLook(x, y, 24);
-  if (!GOALS[goal].d) pick({ kind: 'build', o: state.buildings.find((other) => other.type === 'lantern') });
+  if (!goals()[goal].d) pick({ kind: 'build', o: state.buildings.find((other) => other.type === 'lantern') });
 };

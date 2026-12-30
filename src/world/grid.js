@@ -1,4 +1,4 @@
-import { SAND } from '../data/materials.js';
+import { GRANITE, MATERIALS, SAND, SOIL } from '../data/materials.js';
 import { clamp, lerp } from '../util/math.js';
 import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, inside, ix } from './map.js';
 import { SITES, layOut, originalLand, river } from './shape.js';
@@ -10,6 +10,7 @@ export const terrain = {
   laid: 0,
   /** @type {number | null | undefined} */
   seed: undefined,
+  without: '',
 };
 
 export const ground = new Float32Array(CELL_COUNT);
@@ -29,19 +30,23 @@ layLand(null);
 /**
  * Lays down the land of another valley, as it was before anybody dug
  * @param {number | null} seed null for the valley of version 4
+ * @param {string[]} [without] goods that cannot be dug here
  */
-export function layLand(seed) {
-  if (terrain.seed === seed) return;
+export function layLand(seed, without = []) {
+  const key = without.join();
+  if (terrain.seed === seed && terrain.without === key) return;
   terrain.seed = seed;
+  terrain.without = key;
   terrain.laid++;
   layOut(seed);
   for (let r = 0; r < MAP_DEPTH; r++)
     for (let c = 0; c < MAP_WIDTH; c++) {
       const [y, m] = originalLand(c, r);
       originalGround[ix(c, r)] = y;
-      mat[ix(c, r)] = m;
+      mat[ix(c, r)] = m !== GRANITE && without.includes(MATERIALS[m].gives || '') ? SOIL : m;
     }
   if (seed !== null) SITES.sand = [bestSand()];
+  for (const good of without) if (SITES[good]) SITES[good] = [];
 }
 
 /** Where a quarry finds the most sand on the near bank */

@@ -4,6 +4,7 @@ import { inside, ix } from '../world/map.js';
 import { HOLLOW } from '../world/shape.js';
 import { fitted } from './addons.js';
 import { plot } from './plot.js';
+import { isMissingHere } from './realm.js';
 import { add } from './stock.js';
 
 // What a quarry standing here could bring up: material -> share
@@ -27,6 +28,7 @@ export function deposits(c, r) {
     for (const good in n) n[good] *= 0.15;
     n.glow = 50;
   }
+  for (const vein in n) if (isMissingHere(veinGood(vein))) delete n[vein];
   return n;
 }
 

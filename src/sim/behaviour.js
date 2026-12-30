@@ -39,7 +39,7 @@ function cheer(person) {
  * @param {number} dt
  */
 export function updateFolk(person, dt) {
-  person.food = Math.max(0, person.food - (dt / DAY) * (state.world.lore.stew ? 0.67 : 1));
+  person.food = Math.max(0, person.food - (dt / DAY) * (state.realm.lore.stew ? 0.67 : 1));
   person.moving = 0;
   person.love = Math.max(0, person.love - dt);
   if (!person.next && !canStand(person.c, person.r)) stepAside(person);

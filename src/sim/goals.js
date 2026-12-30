@@ -4,6 +4,7 @@ import { isFind } from './finds.js';
 import { isHome } from './geometry.js';
 import { hasSeen } from './scouting.js';
 import { hearth, state } from './state.js';
+import { shipments } from './realm.js';
 import { isOpen } from './world.js';
 import { totalOf } from './stock.js';
 
@@ -27,7 +28,10 @@ const reaches = (/** @type {string} */ good) => SITES[good].some(({ x, z }) => i
 
 const roadsOpen = () => Object.keys(state.world.places).length;
 
-export const GOALS = [
+/** The goals of this valley: the first one teaches the game, the others are about living apart and together */
+export const goals = () => (state.realm.at ? LATER : FIRST);
+
+const FIRST = [
   {
     t: 'Bring in wood',
     d: 'Place a woodcutter by the trees. Your folk wait at the fire until you need them.',
@@ -136,7 +140,42 @@ export const GOALS = [
   { t: 'Light the Old Lantern', d: '', ok: () => !!state.won, at: () => [LANTERN.c, LANTERN.r] },
   {
     t: 'Cross the last pass',
-    d: 'Behind the farthest places lies another valley. What you have learned goes with you.',
+    d: 'Two valleys lie behind it, and each lacks something. This one lives on, and sends what is missing.',
+    ok: () => isOpen('next'),
+    at: () => home(),
+  },
+];
+
+/** @type {typeof FIRST} */
+const LATER = [
+  {
+    t: 'Let your valleys help',
+    d: 'Something is missing here. Tap World and choose what each other valley sends with its wagons.',
+    ok: () => shipments().length > 0 && state.age > 30,
+    at: () => home(),
+  },
+  {
+    t: 'Get a kiln going',
+    d: 'It needs stone and clay. Whatever this valley does not have comes by wagon.',
+    ok: () => hasBuilding('kiln'),
+    at: () => home(),
+  },
+  {
+    t: 'Grow to ten people',
+    d: 'Build homes. From eight people on they want furniture too, or nobody else moves in.',
+    ok: () => state.folk.length >= 10,
+    at: () => home(),
+  },
+  {
+    t: 'Grow to fifteen people',
+    d: 'Now they want glass and roof tiles. Make them here, or go back and let another valley make more.',
+    ok: () => state.folk.length >= 15,
+    at: () => home(),
+  },
+  { t: 'Light the Old Lantern', d: '', ok: () => !!state.won, at: () => [LANTERN.c, LANTERN.r] },
+  {
+    t: 'Cross the last pass',
+    d: 'The next valley needs you, and it will need this one.',
     ok: () => isOpen('next'),
     at: () => home(),
   },

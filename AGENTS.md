@@ -75,6 +75,7 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 | The valley, new in every game               | `src/world/shape.js`, `src/sim/good-valley.js`                                        |
 | The fog and the signs in it                 | `src/world/fog.js`, `src/sim/scouting.js`, `src/sim/signs-in-fog.js`                  |
 | Roads and places beyond the mountains       | `src/data/world.js`, `src/sim/world.js`, `src/ui/world-page.js`                       |
+| Several valleys, and what each lacks        | `src/data/valleys.js`, `src/sim/realm.js`; `src/sim/wants.js` for what people want    |
 | Guests, and what any choice does            | `src/data/guests.js`, `src/sim/guests.js`, `src/sim/deals.js`                         |
 | Finds and their two choices                 | `src/data/finds.js`, `src/sim/finds.js`, `src/render/find-plans.js`                   |
 | What is missing right now for something     | `src/sim/requirements.js`, shown by `src/ui/requires.js`                              |

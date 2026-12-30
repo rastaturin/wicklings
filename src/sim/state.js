@@ -18,6 +18,8 @@ export const state = {
   valley: null,
   known: {},
   guest: null,
+  lacks: [],
+  realm: { valleys: [], at: 0, lore: {} },
   world: /** @type {any} */ (null), // see freshWorld() in sim/world.js
   settled: 0,
   market: {},

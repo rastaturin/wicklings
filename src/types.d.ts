@@ -67,8 +67,8 @@ interface FindChoice {
   later?: Goods;
   /** ground that the fog lifts from */
   shows?: string;
-  /** leaves for the next valley */
-  move?: boolean;
+  /** leads to a valley that lacks these */
+  found?: string[];
 }
 
 interface BuildingType {
@@ -340,10 +340,10 @@ interface Particle {
 interface WorldState {
   /** places with a road, and what was chosen there */
   places: Record<string, { choice: number | null }>;
-  /** what has been learned, see LORE. It moves on to the next valley. */
-  lore: Record<string, number>;
-  /** the how manyth valley this is */
-  nth: number;
+  /** until what age people have what they want */
+  supplied: Record<string, number>;
+  /** only in saves from before there were several valleys */
+  lore?: Record<string, number>;
   guest: { kind: string; n: number; here: boolean; leaving: boolean } | null;
   nextGuest: number;
   /** kinds of guests that have come already */
@@ -357,6 +357,29 @@ interface WorldState {
   half: boolean;
   /** how many times the usual deliveries */
   more: number;
+}
+
+/** All valleys of a game */
+interface Realm {
+  valleys: Valley[];
+  /** the one that is played */
+  at: number;
+  /** what has been learned, see LORE. It counts in every valley. */
+  lore: Record<string, number>;
+}
+
+interface Valley {
+  name: string;
+  /** keys of LACKS */
+  lacks: string[];
+  /** the good that it sends with each wagon */
+  sends: string | null;
+  /** how much of each good it could send */
+  makes: Goods;
+  /** the valley as it was left; null for the one that is played */
+  save: SavedGame | null;
+  lit: boolean;
+  people: number;
 }
 
 interface WorldPlace {
@@ -393,6 +416,9 @@ interface FogSign {
 }
 
 interface State {
+  realm: Realm;
+  /** what this valley does without, keys of LACKS */
+  lacks: string[];
   world: WorldState;
   guest: Folk | null;
   folk: Folk[];
@@ -455,6 +481,7 @@ interface SavedGame extends Pick<State, 'age' | 'won' | 'made' | 'coins' | 'mark
   valley?: number | null;
   known?: Record<string, number>;
   world?: WorldState;
+  realm?: Realm;
   settled?: number;
   /** runs of cells, see packSeen() */
   seen?: number[];
@@ -515,7 +542,7 @@ type OldPerson = { name: string } & Partial<
 
 /** Something that has to be there first, see sim/requirements.js */
 interface Requirement {
-  /** a building, an add-on, or 'fog' when nobody has seen where to dig */
+  /** a building, an add-on, 'fog' when nobody has seen where to dig, or 'valley' when the land has none */
   type: string;
   /** what a quarry has to dig up */
   dig?: string;

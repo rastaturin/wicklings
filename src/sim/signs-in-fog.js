@@ -29,7 +29,7 @@ export function signsInFog() {
   for (const { type, c, r, cx, cz, found } of state.buildings)
     if (type in FIND_TYPES && !found && !isSeen(c, r)) list.push(signAt(type, cx, cz));
   for (const good of ['ore', 'glow'])
-    if (!hasSeen(good)) list.push(signAt(good, SITES[good][0].x, SITES[good][0].z));
+    if (SITES[good].length && !hasSeen(good)) list.push(signAt(good, SITES[good][0].x, SITES[good][0].z));
   if (!hasSeen('lantern')) list.push(signAt('lantern', LANTERN.c, LANTERN.r));
   return list;
 }

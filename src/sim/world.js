@@ -1,4 +1,6 @@
 // The lands beyond the mountains: roads that the village rebuilds, and what it agrees on with the people there
+import { GOODS } from '../data/goods.js';
+import { LACKS } from '../data/valleys.js';
 import { LINKS, PLACES, ROADS, SPOTS } from '../data/world.js';
 import { hash } from '../util/math.js';
 import { distancesFrom } from '../world/paths.js';
@@ -6,6 +8,7 @@ import { MAP_DEPTH, MAP_WIDTH, ix } from '../world/map.js';
 import { addBuilding, fitsHere, placeBuilding, removeBuilding } from './buildings.js';
 import { receive, strike } from './deals.js';
 import { emit } from './events.js';
+import { shipments } from './realm.js';
 import { hearth, state } from './state.js';
 
 const DELIVERY = 150; // seconds between two deliveries from friends
@@ -14,8 +17,7 @@ const HARDER = 0.25; // how much more each further valley asks for its roads
 /** @returns {WorldState} */
 export const freshWorld = () => ({
   places: {},
-  lore: {},
-  nth: 1,
+  supplied: {},
   guest: null,
   nextGuest: 75,
   met: [],
@@ -28,14 +30,15 @@ export const freshWorld = () => ({
 
 /* ---------- the map ---------- */
 
-/** @type {{ seed: number | null | undefined, places: Place[] }} */
-let drawn = { seed: undefined, places: [] };
+/** @type {{ seed: number | null | undefined, at: number, places: Place[] }} */
+let drawn = { seed: undefined, at: 0, places: [] };
 
 /** Every place beyond the mountains of this valley. The seed of the valley decides which they are.
  * @returns {Place[]} */
 export function places() {
-  if (drawn.seed !== state.valley)
-    drawn = { seed: state.valley, places: drawPlaces((state.valley ?? 1) % 9973) };
+  const { valley: seed } = state,
+    { at } = state.realm;
+  if (drawn.seed !== seed || drawn.at !== at) drawn = { seed, at, places: drawPlaces((seed ?? 1) % 9973) };
   return drawn.places;
 }
 
@@ -54,10 +57,33 @@ function drawPlaces(seed) {
     spots.forEach(([x, y], i) => {
       const id = ids[i],
         road = ROADS[ring][+roads[i % roads.length]];
-      list.push({ ...PLACES[ring][id], id, ring, i, x, y, road });
+      const place = { ...PLACES[ring][id], id, ring, i, x, y, road };
+      if (id === 'next') place.options = nextValleys(seed);
+      list.push(place);
     });
   });
   return list;
+}
+
+/** Two valleys to choose from. The first ones lack one thing, later ones two or three.
+ * @param {number} seed
+ * @returns {FindChoice[]} */
+function nextValleys(seed) {
+  const { at, valleys } = state.realm,
+    own = valleys[at]?.lacks || [],
+    many = Math.min(3, 1 + (at >> 1)),
+    kinds = Object.keys(LACKS)
+      .map((kind, i) => ({ kind, order: hash(seed * 0.37 + i * 7.7) + (own.includes(kind) ? 1 : 0) }))
+      .sort((a, b) => a.order - b.order)
+      .map(({ kind }) => kind);
+  return [0, 1].map((side) => {
+    const found = kinds.filter((_, i) => i % 2 === side || i >= many * 2).slice(0, many);
+    return {
+      name: `A valley without ${found.map((kind) => LACKS[kind].without).join(' and ')}`,
+      text: found.map((kind) => LACKS[kind].text).join(' '),
+      found,
+    };
+  });
 }
 
 export const placeOf = (/** @type {string} */ id) => places().find((place) => place.id === id);
@@ -76,8 +102,8 @@ export const isKnown = (place) =>
 /** What it takes to rebuild the road to a place
  * @type {(place: Place) => Goods} */
 export function roadNeed({ road }) {
-  const { nth, half } = state.world,
-    share = (1 + HARDER * (nth - 1)) * (half ? 0.5 : 1);
+  const { half } = state.world,
+    share = (1 + HARDER * state.realm.at) * (half ? 0.5 : 1);
   return Object.fromEntries(Object.entries(road.need).map(([good, n]) => [good, Math.ceil(n * share)]));
 }
 
@@ -180,7 +206,7 @@ export function settlePlace(id, choice) {
   if (!strike(option)) return false;
   open.choice = choice;
   if (option.daily) receive(option.daily);
-  if (option.move) emit('move');
+  if (option.found) emit('found', option.found);
   return true;
 }
 
@@ -191,7 +217,15 @@ export function updateWorldBeyond() {
   if (age >= world.deliverAt) {
     world.deliverAt = age + DELIVERY;
     for (const { goods } of friends()) receive(goods);
-    if (friends().length) emit('say', 'A wagon came from your friends beyond the mountains');
+    for (const { good, n } of shipments()) receive({ [good]: n });
+    if (shipments().length)
+      emit(
+        'say',
+        `Wagons came. ${shipments()
+          .map(({ from, good, n }) => `${from} sent ${n} ${GOODS[good].toLowerCase()}`)
+          .join(', ')}`,
+      );
+    else if (friends().length) emit('say', 'A wagon came from your friends beyond the mountains');
   }
   for (const promise of world.later.filter(({ at }) => at <= age)) {
     world.later.splice(world.later.indexOf(promise), 1);

@@ -11,6 +11,8 @@ import { campfire } from './needs.js';
 import { plot } from './plot.js';
 import { forgetSights } from './scouting.js';
 import { hearth, state } from './state.js';
+import { LACKS } from '../data/valleys.js';
+import { freshValley } from './realm.js';
 import { freshWorld, raiseGate } from './world.js';
 import { plantWoods } from './woods.js';
 
@@ -21,14 +23,24 @@ const FAR_BANK = 11; // metres past the middle of the river that can be seen fro
  * A valley as it is when a game starts
  * @param {number} [seed]
  * @param {number | null} [valley] which valley it is; null for the one of version 4, which had no fog and no finds
+ * @param {string[]} [lacks] what this valley does without, see LACKS
  */
-export function newWorld(seed = 1, valley = seed) {
+export function newWorld(seed = 1, valley = seed, lacks = []) {
+  state.lacks = [];
   state.buildings = [];
   state.trails = [];
   layLand(valley);
   resetGround();
   while (valley !== null && !isGoodValley()) {
     layLand(++valley);
+    resetGround();
+  }
+  if (lacks.length) {
+    state.lacks = lacks;
+    layLand(
+      valley,
+      lacks.flatMap((lack) => LACKS[lack].goods),
+    );
     resetGround();
   }
   forgetSights();
@@ -48,7 +60,7 @@ export function newWorld(seed = 1, valley = seed) {
       if (isFind(building)) building.found = isSeen(building.c, building.r);
   }
   raiseGate();
-  plantWoods();
+  if (!lacks.includes('wood')) plantWoods();
   for (let i = 0; i < SETTLERS; i++) settle((i / SETTLERS) * 6.28);
   terrain.shaped++;
 }
@@ -71,6 +83,7 @@ function resetState(seed) {
   state.known = {};
   state.world = freshWorld();
   state.guest = null;
+  state.realm = { valleys: [freshValley(0, [])], at: 0, lore: {} };
   state.settled = 0;
   state.market = {};
   state.flow = {};
@@ -101,20 +114,4 @@ function settle(angle) {
     spot = nearestStandable(fire.x + Math.cos(angle) * 2, fire.z + Math.sin(angle) * 2, 2) || hearth(),
     person = addFolk(spot.c, spot.r);
   person.yaw = person.turn = Math.atan2(fire.x - person.x, fire.z - person.z);
-}
-
-/**
- * Leaves this valley for another one. Five people go, the most skilled, and take along what the village has learned.
- * @param {number} seed
- */
-export function settleNextValley(seed) {
-  const skillOf = (/** @type {Folk} */ person) => Object.values(person.skill).reduce((sum, n) => sum + n, 0),
-    who = state.folk
-      .slice()
-      .sort((a, b) => skillOf(b) - skillOf(a))
-      .slice(0, SETTLERS),
-    { lore, nth } = state.world;
-  newWorld(seed);
-  who.forEach(({ name, look, skill }, i) => Object.assign(state.folk[i], { name, look, skill }));
-  Object.assign(state.world, { lore, nth: nth + 1 });
 }

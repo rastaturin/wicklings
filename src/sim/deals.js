@@ -34,7 +34,7 @@ export function strike(option) {
   }
   receive(gives);
   state.coins += coins - pays;
-  if (lore) state.world.lore[lore] = 1;
+  if (lore) state.realm.lore[lore] = 1;
   for (let i = 0; i < folk; i++) moveIn(trade);
   if (option.teach)
     for (const person of state.folk)

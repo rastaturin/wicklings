@@ -1,12 +1,14 @@
 import { goLook } from '../render/camera.js';
 import { jobName } from '../sim/jobs.js';
 import { roomCount } from '../sim/needs.js';
+import { isContent, wantsNow } from '../sim/wants.js';
 import { state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { showHTML } from './html.js';
 import { giveJob, jobCards, jobLine } from './job-cards.js';
 import { pick } from './navigate.js';
-import { facePic } from './pictures.js';
+import { countOf } from './chips.js';
+import { facePic, goodPic } from './pictures.js';
 import { lower } from './text.js';
 import { onChange, ui } from './ui-state.js';
 
@@ -16,16 +18,28 @@ export function drawPeople() {
   if ($('#ppl').hidden) return;
   const people = state.folk.length,
     room = roomCount(),
-    hint =
-      people < room
+    hint = !isContent()
+      ? 'Nobody else moves in until people have what they want.'
+      : people < room
         ? 'A newcomer arrives when there is food for them.'
         : 'Build a cottage or a brick house for more.';
   showHTML(
     $('#plist'),
-    `<p>Tap a person to give them a job. ${people} people, room for ${room}. ${hint}</p><p class="tally">${tally()}</p>${state.folk.map(personHTML).join('')}`,
+    `<p>Tap a person to give them a job. ${people} people, room for ${room}. ${hint}</p>${wantsHTML()}<p class="tally">${tally()}</p>${state.folk.map(personHTML).join('')}`,
     $('#ppl'),
   );
 }
+
+/** What a village of this size wants, and whether it has it */
+export const wantsHTML = () =>
+  wantsNow().length
+    ? `<p class="wants">People want ${wantsNow()
+        .map(
+          ({ good, n, met }) =>
+            `<span class="${met ? '' : 'no'}"><img src="${goodPic[good]}" alt="">${countOf(good, n)}${met ? '' : ', missing'}</span>`,
+        )
+        .join('')} twice a day.</p>`
+    : '';
 
 /** How many people have each job */
 function tally() {

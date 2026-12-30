@@ -214,3 +214,4 @@ toolPic.world = picture(186, 156, (g) => {
   g.arc(150, 94, 8, 0, 7);
   g.fill();
 });
+toolPic.valley = toolPic.world;

@@ -3,6 +3,8 @@ import { BUILDINGS } from '../data/buildings.js';
 import { RECIPES } from '../data/recipes.js';
 import { addonOf } from './addons.js';
 import { hasSeen } from './scouting.js';
+import { isMissingHere, shipments } from './realm.js';
+import { friends } from './world.js';
 import { state } from './state.js';
 import { totalOf } from './stock.js';
 import { veinGood, veinTier, veinsLeft } from './veins.js';
@@ -30,7 +32,19 @@ export function requirementsFor(goods = {}) {
 
 /** What a kind of building needs before anybody can begin it
  * @type {(type: string) => Requirement[]} */
-export const requirementsOf = (type) => requirementsFor(BUILDINGS[type].cost);
+export const requirementsOf = (type) => {
+  const { out } = BUILDINGS[type];
+  return GROWS.includes(type) && out && isMissingHere(out)
+    ? [{ type: 'valley', dig: out, goods: [out] }]
+    : requirementsFor(BUILDINGS[type].cost);
+};
+
+const GROWS = ['wood', 'farm', 'field']; // useless where the land does not give it
+
+/** Whether wagons bring a good, so that the village need not make it
+ * @type {(good: string) => boolean} */
+const arrives = (good) =>
+  shipments().some((one) => one.good === good) || friends().some(({ goods }) => goods[good] > 0);
 
 /** What a building still needs that stands unfinished
  * @type {(building: Building) => Requirement[]} */
@@ -59,7 +73,8 @@ export const hasPick = (tier) =>
  * @returns {Omit<Requirement, 'goods'> | null}
  */
 function blockerOf(good, above) {
-  if (above.includes(good)) return null;
+  if (above.includes(good) || arrives(good)) return null;
+  if (isMissingHere(good)) return { type: 'valley', dig: good };
   if (DUG.includes(good)) return digBlocker(good) || (good === 'coal' ? null : pickBlocker(good, above));
   if (good === 'copperore') return missingType('pump');
   const recipe = RECIPES.find((other) => other.id === good);

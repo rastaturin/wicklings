@@ -48,12 +48,13 @@ export function makeSave() {
   /** @type {Goods} */
   const carried = {};
   for (const person of state.folk) if (person.carry) add(carried, person.carry, person.carryCount);
-  const { valley, known, settled, world, rng, age, won, made, coins, market, flow, boat } = state;
+  const { valley, known, settled, world, realm, rng, age, won, made, coins, market, flow, boat } = state;
   return {
     v: 4,
     valley,
     known,
     world,
+    realm,
     settled,
     seen: valley === null ? undefined : packSeen(),
     rng,
@@ -155,10 +156,12 @@ function loadFolk({ c, r, name, job, rest: _, ...others }) {
  */
 export function loadSave(save) {
   if (save.builds[0]?.type !== 'hearth' || !save.folk.length) throw new Error('No village in this save');
-  newWorld(save.rng ?? freshSeed(), save.valley ?? null); // games saved before version 4.1 have no seed
+  newWorld(save.rng ?? freshSeed(), save.valley ?? null, save.realm?.valleys[save.realm.at].lacks); // games saved before version 4.1 have no seed
   const { age, won, made, coins, market, flow, boat, known = {}, settled = 0 } = save;
   Object.assign(state, { age, won, made, coins, market, flow, boat, known, settled });
   if (save.world) Object.assign(state.world, structuredClone(save.world));
+  if (save.realm) state.realm = structuredClone(save.realm);
+  else if (save.world?.lore) state.realm.lore = save.world.lore; // from the first version with roads
   if (save.seen) unpackSeen(save.seen);
   if (save.rng !== undefined) state.rng = save.rng; // hiding the finds has moved it on
   state.sliced = Math.floor(age / (DAY / 10));

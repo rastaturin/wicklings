@@ -6,6 +6,7 @@ import { isHome } from './geometry.js';
 import { roomCount } from './needs.js';
 import { random } from './random.js';
 import { hearth, state } from './state.js';
+import { isContent } from './wants.js';
 import { mealsInStore } from './stock.js';
 
 const EVERY = 25; // seconds at least between two newcomers
@@ -13,6 +14,7 @@ const EVERY = 25; // seconds at least between two newcomers
 /** Somebody moves in when there is room, and food for one more */
 export function welcomeNewcomer() {
   const people = state.folk.length;
+  if (!isContent()) return;
   if (people >= roomCount() || mealsInStore() < people * 0.5 + 3) return;
   if (state.age <= (state.boat.next || 0)) return;
   state.boat.next = state.age + EVERY;

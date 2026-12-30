@@ -1,5 +1,6 @@
 // Guests: one at a time somebody comes through the gate, sits down by the fire, and waits for an answer
 import { DEALS, GUESTS } from '../data/guests.js';
+import { SITES } from '../world/shape.js';
 import { nearestStandable } from '../world/paths.js';
 import { strike } from './deals.js';
 import { emit } from './events.js';
@@ -17,7 +18,7 @@ const BETWEEN = [110, 190]; // seconds from one guest to the next
 /** When a guest may come at all
  * @type {Record<string, () => boolean>} */
 const WHEN = {
-  miner: () => !hasSeen('ore') && !hasSeen('glow'),
+  miner: () => SITES.ore.length > 0 && !hasSeen('ore') && !hasSeen('glow'),
   friend: () => friends().length > 0,
   bard: () => !roadWorks(),
 };

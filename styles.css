@@ -1150,10 +1150,9 @@ h3 .btn {
 
 /* ---------- the world beyond the mountains ---------- */
 .map {
-  max-height: 40vh;
   display: block;
-  width: 100%;
-  margin: 8px 0;
+  width: min(100%, 87vh);
+  margin: 8px auto;
   border-radius: 10px;
 }
 .map text {
@@ -1227,4 +1226,52 @@ h3 .btn {
 #tools .call:not(:empty) {
   background: var(--sun);
   color: #241c12;
+}
+
+.valleys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+.valley {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #302b25;
+}
+.valley.here {
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.valley b,
+.valley small {
+  display: block;
+}
+.valley small,
+.valley p {
+  margin: 2px 0 4px;
+  color: var(--soft);
+}
+.valley .chips {
+  max-height: 118px;
+  overflow-y: auto;
+}
+.chip.on {
+  background: var(--sun);
+  color: #241c12;
+}
+.wants span {
+  margin: 0 6px;
+  white-space: nowrap;
+}
+.wants .no {
+  color: var(--red);
+}
+.wants img {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+#world .trial {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
 }

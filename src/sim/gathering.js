@@ -31,7 +31,7 @@ function gatherWood(person) {
 function gatherStones(person) {
   if (totalOf('stone') >= 2 || pickIn(1) || state.folk.some((other) => other.pick) || somebodyGathers())
     return false;
-  const [stones] = SITES.stone, // loose fieldstones lie there too
+  const stones = SITES.stone[0] || hearth(), // loose fieldstones lie there too
     spot = nearestStandable(stones.x + random() * 4 - 2, stones.z + random() * 4 - 2, 4);
   return bringHome(person, spot, 'Gathering fieldstones', 'stone', 2, true);
 }

@@ -26,7 +26,9 @@ const ROOM = 17; // metres between two finds
 
 /** Picks five of the finds and hides them. Every valley has others. */
 export function hideFinds() {
+  const never = [state.lacks.includes('ore') && 'shaft', state.lacks.includes('food') && 'orchard'];
   const kinds = Object.keys(FIND_TYPES)
+    .filter((type) => !never.includes(type))
     .map((type) => ({ type, order: random() }))
     .sort((a, b) => a.order - b.order)
     .map(({ type }) => type);

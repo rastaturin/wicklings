@@ -1,6 +1,6 @@
 import { goLook } from '../render/camera.js';
 import { view } from '../render/view.js';
-import { loadSave, newWorld, settleNextValley } from '../sim/commands.js';
+import { foundValley, goToValley, grownVillage, loadSave, newWorld } from '../sim/commands.js';
 import { freshSeed } from '../sim/random.js';
 import { on } from '../sim/events.js';
 import { hearth, state } from '../sim/state.js';
@@ -8,7 +8,7 @@ import { makeSave } from '../sim/save.js';
 import { $ } from '../util/dom.js';
 import { clamp } from '../util/math.js';
 import { say } from './messages.js';
-import { closeAll, pick } from './navigate.js';
+import { closeAll, openWorld, pick } from './navigate.js';
 import { storeGame } from './storage.js';
 import { ui } from './ui-state.js';
 
@@ -54,14 +54,23 @@ function showValley(enter) {
   goLook(hearth().cx - 2, hearth().cz + 5, startH());
 }
 
-// The village leaves for the next valley, with five people and all that they know
-on('move', () => {
+/** Goes to another valley, and lets the player think better of it */
+function travel(enter) {
   const before = JSON.parse(JSON.stringify(makeSave()));
   closeAll();
-  showValley(() => settleNextValley(freshSeed()));
-  say(`Valley ${state.world.nth}. Everything you have learned came with you`, () =>
-    showValley(() => loadSave(before)),
-  );
+  showValley(enter);
+  const { name } = state.realm.valleys[state.realm.at];
+  say(`You are in ${name}`, () => showValley(() => loadSave(before)));
+}
+
+on('found', (lacks) => {
+  travel(() => foundValley(freshSeed(), lacks));
+  openWorld();
+});
+on('visit', (i) => travel(() => goToValley(i)));
+on('grown', () => {
+  travel(() => grownVillage(freshSeed()));
+  openWorld('next');
 });
 
 $('#turn').onclick = () => {

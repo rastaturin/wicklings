@@ -257,20 +257,8 @@ export const PLACES = [
       name: 'The next valley',
       clue: 'Empty land behind the last pass',
       fame: 'A new beginning',
-      text: 'Another valley, green and silent. No smoke, no road, and on its cliff an old lantern, dark.',
-      options: [
-        {
-          name: 'Move there',
-          text: 'You start again in a new valley. Five of your folk come along with their skills, and all you have learned stays with you.',
-          move: true,
-        },
-        {
-          name: 'Stay where you are',
-          text: 'Settlers pass through to the new valley. Three stay with you.',
-          folk: 3,
-          trade: 'craft',
-        },
-      ],
+      text: 'Two valleys lie behind the pass, and each lacks something. Whatever is missing there, your other valleys have to send. This one lives on, and you can come back at any time.',
+      options: [], // see nextValleys() in sim/world.js
     },
   },
 ];

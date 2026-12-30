@@ -1,9 +1,12 @@
 // The map of the lands beyond the mountains: which roads to rebuild, and what to agree on with the people there
+import { LACKS } from '../data/valleys.js';
 import { LORE, VALLEY_SPOT } from '../data/world.js';
 import { goLook } from '../render/camera.js';
-import { rebuildRoad, settlePlace } from '../sim/commands.js';
+import { rebuildRoad, sendFrom, settlePlace } from '../sim/commands.js';
 import { requirementsFor, requirementsLeft } from '../sim/requirements.js';
 import { hearth, state } from '../sim/state.js';
+import { emit } from '../sim/events.js';
+import { thisValley } from '../sim/realm.js';
 import { buildingStatus } from '../sim/status.js';
 import { beyond, friends, isKnown, isOpen, placeOf, places, roadNeed, roadWorks } from '../sim/world.js';
 import { $ } from '../util/dom.js';
@@ -13,6 +16,7 @@ import { choiceHTML } from './choice.js';
 import { showHTML } from './html.js';
 import { say } from './messages.js';
 import { closeAll, follow } from './navigate.js';
+import { goodPic } from './pictures.js';
 import { requiresHTML } from './requires.js';
 import { ping } from './sound.js';
 import { lower } from './text.js';
@@ -22,14 +26,39 @@ export function drawWorld() {
   if ($('#world').hidden) return;
   const works = roadWorks(),
     place = placeOf(ui.place) || placeOf(works?.place) || places().find((one) => !isOpen(one.id)),
-    { nth } = state.world;
+    first = state.realm.valleys.length === 1;
   showHTML(
     $('#world'),
-    `<h2>Beyond the mountains${nth > 1 ? `, valley ${nth}` : ''}</h2><button class="x" aria-label="Close">×</button><p>Rebuild a road, meet the people at its end, and choose one of two things they offer. New roads lead on from there, up to the next valley.</p>${mapSVG(place)}<div class="place">${isKnown(place) || isOpen(place.id) ? placeHTML(place, works) : ''}</div>${gained()}`,
+    `<h2>${first ? 'Beyond the mountains' : 'Your valleys'}</h2><button class="x" aria-label="Close">×</button>${first ? '' : valleysHTML()}<p>Rebuild a road, meet the people at its end, and choose one of two things they offer. New roads lead on from there, up to the next valley.</p>${mapSVG(place)}<div class="place">${isKnown(place) || isOpen(place.id) ? placeHTML(place, works) : ''}</div>${gained()}${first ? '<p class="trial">To try the later game at once: <button class="btn" data-a="grown">Start with a grown village</button></p>' : ''}`,
   );
 }
 
 onChange(drawWorld);
+
+/* ---------- the valleys of this game ---------- */
+
+function valleysHTML() {
+  const { valleys, at } = state.realm;
+  return `<p>No valley has everything. The others send you one good each, and the more workplaces make it there, the more comes. A wagon comes twice a day.</p><div class="valleys">${valleys.map((valley, i) => valleyHTML(valley, i, i === at)).join('')}</div><h3>Roads from ${valleys[at].name}</h3>`;
+}
+
+function valleyHTML({ name, lacks, sends, makes, lit, people }, i, here) {
+  const without = lacks.length
+      ? `No ${lacks.map((lack) => LACKS[lack].without).join(', no ')}`
+      : 'Has everything',
+    lights = here ? state.won : lit,
+    goods = Object.keys(makes)
+      .sort((a, b) => +(b === sends) - +(a === sends))
+      .map(
+        (good) =>
+          `<button class="chip ${good === sends ? 'on' : ''}" data-send="${i}:${good}" aria-pressed="${good === sends}"><img src="${goodPic[good]}" alt="">${countOf(good, makes[good])}</button>`,
+      );
+  return `<div class="valley ${here ? 'here' : ''}"><b>${name}</b><small>${without}. ${here ? state.folk.length : people} people.${lights ? ' Its lantern is lit.' : ''}</small>${
+    here
+      ? '<p>You are here.</p>'
+      : `<p>${sends ? 'It sends this with every wagon. Tap another good to change it.' : 'Choose what it sends.'}</p><div class="chips">${goods.join('') || 'It makes nothing yet.'}</div><button class="btn" data-visit="${i}">Go there</button>`
+  }</div>`;
+}
 
 /* ---------- the picture ---------- */
 
@@ -66,7 +95,7 @@ function mapSVG(chosen) {
     spots += spotSVG(place, place === chosen);
   }
   const [x, y] = VALLEY_SPOT;
-  return `<svg class="map" viewBox="0 0 740 340" role="group" aria-label="Map">${LAND}${roads}<circle cx="${x}" cy="${y}" r="17" fill="#d9a14a" stroke="#2a241b" stroke-width="3"/><path d="M${x - 9} ${y + 6}v-7l9-8 9 8v7z" fill="#2a241b"/><text x="${x}" y="${y + 36}">Your valley</text>${spots}</svg>`;
+  return `<svg class="map" viewBox="0 0 740 340" role="group" aria-label="Map">${LAND}${roads}<circle cx="${x}" cy="${y}" r="17" fill="#d9a14a" stroke="#2a241b" stroke-width="3"/><path d="M${x - 9} ${y + 6}v-7l9-8 9 8v7z" fill="#2a241b"/><text x="${x}" y="${y + 36}">${thisValley().name}</text>${spots}</svg>`;
 }
 
 function spotSVG(place, chosen) {
@@ -107,7 +136,7 @@ function gained() {
           .map((good) => countOf(good, goods[good]))
           .join(', ')}</span>`,
     ),
-    ...Object.keys(state.world.lore).map((lore) => `<span>${LORE[lore]}</span>`),
+    ...Object.keys(state.realm.lore).map((lore) => `<span>${LORE[lore]}</span>`),
   ];
   return lines.length ? `<h3>What it has brought you</h3><p class="tally">${lines.join('')}</p>` : '';
 }
@@ -122,6 +151,13 @@ $('#world').onclick = (e) => {
   }
   const button = e.target.closest('button');
   if (!button) return;
+  const { send, visit } = button.dataset;
+  if (visit) return emit('visit', +visit);
+  if (send) {
+    const [i, good] = send.split(':');
+    sendFrom(+i, good);
+    return changed();
+  }
   if (button.className === 'x') return closeAll();
   if (follow(button)) return;
   const place = placeOf(ui.place) || placeOf(roadWorks()?.place) || places().find((one) => !isOpen(one.id)),
@@ -131,6 +167,7 @@ $('#world').onclick = (e) => {
     if (rebuildRoad(place.id)) ping(440, 0.15);
     else say('Clear some room beside the mountain gate first');
   }
+  if (action === 'grown') return emit('grown');
   if (action === 'show') {
     closeAll();
     ui.picked = { kind: 'build', o: roadWorks() };

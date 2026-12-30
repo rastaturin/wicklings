@@ -3,6 +3,7 @@ import { isHome } from './geometry.js';
 import { state } from './state.js';
 import { totalOf } from './stock.js';
 import { tierNeed } from './trails.js';
+import { wantsNow } from './wants.js';
 import { tierOf } from './tools.js';
 
 const DEEPEST = 8; // parts of parts of parts
@@ -37,6 +38,7 @@ export function planMissingParts() {
       ask(good, Math.max(0, building.need[good] - here));
     }
   }
+  for (const { good, n } of wantsNow()) ask(good, n);
   if (state.trails.some(waitsForSteel)) ask('pick' + STEEL, 1);
 }
 
