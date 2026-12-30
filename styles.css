@@ -1140,3 +1140,91 @@ h3 .btn {
   margin: 0 2px 0 6px;
   vertical-align: middle;
 }
+
+.choice em {
+  display: block;
+  color: var(--red);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* ---------- the world beyond the mountains ---------- */
+.map {
+  max-height: 40vh;
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+.map text {
+  fill: #211c15;
+  font-size: 15px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #cfd2ab;
+  stroke-width: 3.5px;
+}
+.way {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.way.open {
+  stroke: #f0dca6;
+}
+.way.broken {
+  stroke: #4c4a38;
+  stroke-width: 3.5;
+  stroke-dasharray: 3 9;
+}
+.way.works {
+  stroke: #d9a14a;
+  stroke-dasharray: 9 8;
+}
+.spot {
+  cursor: pointer;
+}
+.spot .dot {
+  fill: #5b5648;
+  stroke: #211c15;
+  stroke-width: 3;
+}
+.spot.open .dot {
+  fill: #f0dca6;
+}
+.spot.waits .dot {
+  fill: #ffb84d;
+}
+.spot.on .dot,
+.spot:focus-visible .dot {
+  stroke: #fff;
+  stroke-width: 4;
+}
+.spot:focus {
+  outline: none;
+}
+.map .mark {
+  stroke: none;
+  font-size: 17px;
+}
+.place > p,
+#world > p {
+  margin: 4px 0 8px;
+  color: var(--soft);
+}
+.place > p b {
+  color: var(--ink);
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0 10px;
+}
+.place .btn:disabled {
+  opacity: 0.5;
+}
+#tools .call:not(:empty) {
+  background: var(--sun);
+  color: #241c12;
+}

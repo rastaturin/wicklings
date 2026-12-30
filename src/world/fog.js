@@ -1,6 +1,6 @@
 // What the village has seen of the valley. The rest lies in fog until somebody comes near.
 import { smooth } from '../util/math.js';
-import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, inside, ix } from './map.js';
+import { CELL_COUNT, MAP_DEPTH, MAP_WIDTH, ix } from './map.js';
 
 /** How clearly each cell has been seen, 0 to 255 */
 export const seen = new Uint8Array(CELL_COUNT).fill(255);
@@ -42,17 +42,15 @@ export function reveal(c, r, far) {
   if (more) fog.version++;
 }
 
-/** The part of the valley that is known, 0 to 1 */
-export function knownShare() {
-  let known = 0,
-    all = 0;
+/** Lifts the fog from everything west of a line that runs from north to south
+ * @param {(r: number) => number} line */
+export function revealWestOf(line) {
   for (let r = 0; r < MAP_DEPTH; r++)
-    for (let c = 0; c < MAP_WIDTH; c++)
-      if (inside(c, r)) {
-        all++;
-        if (isSeen(c, r)) known++;
-      }
-  return known / all;
+    for (let c = 0; c < MAP_WIDTH; c++) {
+      const i = ix(c, r);
+      seen[i] = Math.max(seen[i], Math.round(255 * smooth(line(r), line(r) - SOFT, c)));
+    }
+  fog.version++;
 }
 
 /** @returns {number[]} runs of equal cells: value, length, value, length */
@@ -65,12 +63,12 @@ export function packSeen() {
   return runs;
 }
 
-/** @param {number[]} runs */
+/** Adds what an earlier game has seen
+ * @param {number[]} runs */
 export function unpackSeen(runs) {
   let at = 0;
   for (let i = 0; i < runs.length; i += 2) {
-    seen.fill(runs[i], at, at + runs[i + 1]);
-    at += runs[i + 1];
+    for (const end = at + runs[i + 1]; at < end; at++) seen[at] = Math.max(seen[at], runs[i]);
   }
   fog.version++;
 }

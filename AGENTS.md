@@ -73,7 +73,9 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 | What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                                     |
 | Add-ons (lathe, bellows, pump and others)   | `ADDONS` in `src/data/buildings.js`, `src/sim/addons.js`, `src/render/addons.js`      |
 | The valley, new in every game               | `src/world/shape.js`, `src/sim/good-valley.js`                                        |
-| The fog and scouts                          | `src/world/fog.js`, `src/sim/scouting.js`, `src/render/air.js`                        |
+| The fog and the signs in it                 | `src/world/fog.js`, `src/sim/scouting.js`, `src/sim/signs-in-fog.js`                  |
+| Roads and places beyond the mountains       | `src/data/world.js`, `src/sim/world.js`, `src/ui/world-page.js`                       |
+| Guests, and what any choice does            | `src/data/guests.js`, `src/sim/guests.js`, `src/sim/deals.js`                         |
 | Finds and their two choices                 | `src/data/finds.js`, `src/sim/finds.js`, `src/render/find-plans.js`                   |
 | What is missing right now for something     | `src/sim/requirements.js`, shown by `src/ui/requires.js`                              |
 | Eating, resting, where people live          | `src/sim/needs.js`                                                                    |

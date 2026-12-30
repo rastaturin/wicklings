@@ -8,6 +8,7 @@ import { drawPanel } from './panel.js';
 import { drawPeople } from './people.js';
 import { storeGame } from './storage.js';
 import { drawCosts } from './toolbar.js';
+import { drawWorld } from './world-page.js';
 import { ui } from './ui-state.js';
 
 const SAVE_EVERY = 10; // ticks
@@ -22,6 +23,7 @@ on('tick', () => {
   drawPanel();
   makeList();
   drawPeople();
+  drawWorld();
   drawCosts();
   if (++ticks % SAVE_EVERY === 0) store();
 });

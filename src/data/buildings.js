@@ -3,6 +3,18 @@ import { FIND_TYPES } from './finds.js';
 /** @type {Record<string, BuildingType>} */
 export const BUILDINGS = {
   ...FIND_TYPES,
+  gate: {
+    name: 'Mountain gate',
+    w: 5,
+    d: 2,
+    text: 'The old way out of the valley. Guests come through here, and every road begins here.',
+  },
+  road: {
+    name: 'Road works',
+    w: 5,
+    d: 3,
+    text: 'Materials for the road are gathered here.',
+  },
   hearth: {
     name: 'Hearth',
     w: 7,
@@ -270,4 +282,4 @@ export const ADDONS = Object.keys(BUILDINGS).filter((type) => BUILDINGS[type].fi
 
 /** @type {Record<string, number>} */
 export const openAir = { mine: 1, farm: 1, field: 1, pile: 1, chest: 1, lamp: 1 };
-for (const type of [...ADDONS, ...Object.keys(FIND_TYPES)]) openAir[type] = 1; // people walk through these
+for (const type of [...ADDONS, ...Object.keys(FIND_TYPES), 'gate', 'road']) openAir[type] = 1; // people walk through these

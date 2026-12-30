@@ -3,6 +3,7 @@ import { goLook } from '../render/camera.js';
 import { emit, on } from '../sim/events.js';
 import { state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
+import { openWorld } from './navigate.js';
 import { changed, ui } from './ui-state.js';
 
 /* ---------- messages ---------- */
@@ -48,6 +49,14 @@ on('find', (building) => {
   goLook(building.cx, building.cz, 24);
   ui.picked = { kind: 'build', o: building };
   changed();
+});
+
+on('look', ({ x, z }) => goLook(x, z, 45));
+
+// A road is open: the player meets the people there, unless they are busy with something else
+on('road', (place) => {
+  say(`The road to ${place.name} is open`);
+  if (!ui.tool && !ui.page) openWorld(place.id);
 });
 
 on('win', () => {

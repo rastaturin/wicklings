@@ -85,7 +85,7 @@ export function canBuild(type, x, z) {
     r = Math.floor(z + BUILDINGS[type].d / 2 + 0.01),
     place = checkPlot(type, c, r);
   return inside(c, r) && !isSeen(c, r)
-    ? { ...place, note: '', error: 'Nobody has been there. Send a scout first' }
+    ? { ...place, note: '', error: 'Too deep in the fog. Draw a trail there first' }
     : place;
 }
 

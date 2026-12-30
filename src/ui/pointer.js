@@ -3,7 +3,7 @@ import { holdCamera, pan, toLand, zoom } from '../render/camera.js';
 import { cam, view } from '../render/view.js';
 import { canvas } from '../render/screen.js';
 import { canBuild } from '../sim/buildings.js';
-import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding, sendScout } from '../sim/commands.js';
+import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding } from '../sim/commands.js';
 import { isHome } from '../sim/geometry.js';
 import { requirementsOf, requirementsOfTrail } from '../sim/requirements.js';
 import { hearth } from '../sim/state.js';
@@ -11,8 +11,8 @@ import { clamp } from '../util/math.js';
 import { distancesFrom } from '../world/paths.js';
 import { planTrail } from '../world/trail-plan.js';
 import { keepSaying, say } from './messages.js';
-import { dropTool, pick } from './navigate.js';
-import { buildingAt, personAt } from './pick.js';
+import { dropTool, openWorld, pick } from './navigate.js';
+import { buildingAt, guestAt, personAt, signUnder } from './pick.js';
 import { requiresText } from './requires.js';
 import { chirp, ping, startAudio } from './sound.js';
 import { trailNeeds } from './text.js';
@@ -105,7 +105,6 @@ function pointerUp(e) {
   if (e.type === 'pointercancel') ui.plan = null;
   else if (was.pan && was.far) return;
   else if (ui.tool === 'trail') placeTrail(ui.plan);
-  else if (ui.tool === 'scout') scoutAt(toLand(e.clientX, e.clientY));
   else if (ui.tool) {
     aimAt(e.clientX, e.clientY);
     place(ui.tool, ui.ghost);
@@ -124,18 +123,6 @@ function placeTrail(plan) {
   ping(440, 0.15);
 }
 
-function scoutAt({ x, z }) {
-  const sent = sendScout(x, z);
-  if (!sent) return keepSaying('Everybody has their hands full. Try again in a moment');
-  dropTool();
-  say(
-    sent.short > 6
-      ? `${sent.person.name} goes as near as they can. A trail would lead further`
-      : `${sent.person.name} goes to have a look`,
-  );
-  ping(440, 0.15);
-}
-
 function place(type, spot) {
   if (spot.error) return keepSaying(spot.error);
   const building = placeBuilding(type, spot);
@@ -150,12 +137,17 @@ function place(type, spot) {
 }
 
 function tapAt(x, y) {
+  const guest = guestAt(x, y);
+  if (guest) return pick({ kind: 'guest', o: guest });
+  const sign = signUnder(x, y);
+  if (sign) return pick({ kind: 'sign', o: sign });
   const person = personAt(x, y),
     building = person ? null : buildingAt(x, y);
   if (person) {
     greet(person);
     chirp(person);
   }
+  if (building?.type === 'gate') return openWorld();
   pick(person ? { kind: 'folk', o: person } : building ? { kind: 'build', o: building } : null);
 }
 

@@ -81,10 +81,14 @@ export function learn(person, t, n) {
 }
 
 /** @type {(f: Folk) => number} */
-export const pace = (person) => (person.food < 0.08 ? 0.65 : 1);
+export const pace = (person) => (person.food < 0.08 ? 0.65 : 1) * (state.world.lore.boots ? 1.25 : 1);
 
 /**
  * How fast somebody works at a trade: hungry is slower, practice is faster
  * @type {(person: Folk, trade: string) => number}
  */
-export const speedAt = (person, trade) => pace(person) * (1 + rank(person, trade) * 0.12);
+export const speedAt = (person, trade) =>
+  (person.food < 0.08 ? 0.65 : 1) *
+  (1 + rank(person, trade) * 0.12) *
+  (state.world.lore[trade] ? 1.35 : 1) *
+  (state.age < state.world.song ? 1.33 : 1);

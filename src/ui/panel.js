@@ -1,7 +1,19 @@
 import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { chooseFind, closeWorkplace, fitAddon, openWorkplace, removeBuilding } from '../sim/commands.js';
+import {
+  answerGuest,
+  chooseFind,
+  closeWorkplace,
+  fitAddon,
+  openWorkplace,
+  removeBuilding,
+} from '../sim/commands.js';
 import { addonOf } from '../sim/addons.js';
+import { isHome } from '../sim/geometry.js';
+import { guestOffer } from '../sim/guests.js';
+import { signsInFog } from '../sim/signs-in-fog.js';
+import { nearestStandable } from '../world/paths.js';
+import { choiceHTML } from './choice.js';
 import { requirementsOf } from '../sim/requirements.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
@@ -39,9 +51,35 @@ export function drawPanel() {
   );
 }
 
-const isGone = (picked) => picked && (picked.gone || ('type' in picked && !state.buildings.includes(picked)));
+const isGone = (picked) =>
+  picked &&
+  (picked.gone ||
+    ('type' in picked && !state.buildings.includes(picked)) ||
+    (ui.picked.kind === 'guest' && (state.guest !== picked || state.world.guest?.leaving)) ||
+    (ui.picked.kind === 'sign' && !signsInFog().includes(picked)));
 
-const pickedHTML = ({ kind, o }) => (kind === 'folk' ? personHTML(o, choosing) : buildingHTML(o, choosing));
+const PANELS = { folk: personHTML, build: buildingHTML, guest: guestHTML, sign: signHTML };
+
+const pickedHTML = ({ kind, o }) => PANELS[kind](o, choosing);
+
+/** Somebody who waits for an answer */
+function guestHTML() {
+  const { name, text, options } = guestOffer();
+  return `<h2>${name}</h2><p>${text}</p><h3>Your answer</h3>${options.map(choiceHTML).join('')}`;
+}
+
+/** Something that shows through the fog */
+function signHTML({ name, text, kind, x, z }) {
+  const how =
+    kind === 'lantern'
+      ? 'It stands on the cliff. Draw a trail to the foot of the rock, then straight up.'
+      : distancesNear(x, z)
+        ? 'Your folk can walk there. Draw a trail or build something close by, and the fog lifts.'
+        : 'There is no way there yet. Draw a trail over the river.';
+  return `<h2>${name}</h2><p>${text}</p><p><strong>${how}</strong></p>`;
+}
+
+const distancesNear = (x, z) => !!nearestStandable(x, z, 6, (c, r) => isHome({ c, r }));
 
 /** What is about to be placed */
 function planHTML(type) {
@@ -93,6 +131,7 @@ $('#panel').onclick = (e) => {
   if (hire) giveJob(hire, picked.id);
   if (fit && fitAddon(picked, fit)) ping(440, 0.15);
   if (free) giveJob(free, 'any');
-  if (choice && chooseFind(picked, +choice)) ping(440, 0.15);
+  if (choice && (ui.picked.kind === 'guest' ? answerGuest(+choice) : chooseFind(picked, +choice)))
+    ping(440, 0.15);
   changed();
 };

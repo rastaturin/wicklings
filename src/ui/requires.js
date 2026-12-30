@@ -16,7 +16,7 @@ const GROUND = {
 
 /** 'Bellows on a kiln' */
 function nameOf({ type, dig, another }) {
-  if (type === 'scout') return `${GOODS[dig]}, not found yet`;
+  if (type === 'fog') return `${GOODS[dig]}, still in the fog`;
   const { name, fits, river } = BUILDINGS[type];
   if (dig) return `${name} on ${GROUND[dig]}`;
   if (!fits) return name;
@@ -28,13 +28,13 @@ const goodsOf = (goods) =>
 
 function noteOf({ type, going, goods }) {
   if (going) return 'Being built';
-  return type === 'scout' ? 'Send a scout into the fog' : `For ${goodsOf(goods)}`;
+  return type === 'fog' ? 'Its sign shows across the river. Draw a trail there' : `For ${goodsOf(goods)}`;
 }
 
 /** Each requirement with its picture. A tap tells more about the building. */
 export const requiresHTML = (list) =>
   list.length
-    ? `<div class="requires"><b>Requires</b>${rows(list.map((one) => [toolPic[one.type], nameOf(one), noteOf(one), one.type === 'scout' ? '' : one.type]))}</div>`
+    ? `<div class="requires"><b>Requires</b>${rows(list.map((one) => [toolPic[one.type], nameOf(one), noteOf(one), one.type === 'fog' ? '' : one.type]))}</div>`
     : '';
 
 /** 'Requires bellows on a kiln and a smithy' */
@@ -44,6 +44,6 @@ export const requiresText = (list) => 'Requires: ' + listWords(list.map((one) =>
 export function requiresShort(list) {
   if (!list.length) return '';
   const [{ type, dig }] = list,
-    what = type === 'scout' ? GOODS[dig] : BUILDINGS[type].name;
+    what = type === 'fog' ? GOODS[dig] : BUILDINGS[type].name;
   return `Needs ${lower(what)}${list.length > 1 ? ' +' + (list.length - 1) : ''}`;
 }

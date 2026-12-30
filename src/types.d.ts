@@ -53,6 +53,22 @@ interface FindChoice {
   cost?: Goods;
   gives?: Goods;
   coins?: number;
+  pays?: number;
+  /** goods that come with every delivery from now on */
+  daily?: Goods;
+  lore?: string;
+  /** people who move in, and what they are experts at */
+  folk?: number;
+  trade?: string;
+  teach?: boolean;
+  boost?: boolean;
+  half?: boolean;
+  more?: boolean;
+  later?: Goods;
+  /** ground that the fog lifts from */
+  shows?: string;
+  /** leaves for the next valley */
+  move?: boolean;
 }
 
 interface BuildingType {
@@ -147,6 +163,8 @@ interface Building extends Site {
   found?: boolean;
   /** which of the two the player chose */
   choice?: number;
+  /** road works: the place the road leads to */
+  place?: string;
   /** no pick is good enough for what is left */
   lack?: boolean;
 }
@@ -216,7 +234,6 @@ interface Task {
   idle?: boolean;
   /** picking up wood or stones; one person at a time does that */
   gathers?: boolean;
-  scouts?: boolean;
   craft?: Building;
 }
 
@@ -319,7 +336,65 @@ interface Particle {
   col: string;
 }
 
+/** What a village has going on beyond the mountains. It is saved as it is. */
+interface WorldState {
+  /** places with a road, and what was chosen there */
+  places: Record<string, { choice: number | null }>;
+  /** what has been learned, see LORE. It moves on to the next valley. */
+  lore: Record<string, number>;
+  /** the how manyth valley this is */
+  nth: number;
+  guest: { kind: string; n: number; here: boolean; leaving: boolean } | null;
+  nextGuest: number;
+  /** kinds of guests that have come already */
+  met: string[];
+  deliverAt: number;
+  /** promises to be kept */
+  later: { at: number; gives: Goods }[];
+  /** the age at which the song is over */
+  song: number;
+  /** the next road takes half */
+  half: boolean;
+  /** how many times the usual deliveries */
+  more: number;
+}
+
+interface WorldPlace {
+  name: string;
+  clue: string;
+  fame: string;
+  text: string;
+  options: FindChoice[];
+}
+
+interface Place extends WorldPlace {
+  id: string;
+  ring: number;
+  i: number;
+  x: number;
+  y: number;
+  road: { name: string; need: Goods };
+}
+
+interface Guest {
+  name: string;
+  text: string;
+  options: FindChoice[];
+}
+
+/** Something that shows through the fog */
+interface FogSign {
+  kind: string;
+  icon: string;
+  name: string;
+  text: string;
+  x: number;
+  z: number;
+}
+
 interface State {
+  world: WorldState;
+  guest: Folk | null;
   folk: Folk[];
   buildings: Building[];
   trails: Trail[];
@@ -342,8 +417,7 @@ interface State {
   valley: number | null;
   /** kinds of ground that somebody has seen */
   known: Record<string, number>;
-  /** scouts sent out, and finds settled */
-  scouted: number;
+  /** finds settled */
   settled: number;
   /** price of each good against its usual price; 1 when absent */
   market: Record<string, number>;
@@ -380,7 +454,7 @@ interface SavedGame extends Pick<State, 'age' | 'won' | 'made' | 'coins' | 'mark
   /** these since the valley differs from game to game */
   valley?: number | null;
   known?: Record<string, number>;
-  scouted?: number;
+  world?: WorldState;
   settled?: number;
   /** runs of cells, see packSeen() */
   seen?: number[];
@@ -402,7 +476,7 @@ interface SavedBuilding
   extends
     Pick<Building, 'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'orders' | 'crop' | 'deep'>,
     // making since 4.2; the others only quarries have
-    Partial<Pick<Building, 'making' | 'left' | 'veins' | 'full' | 'layer' | 'found' | 'choice'>> {
+    Partial<Pick<Building, 'making' | 'left' | 'veins' | 'full' | 'layer' | 'found' | 'choice' | 'place'>> {
   prog: number;
   /** what the player had ordered, in games from before version 5 */
   queue?: string[];
@@ -441,7 +515,7 @@ type OldPerson = { name: string } & Partial<
 
 /** Something that has to be there first, see sim/requirements.js */
 interface Requirement {
-  /** a building, an add-on, or 'scout' when nobody has seen where to dig */
+  /** a building, an add-on, or 'fog' when nobody has seen where to dig */
   type: string;
   /** what a quarry has to dig up */
   dig?: string;

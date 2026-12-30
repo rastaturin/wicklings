@@ -6,6 +6,9 @@ import { _v, toScreen, viewDirection, zoom } from '../render/camera.js';
 import { view } from '../render/view.js';
 import { camera } from '../render/scene.js';
 import { isSeen } from '../world/fog.js';
+import { signsInFog } from '../sim/signs-in-fog.js';
+import { topOf } from '../world/grid.js';
+import { ix } from '../world/map.js';
 import { state } from '../sim/state.js';
 
 /** The nearest person on the screen, with some room for a finger */
@@ -69,3 +72,26 @@ function distanceToBox(eye, ray, [low, high]) {
   });
   return enter < leave ? enter : Infinity;
 }
+
+/** The guest, or the sign over them */
+export function guestAt(x, y) {
+  const { guest } = state,
+    body = guest && bodies.get(guest);
+  if (!body || state.world.guest?.leaving) return null;
+  const [px, py] = toScreen(body.x, body.y + 1.6, body.z);
+  return Math.hypot(px - x, (py - y) * 0.6) < Math.max(24, zoom() * 0.8) ? guest : null;
+}
+
+/** The sign in the fog under a finger */
+export function signUnder(x, y) {
+  return (
+    signsInFog().find((sign) => {
+      const [px, py] = toScreen(...signSpot(sign));
+      return Math.abs(px - x) < 24 && Math.abs(py - 23 - y) < 26;
+    }) || null
+  );
+}
+
+/** Where a sign in the fog points
+ * @returns {[number, number, number]} */
+export const signSpot = ({ x, z }) => [x, topOf(ix(Math.floor(x), Math.floor(z))) + 0.5, z];

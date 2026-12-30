@@ -1,8 +1,10 @@
 import { nearestStandable } from '../world/paths.js';
 import { LANTERN, SITES, river } from '../world/shape.js';
+import { isFind } from './finds.js';
 import { isHome } from './geometry.js';
 import { hasSeen } from './scouting.js';
 import { hearth, state } from './state.js';
+import { isOpen } from './world.js';
 import { totalOf } from './stock.js';
 
 /* ---------- goals ---------- */
@@ -22,6 +24,8 @@ const siteOf = (good) => {
 };
 const home = () => [hearth().c, hearth().r];
 const reaches = (/** @type {string} */ good) => SITES[good].some(({ x, z }) => isReachable(x, z));
+
+const roadsOpen = () => Object.keys(state.world.places).length;
 
 export const GOALS = [
   {
@@ -49,20 +53,23 @@ export const GOALS = [
     at: () => home(),
   },
   {
-    t: 'Send out a scout',
-    d: 'Nobody knows this valley. Pick Scout below and tap into the fog.',
-    ok: () => state.valley === null || state.scouted > 0,
-    at: () => home(),
+    t: 'Decide about a find',
+    d: 'Two old things lie on your side of the river, under a ? sign. Tap one and choose what becomes of it.',
+    ok: () => state.valley === null || state.settled > 0,
+    at: () => {
+      const find = state.buildings.find((building) => isFind(building) && building.found) || hearth();
+      return [find.c, find.r];
+    },
   },
   {
-    t: 'Find something in the fog',
-    d: 'Five things lie hidden in this valley. Each can be used in one of two ways, and you choose.',
-    ok: () => state.valley === null || state.settled > 0,
+    t: 'Rebuild a road',
+    d: 'Tap World. Every road out of the valley leads to somebody who can help you.',
+    ok: () => roadsOpen() > 0,
     at: () => home(),
   },
   {
     t: 'Cross the river to iron ore',
-    d: 'Send a scout along the bank to see across. Then pick Trail and drag over the water.',
+    d: 'Signs show through the fog. Pick Trail and drag over the water, towards the ore. The fog lifts as you build.',
     ok: () => reaches('ore'),
     at: () => [river(80), 80],
   },
@@ -86,7 +93,7 @@ export const GOALS = [
   },
   {
     t: 'Find the crystal hollow',
-    d: 'Somewhere across the river, crystals glow behind a ring of granite. Send scouts.',
+    d: 'A light shines through the fog across the river. Draw a trail towards it.',
     ok: () => hasSeen('glow'),
     at: () => [river(70) + 10, 70],
   },
@@ -109,8 +116,14 @@ export const GOALS = [
     at: () => siteOf('clay'),
   },
   {
+    t: 'Make four friends',
+    d: 'Rebuild four roads. The further ones ask for more, and lead to rarer things.',
+    ok: () => roadsOpen() > 3,
+    at: () => home(),
+  },
+  {
     t: 'Find the Old Lantern',
-    d: 'It stands up on the northern cliff, somewhere along the edge. Look for it from below.',
+    d: 'Its sign shows over the northern cliff. Draw a trail to the foot of the rock.',
     ok: () => hasSeen('lantern'),
     at: () => [river(50) + 12, 50],
   },
@@ -121,4 +134,10 @@ export const GOALS = [
     at: () => [LANTERN.c, LANTERN.r],
   },
   { t: 'Light the Old Lantern', d: '', ok: () => !!state.won, at: () => [LANTERN.c, LANTERN.r] },
+  {
+    t: 'Cross the last pass',
+    d: 'Behind the farthest places lies another valley. What you have learned goes with you.',
+    ok: () => isOpen('next'),
+    at: () => home(),
+  },
 ];

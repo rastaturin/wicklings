@@ -15,11 +15,9 @@ export function pickTool(tool) {
   canvas.classList.toggle('aim', !!ui.tool);
   if (ui.tool)
     say(
-      ui.tool === 'scout'
-        ? 'Tap a place in the fog. A scout goes there and looks around'
-        : ui.tool === 'trail'
-          ? 'Drag from where your folk can walk. Water gets a bridge, cliffs get ladders'
-          : 'Tap a flat spot to place it',
+      ui.tool === 'trail'
+        ? 'Drag from where your folk can walk. Water gets a bridge, cliffs get ladders'
+        : 'Tap a flat spot to place it',
     );
   else $('#tip').hidden = true;
   ui.toastT = ui.tool ? 1e9 : 0;
@@ -39,7 +37,7 @@ export function pick(picked) {
 /* ---------- the two large panels: people, almanac ---------- */
 
 export function closeAll() {
-  $('#ppl').hidden = $('#alm').hidden = true;
+  $('#ppl').hidden = $('#alm').hidden = $('#world').hidden = true;
   ui.page = null;
   ui.trail = [];
 }
@@ -52,6 +50,16 @@ export function openPeople(id) {
   dropTool();
   pick(null);
   if (id) $('#ppl .open')?.scrollIntoView({ block: 'start' });
+}
+
+/** The map of the lands beyond the mountains
+ * @param {string} [id] a place to show */
+export function openWorld(id) {
+  closeAll();
+  $('#world').hidden = false;
+  if (id) ui.place = id;
+  dropTool();
+  pick(null);
 }
 
 /**
@@ -67,7 +75,7 @@ export const pageBack = () => showPage(ui.trail.pop());
 
 function showPage(page) {
   ui.page = page;
-  $('#ppl').hidden = true;
+  $('#ppl').hidden = $('#world').hidden = true;
   $('#alm').hidden = false;
   changed();
   $('#alm').scrollTop = 0;

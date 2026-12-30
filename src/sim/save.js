@@ -15,10 +15,12 @@ import { packSeen, unpackSeen } from '../world/fog.js';
 import { CELL_COUNT } from '../world/map.js';
 import { addBuilding } from './buildings.js';
 import { addFolk } from './folk.js';
+import { bringGuest, guestSeat } from './guests.js';
 import { newWorld } from './new-world.js';
 import { freshSeed } from './random.js';
 import { hearth, state } from './state.js';
 import { add } from './stock.js';
+import { placeOf, raiseGate, roadNeed } from './world.js';
 import { makeTree } from './woods.js';
 
 /** @type {(a: ArrayLike<number>, was: ArrayLike<number> | null, k: number) => number[]} */
@@ -46,12 +48,12 @@ export function makeSave() {
   /** @type {Goods} */
   const carried = {};
   for (const person of state.folk) if (person.carry) add(carried, person.carry, person.carryCount);
-  const { valley, known, scouted, settled, rng, age, won, made, coins, market, flow, boat } = state;
+  const { valley, known, settled, world, rng, age, won, made, coins, market, flow, boat } = state;
   return {
     v: 4,
     valley,
     known,
-    scouted,
+    world,
     settled,
     seen: valley === null ? undefined : packSeen(),
     rng,
@@ -83,7 +85,7 @@ const round = (n) => Math.round(n * 100) / 100;
 function saveBuilding(building) {
   const { type, c, r, y, stock, progress, done, want, orders, crop } = building,
     { making } = building,
-    { left, deep, veins, full, layer, found, choice } = building;
+    { left, deep, veins, full, layer, found, choice, place } = building;
   return {
     type,
     c,
@@ -103,6 +105,7 @@ function saveBuilding(building) {
     layer,
     found,
     choice,
+    place,
   };
 }
 
@@ -115,6 +118,8 @@ function loadBuilding({ type, c, r, done, prog, making, queue: _, auto: _auto, o
     progress: prog,
     making: making && recipeFor(making) ? making : null,
   });
+  const to = rest.place && placeOf(rest.place);
+  if (to) state.buildings[state.buildings.length - 1].need = roadNeed(to);
 }
 
 /** @type {(trail: Trail) => SavedTrail} */
@@ -151,8 +156,9 @@ function loadFolk({ c, r, name, job, rest: _, ...others }) {
 export function loadSave(save) {
   if (save.builds[0]?.type !== 'hearth' || !save.folk.length) throw new Error('No village in this save');
   newWorld(save.rng ?? freshSeed(), save.valley ?? null); // games saved before version 4.1 have no seed
-  const { age, won, made, coins, market, flow, boat, known = {}, scouted = 0, settled = 0 } = save;
-  Object.assign(state, { age, won, made, coins, market, flow, boat, known, scouted, settled });
+  const { age, won, made, coins, market, flow, boat, known = {}, settled = 0 } = save;
+  Object.assign(state, { age, won, made, coins, market, flow, boat, known, settled });
+  if (save.world) Object.assign(state.world, structuredClone(save.world));
   if (save.seen) unpackSeen(save.seen);
   if (save.rng !== undefined) state.rng = save.rng; // hiding the finds has moved it on
   state.sliced = Math.floor(age / (DAY / 10));
@@ -164,6 +170,8 @@ export function loadSave(save) {
   state.trees = save.trees.map((tree) => makeTree(...tree));
   state.folk = [];
   save.folk.forEach(loadFolk);
+  raiseGate();
+  if (state.world.guest) bringGuest(guestSeat());
   terrain.shaped++;
   groundChanged();
 }

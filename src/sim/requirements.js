@@ -98,7 +98,7 @@ function digBlocker(good) {
     (building) => building.type === 'mine' && veinsLeft(building).some((vein) => veinGood(vein) === good),
   );
   if (quarries.some((building) => building.done)) return null;
-  if (!quarries.length && !hasSeen(good)) return { type: 'scout', dig: good };
+  if (!quarries.length && !hasSeen(good)) return { type: 'fog', dig: good };
   return { type: 'mine', dig: good, going: quarries.length > 0 };
 }
 

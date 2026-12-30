@@ -6,7 +6,7 @@ export const ui = {
   ghost: null,
   /** the trail being drawn, a TrailPlan */
   plan: null,
-  /** the person or building in the panel: { kind: 'folk' or 'build', o } */
+  /** the person or building in the panel: { kind: 'folk', 'build', 'guest' or 'sign', o } */
   picked: null,
   speed: 1,
   paused: false,
@@ -21,6 +21,8 @@ export const ui = {
   trail: [],
   /** the id of the person whose jobs are listed */
   open: null,
+  /** the place chosen on the map of the world */
+  place: null,
   /** when starting over was last asked for, in seconds of view.time */
   sure: -Infinity,
   /** the tab of the toolbar */

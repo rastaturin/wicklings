@@ -17,7 +17,8 @@ export const state = {
   coins: 0,
   valley: null,
   known: {},
-  scouted: 0,
+  guest: null,
+  world: /** @type {any} */ (null), // see freshWorld() in sim/world.js
   settled: 0,
   market: {},
   boat: { t: 150, on: 0, note: '' },

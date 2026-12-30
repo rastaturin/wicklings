@@ -15,7 +15,6 @@ import {
   topOf,
   wear,
 } from './grid.js';
-import { isSeen } from './fog.js';
 import { MAP_DEPTH, MAP_WIDTH, ix } from './map.js';
 import { ROUND, STEEP, nearestStandable, stepCost } from './paths.js';
 
@@ -56,7 +55,6 @@ export function planTrail(x0, z0, x1, z1, home) {
   way.forEach(({ c, r }, k) => {
     const i = ix(c, r);
     if (block[i]) fail(plan, 'A building is in the way');
-    if (!isSeen(c, r)) fail(plan, 'Nobody has seen that far. Send a scout first');
     const { y, kind, cost } = steep
       ? climbTo(plan, i, last)
       : levelAt(i, lerp(from.y, to.y, (k + 1) / way.length));

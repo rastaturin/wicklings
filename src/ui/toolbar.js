@@ -2,11 +2,11 @@ import { BUILDINGS, GROUPS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { emit } from '../sim/events.js';
 import { requirementsOf } from '../sim/requirements.js';
-import { hearth, state } from '../sim/state.js';
-import { knownShare } from '../world/fog.js';
+import { hearth } from '../sim/state.js';
+import { undecided } from '../sim/world.js';
 import { $, setText } from '../util/dom.js';
 import { showHTML } from './html.js';
-import { closeAll, dropTool, openPeople, pickTool } from './navigate.js';
+import { closeAll, dropTool, openPeople, openWorld, pickTool } from './navigate.js';
 import { goodPic, hatPic, toolPic } from './pictures.js';
 import { requiresShort } from './requires.js';
 import { ui } from './ui-state.js';
@@ -28,7 +28,7 @@ const tabHTML = (group) =>
 const toolHTML = (type) =>
   `<button data-t="${type}"><img src="${toolPic[type]}" alt=""><em class="lock" id="lock-${type}"></em>${BUILDINGS[type].name}<span class="cost" id="cost-${type}">${costHTML(BUILDINGS[type].cost)}</span></button>`;
 
-const ALWAYS = `<button data-t="trail"><img src="${toolPic.trail}" alt="">Trail<span class="cost">Dig, bridge</span></button><button data-t="scout"><img src="${toolPic.scout}" alt="">Scout<span class="cost" id="known">Lift the fog</span></button><button data-t="people"><span class="trio"><img src="${hatPic.carrier}" alt=""><img src="${hatPic.mine}" alt=""><img src="${hatPic.builder}" alt=""></span>People<span class="cost">Jobs</span></button><i></i>`;
+const ALWAYS = `<button data-t="trail"><img src="${toolPic.trail}" alt="">Trail<span class="cost">Dig, bridge</span></button><button data-t="world"><img src="${toolPic.world}" alt=""><em class="lock call" id="call"></em>World<span class="cost">Rebuild roads</span></button><button data-t="people"><span class="trio"><img src="${hatPic.carrier}" alt=""><img src="${hatPic.mine}" alt=""><img src="${hatPic.builder}" alt=""></span>People<span class="cost">Jobs</span></button><i></i>`;
 
 function drawBar() {
   $('#tabs').innerHTML = Object.keys(GROUPS).map(tabHTML).join('');
@@ -48,7 +48,7 @@ export function drawCosts() {
     showHTML($('#lock-' + type), requiresShort(first));
     button.classList.toggle('locked', first.length > 0);
   }
-  setText($('#known'), state.valley === null ? 'All known' : Math.round(knownShare() * 100) + '% known');
+  setText($('#call'), undecided() ? 'Choose' : '');
 }
 
 drawBar();
@@ -68,10 +68,11 @@ $('#tools').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button) return;
   const { t: tool } = button.dataset;
-  const open = { people: '#ppl' }[tool],
+  const open = { people: '#ppl', world: '#world' }[tool],
     wasOpen = open && !$(open).hidden;
   closeAll();
   if (wasOpen) return;
   if (tool === 'people') openPeople();
+  else if (tool === 'world') openWorld();
   else pickTool(tool);
 };

@@ -146,7 +146,7 @@ toolPic.trail = (() => {
   return portrait(G, 5, 0.4, 186, 156);
 })();
 
-toolPic.scout = picture(186, 156, (g) => {
+toolPic.fog = picture(186, 156, (g) => {
   // a spyglass over a bank of fog
   g.save();
   g.translate(92, 66);
@@ -173,4 +173,44 @@ toolPic.scout = picture(186, 156, (g) => {
     g.arc(x, y, r, 0, 7);
     g.fill();
   }
+});
+
+toolPic.world = picture(186, 156, (g) => {
+  // a map with a road over the mountains
+  g.fillStyle = '#d9c79c';
+  g.fillRect(18, 22, 150, 112);
+  g.fillStyle = '#c4b083';
+  g.fillRect(66, 22, 3, 112);
+  g.fillRect(117, 22, 3, 112);
+  for (const [x, y, s] of [
+    [74, 82, 30],
+    [104, 74, 38],
+    [132, 88, 26],
+  ]) {
+    g.fillStyle = '#7f8a76';
+    g.beginPath();
+    g.moveTo(x - s * 0.8, y);
+    g.lineTo(x, y - s);
+    g.lineTo(x + s * 0.8, y);
+    g.fill();
+    g.fillStyle = '#f2ecdc';
+    g.beginPath();
+    g.moveTo(x - s * 0.25, y - s * 0.69);
+    g.lineTo(x, y - s);
+    g.lineTo(x + s * 0.25, y - s * 0.69);
+    g.fill();
+  }
+  g.strokeStyle = '#a5472f';
+  g.lineWidth = 5;
+  g.setLineDash([10, 7]);
+  g.beginPath();
+  g.moveTo(34, 116);
+  g.quadraticCurveTo(80, 84, 100, 108);
+  g.quadraticCurveTo(124, 128, 150, 96);
+  g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#a5472f';
+  g.beginPath();
+  g.arc(150, 94, 8, 0, 7);
+  g.fill();
 });

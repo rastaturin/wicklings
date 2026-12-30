@@ -4,12 +4,14 @@ import { updateFolk } from './behaviour.js';
 import { moveParticles } from './effects.js';
 import { emit } from './events.js';
 import { forgetOldJobs, staffWorkplaces } from './hiring.js';
+import { inviteGuest, updateGuest } from './guests.js';
 import { wearHat } from './jobs.js';
 import { planMissingParts } from './missing-parts.js';
 import { welcomeNewcomer } from './newcomers.js';
 import { lookAround } from './scouting.js';
 import { state } from './state.js';
 import { inStore, sumOf, turnSlice } from './stock.js';
+import { updateWorldBeyond } from './world.js';
 
 /** The game always moves on by this many seconds, whatever the screen does */
 export const STEP = 1 / 30;
@@ -29,6 +31,7 @@ export function updateWorld(dt) {
   updatePlants(dt);
   for (const building of state.buildings) if (building.busy > 0) building.busy -= dt;
   for (const person of state.folk.slice()) updateFolk(person, dt);
+  updateGuest(dt);
   moveParticles(dt);
   state.slowTimer -= dt;
   if (state.slowTimer >= 0) return;
@@ -52,6 +55,8 @@ function updateSlowly() {
   removeEmptyPiles();
   welcomeNewcomer();
   lookAround();
+  inviteGuest();
+  updateWorldBeyond();
   forgetOldJobs();
   for (const person of state.folk) {
     wearHat(person);

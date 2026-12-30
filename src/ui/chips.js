@@ -22,12 +22,15 @@ const singular = (r) =>
     .replace(/ches$/, 'ch')
     .replace(/([^sn])s$/, '$1');
 
+/** '1 gear', '3 gears' */
+export const countOf = (good, n) => `${n} ${n === 1 ? singular(good) : lower(GOODS[good])}`;
+
 /** Goods as buttons, each with how many. With what is at hand, it says where that is too few. */
 export const chips = (o, s) =>
   Object.entries(o)
     .map(
       ([r, n]) =>
-        `<button class="chip" data-good="${r}"><img src="${goodPic[r]}" alt="">${n} ${n === 1 ? singular(r) : lower(GOODS[r])}${s && (s[r] || 0) < n ? `<em>have ${s[r] || 0}</em>` : ''}</button>`,
+        `<button class="chip" data-good="${r}"><img src="${goodPic[r]}" alt="">${countOf(r, n)}${s && (s[r] || 0) < n ? `<em>have ${s[r] || 0}</em>` : ''}</button>`,
     )
     .join('');
 

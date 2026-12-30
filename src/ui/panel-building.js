@@ -4,7 +4,8 @@ import { TRADES } from '../data/people.js';
 import { GOODS, PICK } from '../data/goods.js';
 import { RECIPES } from '../data/recipes.js';
 import { addonOf, addonsFor, whyNotFit } from '../sim/addons.js';
-import { isFind, lacksFor, tradeAt } from '../sim/finds.js';
+import { choiceHTML } from './choice.js';
+import { isFind, tradeAt } from '../sim/finds.js';
 import { isHome } from '../sim/geometry.js';
 import { craftList } from '../sim/craft-list.js';
 import { makesThings } from '../sim/crafting.js';
@@ -50,7 +51,7 @@ function heading(building) {
 }
 
 const materials = (building) =>
-  BUILDINGS[building.type].cost
+  Object.keys(building.need).length
     ? `<div class="chips">${chips(building.need, building.stock)}</div>${requiresHTML(requirementsLeft(building))}`
     : '';
 
@@ -126,17 +127,6 @@ function choices(find) {
   return `${known}<h3>Choose one. The other is lost.</h3>${CHOICES[find.type].map(choiceHTML).join('')}${far}`;
 }
 
-function choiceHTML({ name, text, cost, gives, coins }, i) {
-  const no = lacksFor(cost).length > 0;
-  return `<button class="choice" data-choose="${i}" ${no ? 'disabled' : ''}><b>${name}</b><small>${text}</small>${gives ? `<span>Gives ${chipsOf(gives)}${coins ? ` and ${coins} coins` : ''}</span>` : ''}${cost ? `<span>Needs ${chipsOf(cost)}${no ? ', and there is not enough yet' : ''}</span>` : ''}</button>`;
-}
-
-/** Goods inside a button, so they are no buttons themselves */
-const chipsOf = (goods) =>
-  Object.keys(goods)
-    .map((good) => `<img src="${goodPic[good]}" alt="">${goods[good]} ${GOODS[good].toLowerCase()}`)
-    .join(' ');
-
 /* ---------- homes ---------- */
 
 function residents(building) {
@@ -206,6 +196,8 @@ const heap = ({ stock }) =>
 function buttons({ type }) {
   let h = '';
   if (toolPic[type]) h += `<button class="btn" data-type="${type}">About it</button> `;
+  if (type === 'road')
+    h += '<button class="btn" data-a="remove">Stop the work, and take everything back</button>';
   if (BUILDINGS[type].cost && type !== 'lantern')
     h += '<button class="btn" data-a="remove">Take down</button>';
   return h;

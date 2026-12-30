@@ -7,12 +7,13 @@ import { faceToward } from '../movement.js';
 import { seeAround } from '../scouting.js';
 import { state } from '../state.js';
 import { recordFlow } from '../stock.js';
+import { openRoad } from '../world.js';
 import { deepenQuarry, openSecondLayer } from '../veins.js';
 
 const DUST = '#b9a58a';
 
 /** @type {(site: Building) => number} */
-const secondsToBuild = (site) => (site.type === 'lamp' ? 3 : 11);
+const secondsToBuild = (site) => (site.type === 'lamp' ? 3 : site.type === 'road' ? 22 : 11);
 
 /**
  * @param {Folk} person
@@ -45,6 +46,10 @@ function finishBuilding(building) {
   building.done = true;
   seeAround(building);
   for (const good in building.need) recordFlow(good, -building.need[good]);
+  if (building.type === 'road') {
+    building.stock = {};
+    return openRoad(building);
+  }
   building.stock = {};
   building.reserved = {};
   building.incoming = {};

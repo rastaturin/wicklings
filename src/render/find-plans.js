@@ -25,6 +25,44 @@ function gearWheel(k, x, y, z, r, lean) {
 }
 
 export const findPlans = {
+  gate(k) {
+    for (const s of [1, -1]) {
+      for (let i = 0; i < 6; i++)
+        k.box('wall', i % 2 ? STONEC : '#b3a994', s * 1.75, 0.2 + i * 0.52, 0, 1.05 - (i % 2) * 0.08, 0.54, 0.95, rand(0.06) - 0.03); // prettier-ignore
+      k.box('wall', '#a89e8a', s * 1.75, 3.3, 0, 1.25, 0.22, 1.15);
+      k.box('lit', '#ffb450', s * 1.2, 2.3, 0.35, 0.2, 0.3, 0.2);
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.06 + (i / 8) * 0.88);
+      k.box('wall', i === 4 ? '#d8cdb6' : STONEC, Math.cos(a) * 1.5, 2.75 + Math.sin(a) * 1.05, 0, 0.62, 0.5, 0.8, 0, 0, a + Math.PI / 2); // prettier-ignore
+    }
+    k.beam(OLD, [2.75, -0.2, 0.7], [2.75, 2, 0.7], 0.13);
+    k.box('wood', PALE, 3, 1.7, 0.72, 1, 0.24, 0.07, 0.3);
+    k.box('wood', OAK, 2.5, 1.36, 0.72, 0.9, 0.24, 0.07, -0.4);
+    for (let i = 0; i < 16; i++) stone(k, rand(2) - 1, rand(3) - 1.2, 0.2 + rand(0.12), '#a79d8b', 0.02);
+    weeds(k, [
+      [-2.5, 0.6],
+      [2.2, -0.8],
+      [-1.2, 0.8],
+    ]);
+  },
+  road(k) {
+    for (let i = 0; i < 26; i++)
+      stone(
+        k,
+        -2.2 + (i % 9) * 0.55,
+        -0.9 + Math.floor(i / 9) * 0.5,
+        0.26,
+        i % 3 ? '#a79d8b' : '#bdb29d',
+        0.03,
+      );
+    for (let i = 0; i < 5; i++)
+      k.box('wood', i % 2 ? PALE : OAK, 1.5, 0.1 + i * 0.13, 0.85, 1.9, 0.11, 0.5, i * 0.03);
+    for (let i = 0; i < 9; i++)
+      stone(k, -1.7 + rand(0.8), 0.9 + rand(0.5), 0.3, '#b3a994', 0.15 + rand(0.35));
+    k.beam(OAK, [-0.3, 0, 0.9], [0, 1.6, 0.9], 0.1);
+    k.beam(OAK, [0.4, 0, 0.9], [0, 1.6, 0.9], 0.1);
+  },
   ruin(k) {
     k.add('wall', turned([[1.9, -0.4], [1.75, 1.2], [1.6, 3], [1.35, 3.1], [1.5, 1], [1.6, -0.4]], 18), MOSS); // prettier-ignore
     for (let i = 0; i < 9; i++) {
@@ -194,4 +232,14 @@ export const findPlans = {
   },
 };
 
-export const FIND_TALL = { ruin: 4.4, camp: 2.2, wreck: 2.6, stones: 2.8, orchard: 2.6, shaft: 3, bell: 1.9 };
+export const FIND_TALL = {
+  gate: 4.2,
+  road: 1.7,
+  ruin: 4.4,
+  camp: 2.2,
+  wreck: 2.6,
+  stones: 2.8,
+  orchard: 2.6,
+  shaft: 3,
+  bell: 1.9,
+};

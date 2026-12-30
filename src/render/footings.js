@@ -10,7 +10,7 @@ import { BUILDINGS } from '../data/buildings.js';
 export const footing = new Float32Array(CELL_COUNT);
 
 // fields and gardens bring their own earth, and these stand in the grass
-const NONE = ['field', 'farm', 'pile', 'lamp', 'chest', ...Object.keys(FIND_TYPES)];
+const NONE = ['field', 'farm', 'pile', 'lamp', 'chest', 'gate', 'road', ...Object.keys(FIND_TYPES)];
 
 /** Lays the earth anew for the buildings that stand now, and says which cells changed */
 export function layFootings() {

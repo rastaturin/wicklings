@@ -1,4 +1,5 @@
 import { campfire } from '../sim/needs.js';
+import { everybody } from '../sim/guests.js';
 import { state } from '../sim/state.js';
 import { landAt } from '../world/grid.js';
 import { AIR, rollFog } from './air.js';
@@ -69,15 +70,15 @@ export function render(dt, tool, ghost) {
 
 /** Gives newcomers a body, takes away those of people who are gone, and moves the rest */
 function drawPeople(dt) {
-  for (const person of state.folk) {
+  for (const person of everybody()) {
     if (bodies.has(person)) continue;
     const body = embody(person);
     bodies.set(person, body);
     folkLayer.add(body.g);
   }
-  const drawn = new Set(state.folk.map((person) => bodies.get(person).g));
+  const drawn = new Set(everybody().map((person) => bodies.get(person).g));
   for (const group of folkLayer.children.slice()) if (!drawn.has(group)) folkLayer.remove(group);
-  for (const person of state.folk) {
+  for (const person of everybody()) {
     const body = bodies.get(person),
       on = moveBody(person, body, dt) && sees(person.x, person.y, person.z, 3);
     body.g.visible = on;

@@ -18,6 +18,8 @@ import { ix } from '../world/map.js';
 import { keepSaying } from './messages.js';
 import { drawArrow, drawNameTag, drawSign, drawTrail, outline, words } from './signs.js';
 import { requiresText } from './requires.js';
+import { signSpot } from './pick.js';
+import { signsInFog } from '../sim/signs-in-fog.js';
 import { trailNeeds } from './text.js';
 import { ui } from './ui-state.js';
 
@@ -32,7 +34,9 @@ export function overlay() {
     keepSaying(ui.plan.error || (first.length ? requiresText(first) : trailNeeds(ui.plan)));
   }
   if (ui.ghost && BUILDINGS[ui.tool]) outlineGhost(BUILDINGS[ui.tool], ui.ghost);
+  fogSigns();
   buildingSigns();
+  guestSign();
   for (const trail of state.trails) trailSign(trail);
   for (const person of state.folk)
     if (bodies.has(person) && sees(person.x, person.y, person.z)) personSigns(person);
@@ -108,6 +112,26 @@ const pickNeeded = ({ veins, left }) =>
         .map(veinTier),
     ),
   );
+
+/* ---------- what shows through the fog, and who waits by the fire ---------- */
+
+function fogSigns() {
+  for (const sign of signsInFog()) {
+    const spot = signSpot(sign);
+    if (!sees(...spot, 4)) continue;
+    const [x, y] = toScreen(...spot);
+    drawSign(x, y + Math.sin(view.time * 1.4 + sign.x) * 2, sign.icon);
+    if (ui.picked?.o === sign || cam.h < 45) drawNameTag(x, y + 3, sign.name);
+  }
+}
+
+function guestSign() {
+  const { guest } = state,
+    body = guest && bodies.get(guest);
+  if (!body || state.world.guest?.leaving) return;
+  const [x, y] = toScreen(body.x, body.y + 2.1, body.z);
+  drawSign(x, y + Math.sin(view.time * 3) * 2, words('?', '#f3d28a', 24));
+}
 
 /* ---------- trails ---------- */
 
