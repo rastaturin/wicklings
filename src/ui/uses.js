@@ -39,7 +39,7 @@ export function usesOf(r) {
       o.push([
         goodPic[recipe.id],
         GOODS[recipe.id],
-        `${recipe.in[r]} for ${recipe.makes}, at the ${lower(BUILDINGS[recipe.at].name)}`,
+        `${recipe.in[r]} for ${recipe.makes}, at the ${lower(BUILDINGS[recipe.at].name)}${recipe.with ? ' with ' + lower(BUILDINGS[recipe.with].name) : ''}`,
         'g:' + recipe.id,
       ]);
   for (const k in BUILDINGS) {
@@ -67,8 +67,8 @@ export function sourcesOf(r) {
       o.push([
         recipe.at === 'hearth' ? hatPic.any : toolPic[recipe.at],
         BUILDINGS[recipe.at].name,
-        `${listWords(Object.entries(recipe.in).map(([k, n]) => `${n} ${lower(GOODS[k])}`))} for ${recipe.makes}`,
-        recipe.at,
+        `${listWords(Object.entries(recipe.in).map(([k, n]) => `${n} ${lower(GOODS[k])}`))} for ${recipe.makes}${recipe.with ? '. Needs ' + lower(BUILDINGS[recipe.with].name) : ''}`,
+        recipe.with || recipe.at,
       ]);
   for (const k in BUILDINGS) {
     const spec = BUILDINGS[k];
@@ -87,7 +87,7 @@ export function sourcesOf(r) {
       ]);
   }
   const m = MATERIALS.filter((m) => m.gives === r);
-  if (m.length || r === 'glow')
+  if (m.length || r === 'glow' || r === 'copperore')
     o.push([
       toolPic.mine,
       'Quarry',
@@ -97,6 +97,7 @@ export function sourcesOf(r) {
         stone: 'Grey ground, and a little under every meadow',
         coal: 'Black ground',
         ore: 'Rusty ground across the river',
+        copperore: 'Under the water of a quarry with a pump',
         glow: 'Only in the hollow behind the granite wall',
       }[r],
       'mine',
@@ -113,7 +114,7 @@ export function purpose(r) {
       : x[3] === 'g:lens'
         ? 'the great lens'
         : BUILDINGS[x[3]] && BUILDINGS[x[3]].name === x[1]
-          ? lower(x[1]).replace(/y$/, 'ie') + 's'
+          ? lower(x[1]).replace(/y$/, 'ie').replace(/s$/, '') + 's'
           : lower(x[1]),
   );
   return u.length

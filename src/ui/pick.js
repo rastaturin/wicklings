@@ -1,4 +1,5 @@
 // What is under a finger or the pointer
+import { BUILDINGS } from '../data/buildings.js';
 import { bodies } from '../render/bodies.js';
 import { TALL } from '../render/building-plans.js';
 import { _v, toScreen, viewDirection, zoom } from '../render/camera.js';
@@ -32,6 +33,7 @@ export function buildingAt(x, y) {
   let best = null,
     nearest = 1e9;
   for (const building of state.buildings) {
+    if (BUILDINGS[building.type].fits) continue; // a tap on a machine means its host
     const far = distanceToBox(eye, ray, boxOf(building));
     if (far >= nearest) continue;
     nearest = far;

@@ -1,6 +1,7 @@
 import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { closeWorkplace, openWorkplace, removeBuilding } from '../sim/commands.js';
+import { closeWorkplace, fitAddon, openWorkplace, removeBuilding } from '../sim/commands.js';
+import { addonOf } from '../sim/addons.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { chips } from './chips.js';
@@ -9,6 +10,7 @@ import { giveJob } from './job-cards.js';
 import { dropTool, follow, openBook, pick } from './navigate.js';
 import { buildingHTML } from './panel-building.js';
 import { personHTML } from './panel-person.js';
+import { ping } from './sound.js';
 import { lower } from './text.js';
 import { changed, onChange, ui } from './ui-state.js';
 import { purpose } from './uses.js';
@@ -60,6 +62,9 @@ const ACTIONS = {
   hire: () => choose(true),
   shutdown: closeWorkplace,
   reopen: openWorkplace,
+  unfit(building) {
+    removeBuilding(addonOf(building));
+  },
   remove(building) {
     removeBuilding(building);
     pick(null);
@@ -75,7 +80,7 @@ function choose(on) {
 $('#panel').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button || follow(button)) return;
-  const { a: action, job, who, hire, free } = button.dataset;
+  const { a: action, job, who, hire, free, fit } = button.dataset;
   if (!ui.picked) {
     if (action === 'close') dropTool();
     return;
@@ -85,6 +90,7 @@ $('#panel').onclick = (e) => {
   if (action) ACTIONS[action](picked);
   if (job) giveJob(who, job);
   if (hire) giveJob(hire, picked.id);
+  if (fit && fitAddon(picked, fit)) ping(440, 0.15);
   if (free) giveJob(free, 'any');
   changed();
 };

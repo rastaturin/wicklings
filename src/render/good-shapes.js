@@ -50,6 +50,27 @@ export const GOOD_SHAPES = {
   steel: (k) => {
     for (let i = 0; i < 3; i++) k.box('metal', '#b4c0cc', 0, 0.03 + i * 0.05, 0, 0.42, 0.04, 0.12, i * 0.2);
   },
+  gear: (k) => {
+    k.add('metal', new THREE.TorusGeometry(0.19, 0.06, 5, 16), '#d9b45c', 0, 0.26, 0);
+    k.rod('metal', '#d9b45c', [-0.18, 0.26, 0], [0.18, 0.26, 0], 0.035);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      k.box('metal', '#d9b45c', Math.cos(a) * 0.27, 0.26 + Math.sin(a) * 0.27, 0, 0.08, 0.08, 0.1, 0, 0, a);
+    }
+  },
+  beam: (k) => {
+    for (const y of [0.05, 0.25]) k.box('metal', '#59606b', 0, y, 0, 1.3, 0.05, 0.22);
+    k.box('metal', '#59606b', 0, 0.15, 0, 1.3, 0.18, 0.06);
+  },
+  clear: (k) => k.box('metal', '#e2fbff', 0, 0.26, 0, 0.44, 0.5, 0.03, 0.3, -0.2),
+  copperore: (k) => k.add('wall', lumpGeo, '#4f9a83', 0, 0.12, 0, 0.4, 1),
+  copper: (k) => {
+    for (let i = 0; i < 2; i++) k.box('metal', '#d27a45', 0, 0.04, (i - 0.5) * 0.16, 0.36, 0.07, 0.12);
+  },
+  bell: (k) => {
+    k.rod('metal', '#d27a45', [0, 0, 0], [0, 0.36, 0], 0.26, 0.12, 12);
+    k.add('metal', new THREE.SphereGeometry(0.12, 10, 6), '#d27a45', 0, 0.36, 0);
+  },
   glow: (k) => crystal(k, 0.5),
   berry: (k) => {
     basketShape(k);

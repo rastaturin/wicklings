@@ -2,6 +2,7 @@ import { CLAY, MATERIALS, SOIL, STONE } from '../data/materials.js';
 import { ground, groundChanged, mat, setGround, wear } from '../world/grid.js';
 import { inside, ix } from '../world/map.js';
 import { HOLLOW } from '../world/shape.js';
+import { fitted } from './addons.js';
 import { plot } from './plot.js';
 import { add } from './stock.js';
 
@@ -30,9 +31,38 @@ export function deposits(c, r) {
 }
 
 /** @type {(k: string) => number} */
-export const veinTier = (k) => (k === 'glow' ? 2 : MATERIALS[+k].tier);
+export const veinTier = (k) => (k === 'glow' ? 2 : k === 'copper' ? 1 : MATERIALS[+k].tier);
 /** @type {(k: string) => string} */
-export const veinGood = (k) => (k === 'glow' ? 'glow' : /** @type {string} */ (MATERIALS[+k].gives));
+export const veinGood = (k) =>
+  k === 'glow' ? 'glow' : k === 'copper' ? 'copperore' : /** @type {string} */ (MATERIALS[+k].gives);
+
+/** @type {(k: string) => string} */
+export const veinName = (k) =>
+  k === 'glow' ? 'glowstone' : k === 'copper' ? 'copper ore' : MATERIALS[+k].name;
+
+/** What is left here to dig. Copper lies under water, so it takes a pump that runs.
+ * @type {(building: Building) => string[]} */
+export const veinsLeft = (building) =>
+  Object.keys(building.veins).filter(
+    (vein) => building.left[vein] > 0 && (vein !== 'copper' || fitted(building) === 'pump'),
+  );
+
+/**
+ * A pump drains the ground below: more of the same, and copper. It happens once in each quarry.
+ * @param {Building} building
+ */
+export function openSecondLayer(building) {
+  if (building.layer) return;
+  building.layer = true;
+  const rock = Object.keys(building.veins).reduce(
+    (sum, vein) => sum + (veinTier(vein) > 0 ? building.veins[vein] : 0),
+    0,
+  );
+  for (const vein in building.veins) add(building.left, vein, Math.round(building.veins[vein] * 1.1));
+  building.veins.copper = 25;
+  building.left.copper = 14 + Math.round(rock * 0.35); // rocky ground holds more
+  building.full = Object.values(building.left).reduce((sum, n) => sum + n, building.full);
+}
 
 /** @type {(n: Goods) => string} */
 export const veinNames = (n) => {
@@ -40,7 +70,7 @@ export const veinNames = (n) => {
   return Object.keys(n)
     .filter((k) => n[k] / t > 0.04)
     .sort((a, b) => n[b] - n[a])
-    .map((k) => (k === 'glow' ? 'glowstone' : MATERIALS[+k].name))
+    .map((k) => veinName(k))
     .join(', ');
 };
 

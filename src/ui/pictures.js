@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
+import { ADDONS, BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
+import { movingParts } from '../render/addons.js';
 import { OAK, PALE } from '../render/building-parts.js';
 import { TALL, buildingPlan } from '../render/building-plans.js';
 import { sails } from '../render/buildings.js';
@@ -42,6 +43,7 @@ function buildingModel(type) {
   const p = buildingPlan(type),
     G = new THREE.Group();
   for (const k in p.geo) G.add(new THREE.Mesh(p.geo[k], matOf(k)));
+  for (const part of movingParts(p.movings)) G.add(part.group);
   if (p.sailAt) {
     const s = sails.group();
     s.position.fromArray(p.sailAt);
@@ -78,6 +80,18 @@ for (const k of [...BUILDABLE, 'hearth']) {
     186,
     156,
   );
+}
+
+for (const type of ADDONS) {
+  // a machine stands beside the middle of the plot, so the picture looks for it
+  const model = buildingModel(type),
+    box = new THREE.Box3().setFromObject(model),
+    middle = box.getCenter(new V3()),
+    size = box.getSize(new V3());
+  model.position.set(-middle.x, 0, -middle.z);
+  const holder = new THREE.Group();
+  holder.add(model);
+  toolPic[type] = portrait(holder, Math.max(size.y, size.x, size.z) * 1.25 + 0.6, middle.y, 186, 156);
 }
 
 function portraitOf(look, hat, full) {

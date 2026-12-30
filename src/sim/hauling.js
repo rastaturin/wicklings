@@ -1,5 +1,6 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS, HEAVY } from '../data/goods.js';
+import { fitted } from './addons.js';
 import { chooseRecipe } from './crafting.js';
 import { gather } from './gathering.js';
 import { canReach, distance } from './geometry.js';
@@ -150,7 +151,7 @@ const canTakeFrom = (person, building, good) => canSpare(building, good) && canR
  * @param {number} want
  */
 function carry(person, good, from, to, want) {
-  const load = person.barrow ? 8 : HEAVY[good] ? 2 : 4,
+  const load = person.barrow || fitted(from) === 'cart' ? 8 : HEAVY[good] ? 2 : 4,
     n = Math.max(1, Math.min(load, available(from, good), want));
   reserve(from, { [good]: n });
   add(to.incoming, good, n);

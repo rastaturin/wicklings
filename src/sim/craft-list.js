@@ -1,6 +1,7 @@
+import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { recipeFor } from '../data/recipes.js';
-import { takesOrders } from './crafting.js';
+import { canMakeAt, takesOrders } from './crafting.js';
 import { hearth, state } from './state.js';
 import { available } from './stock.js';
 
@@ -52,10 +53,20 @@ function waitsFor(building, id) {
  * @returns {CraftEntry}
  */
 function ordered(building, id, place) {
-  const uses = recipeFor(id).in,
-    missing = Object.keys(uses)
-      .filter((good) => available(hearth(), good) < uses[good])
-      .map((good) => `${uses[good]} ${nameOf(good)}${state.wanted.has(good) ? ' (being made)' : ''}`);
+  const recipe = recipeFor(id),
+    uses = recipe.in;
+  if (recipe.with && !canMakeAt(building, recipe))
+    return {
+      building,
+      id,
+      place,
+      part: 0,
+      state: 'short',
+      text: `Needs ${BUILDINGS[recipe.with].name.toLowerCase()} here`,
+    };
+  const missing = Object.keys(uses)
+    .filter((good) => available(hearth(), good) < uses[good])
+    .map((good) => `${uses[good]} ${nameOf(good)}${state.wanted.has(good) ? ' (being made)' : ''}`);
   return {
     building,
     id,

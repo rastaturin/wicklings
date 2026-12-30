@@ -1,6 +1,7 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { RECIPES, recipeFor } from '../data/recipes.js';
+import { fitted } from './addons.js';
 import { emit } from './events.js';
 import { canReach, isHome } from './geometry.js';
 import { planMissingParts } from './missing-parts.js';
@@ -20,8 +21,16 @@ import {
 import { dropTask } from './tasks.js';
 
 /** @type {(id: string) => Building | undefined} */
-export const stationFor = (id) =>
-  state.buildings.find((building) => building.type === recipeFor(id).at && building.done);
+export const stationFor = (id) => stationsFor(id)[0];
+
+/** @type {(id: string) => Building[]} */
+const stationsFor = (id) =>
+  state.buildings.filter((building) => building.done && canMakeAt(building, recipeFor(id)));
+
+/** Whether this kind of building makes it, and has the add-on for it
+ * @type {(building: Building, recipe: Recipe) => boolean} */
+export const canMakeAt = (building, recipe) =>
+  building.type === recipe.at && (!recipe.with || fitted(building) === recipe.with);
 
 /** Whether things are made here to order: at a station, or by hand at the hearth
  * @type {(building: Building) => boolean} */
@@ -36,7 +45,8 @@ export const takesOrders = (building) =>
  * @returns {boolean} false when there is nowhere to make it yet
  */
 export function orderGood(id) {
-  const station = stationFor(id);
+  // the station with the shortest line
+  const [station] = stationsFor(id).sort((a, b) => a.queue.length - b.queue.length);
   if (!station) return false;
   station.queue.push(id);
   planMissingParts();
@@ -95,7 +105,9 @@ export function chooseRecipe(building) {
     if (!isStuck(building, recipe)) return recipe;
     putOff(building);
   }
-  const order = building.queue.findIndex((id) => canPay(building, recipeFor(id)));
+  const order = building.queue.findIndex(
+    (id) => canMakeAt(building, recipeFor(id)) && canPay(building, recipeFor(id)),
+  );
   if (order >= 0) {
     [building.making] = building.queue.splice(order, 1);
     building.ordered = true;
@@ -123,8 +135,11 @@ function nothingToMake(building) {
  * @param {Building} building
  * @param {Recipe} recipe
  */
-const isStuck = (building, { in: uses }) =>
-  !building.crafting &&
+const isStuck = (building, recipe) =>
+  !building.crafting && (!canMakeAt(building, recipe) || lacksParts(building, recipe));
+
+/** @type {(building: Building, recipe: Recipe) => boolean} */
+const lacksParts = (building, { in: uses }) =>
   building.type !== 'hearth' &&
   Object.keys(uses).some(
     (good) =>
@@ -144,7 +159,7 @@ function neededRecipe(building) {
   )
     return ladder;
   return RECIPES.find(
-    (recipe) => recipe.at === building.type && state.wanted.has(recipe.id) && canPay(building, recipe),
+    (recipe) => state.wanted.has(recipe.id) && canMakeAt(building, recipe) && canPay(building, recipe),
   );
 }
 
@@ -162,7 +177,7 @@ const laddersShort = () =>
 const recipeToKeep = (building) =>
   RECIPES.find(
     (recipe) =>
-      recipe.at === building.type &&
+      canMakeAt(building, recipe) &&
       building.auto[recipe.id] &&
       totalOf(recipe.id) < building.auto[recipe.id] &&
       canPay(building, recipe) &&
@@ -216,7 +231,7 @@ function craft(person, building, recipe) {
     steps: [
       { go: building },
       {
-        work: recipe.sec,
+        work: recipe.sec / (BUILDINGS[fitted(building)]?.speed || 1),
         act: building.type === 'kiln' ? 'tend' : 'hammer',
         trade: 'craft',
         tick(part) {

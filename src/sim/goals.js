@@ -22,14 +22,8 @@ export const GOALS = [
   },
   {
     t: 'Set up a workbench',
-    d: 'It is under Workshops. Tools start here.',
+    d: 'It is under Workshops. Somebody will make a stone pick there for the first miner.',
     ok: () => hasBuilding('bench'),
-    at: [70, 74],
-  },
-  {
-    t: 'Craft a stone pick',
-    d: 'Open Craft. A miner can’t work without one.',
-    ok: () => state.made.pick1 || state.made.pick2 || state.made.pick3,
     at: [70, 74],
   },
   {
@@ -57,10 +51,34 @@ export const GOALS = [
     at: [117, 80],
   },
   {
+    t: 'Put a lathe on the workbench',
+    d: 'Tap the workbench and choose its add-on. A lathe cuts gears, and every machine needs gears.',
+    ok: () => hasBuilding('lathe'),
+    at: [70, 74],
+  },
+  {
+    t: 'Spend your first gears',
+    d: 'Bellows on a kiln give steel and clear glass. Your gears go there, or towards a water hammer. You choose.',
+    ok: () => hasBuilding('bellows'),
+    at: [70, 74],
+  },
+  {
     t: 'Break into the crystal hollow',
-    d: 'Only a steel pick breaks its granite wall. Order one in Craft, then drag a trail through on the level.',
+    d: 'Only a steel pick breaks its granite wall. Steel takes bellows. Order the pick in Craft, then drag a trail through on the level.',
     ok: () => isReachable(146, 74),
     at: [143, 76],
+  },
+  {
+    t: 'Let the river swing the hammer',
+    d: 'A smithy on the river bank can take a water hammer. It forges iron beams.',
+    ok: () => hasBuilding('hammer2'),
+    at: [86, 84],
+  },
+  {
+    t: 'Pump out a quarry',
+    d: 'Copper lies under the water. A quarry has room for a pump or a rail cart, not both.',
+    ok: () => hasBuilding('pump'),
+    at: [73, 90],
   },
   {
     t: 'Climb the cliff',

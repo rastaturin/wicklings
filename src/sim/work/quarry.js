@@ -1,7 +1,8 @@
 import { ENOUGH, GOODS } from '../../data/goods.js';
 import { emit } from '../events.js';
 import { canReach, spotIn } from '../geometry.js';
-import { deepenQuarry, veinGood, veinTier } from '../veins.js';
+import { fitted } from '../addons.js';
+import { deepenQuarry, veinGood, veinTier, veinsLeft } from '../veins.js';
 import { random } from '../random.js';
 import { state } from '../state.js';
 import { add, inStore, recordFlow, sumOf } from '../stock.js';
@@ -9,9 +10,6 @@ import { bestPickInStore, fetchPick, tierOf, wearPick } from '../tools.js';
 
 const HOLDS = 8; // goods that can wait at the quarry
 const WEAR = 3; // on the pick, each time it digs something that hands cannot
-
-/** @type {(building: Building) => string[]} */
-const veinsLeft = (building) => Object.keys(building.veins).filter((vein) => building.left[vein] > 0);
 
 /** @type {Work['hasPlenty']} */
 export function hasPlenty(building, share) {
@@ -37,7 +35,7 @@ export function startWork(person, building) {
     best = bestPickInStore();
   if (best > tierOf(person) && (tierOf(person) === 0 || open(best).length > veins.length))
     return fetchPick(person, best);
-  if (!veins.length || sumOf(building.stock) >= HOLDS) return false;
+  if (!veins.length || sumOf(building.stock) >= HOLDS * (fitted(building) === 'cart' ? 3 : 1)) return false;
   digOut(person, building, pickVein(building, veins));
   return true;
 }

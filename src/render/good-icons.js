@@ -19,6 +19,38 @@ export function drawGood(g, good, x, y, scale = 1) {
 
 /** One picture for each good, around (0, 0) */
 const ICONS = {
+  gear(g) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      line(g, Math.cos(a) * 6, Math.sin(a) * 6, Math.cos(a) * 10.5, Math.sin(a) * 10.5, 4, '#a87f34');
+    }
+    ellipse(g, 0, 0, 8, 8, '#d9b45c');
+    ellipse(g, -1, -1, 5.6, 5.6, '#ecd08a');
+    ellipse(g, 0, 0, 3, 3, '#4a3a20');
+  },
+  beam(g) {
+    poly(g, [[-11, 3], [9, -7], [11, -5], [-9, 5]], '#8d95a1'); // prettier-ignore
+    poly(g, [[-9, 5], [11, -5], [11, -2], [-9, 8]], '#4c525c'); // prettier-ignore
+    poly(g, [[-11, 8], [9, -2], [11, 0], [-9, 10]], '#6f7782'); // prettier-ignore
+  },
+  clear(g) {
+    poly(g, [[-7, -9], [8, -7], [7, 9], [-8, 7]], '#c9f1f6'); // prettier-ignore
+    poly(g, [[-4, -8], [1, -8], [-5, 7], [-8, 6]], '#ffffff'); // prettier-ignore
+  },
+  copperore(g) {
+    lump(g, ['#4f9a83', '#7cc4ab', '#96d6be', '#4f9a83', '#38745f', '#2b5a4a', '#c8743f']);
+  },
+  copper(g) {
+    roundRect(g, -10, 0, 20, 7, 1.5, '#9c4f27');
+    roundRect(g, -10, -1, 20, 4, 1.5, '#d8834f');
+    roundRect(g, -7, -7, 15, 6, 1.5, '#b8602f');
+    roundRect(g, -7, -8, 15, 3.6, 1.5, '#eda06d');
+  },
+  bell(g) {
+    poly(g, [[-3, -9], [3, -9], [6, -2], [7, 4], [10, 7], [-10, 7], [-7, 4], [-6, -2]], '#c8743f'); // prettier-ignore
+    poly(g, [[-2, -8], [0, -8], [-2, 5], [-6, 5], [-4, -2]], '#eda06d'); // prettier-ignore
+    ellipse(g, 0, 8.5, 2.6, 2.2, '#6b3a1e');
+  },
   log(g) {
     const q = g.createLinearGradient(0, -5, 0, 5);
     q.addColorStop(0, '#8d7052');

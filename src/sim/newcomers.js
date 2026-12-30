@@ -1,8 +1,10 @@
 import { BUILDINGS } from '../data/buildings.js';
+import { RANK_XP, TRADES } from '../data/people.js';
 import { emit } from './events.js';
 import { addFolk } from './folk.js';
 import { isHome } from './geometry.js';
 import { roomCount } from './needs.js';
+import { random } from './random.js';
 import { hearth, state } from './state.js';
 import { mealsInStore } from './stock.js';
 
@@ -17,6 +19,11 @@ export function welcomeNewcomer() {
   const homes = state.buildings.filter((b) => b.done && BUILDINGS[b.type].homes && isHome(b)),
     door = homes.pop() || hearth(),
     person = addFolk(door.c, door.r);
-  emit('say', person.name + ' has moved in');
+  if (state.buildings.some((b) => b.type === 'belfry' && b.done)) {
+    const trades = Object.keys(TRADES),
+      trade = trades[Math.floor(random() * trades.length)];
+    person.skill[trade] = RANK_XP[3];
+    emit('say', `${person.name} followed the bell here, an expert at ${TRADES[trade].toLowerCase()}`);
+  } else emit('say', person.name + ' has moved in');
   emit('sound', 'done');
 }

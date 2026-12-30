@@ -59,7 +59,8 @@ export const RECIPES = [
   {
     id: 'lens',
     at: 'bench',
-    in: { glass: 4, iron: 1 },
+    with: 'lathe',
+    in: { clear: 4, copper: 2 },
     makes: 1,
     sec: 14,
     keep: 1,
@@ -121,7 +122,8 @@ export const RECIPES = [
   },
   {
     id: 'steel',
-    at: 'forge',
+    at: 'kiln',
+    with: 'bellows',
     in: { iron: 1, coal: 2 },
     makes: 1,
     sec: 10,
@@ -156,6 +158,56 @@ export const RECIPES = [
     keep: 1,
     text: 'For the wheat field.',
   },
+  {
+    id: 'gear',
+    at: 'bench',
+    with: 'lathe',
+    in: { iron: 1, plank: 1 },
+    makes: 2,
+    sec: 6,
+    keep: 4,
+    text: 'Turn a disc and cut its teeth.',
+  },
+  {
+    id: 'beam',
+    at: 'forge',
+    with: 'hammer2',
+    in: { iron: 2, coal: 1 },
+    makes: 1,
+    sec: 10,
+    keep: 2,
+    text: 'Weld bars under the great hammer.',
+  },
+  {
+    id: 'clear',
+    at: 'kiln',
+    with: 'bellows',
+    in: { glass: 2, coal: 1 },
+    makes: 2,
+    sec: 8,
+    keep: 4,
+    text: 'Melt glass once more, white-hot.',
+  },
+  {
+    id: 'copper',
+    at: 'kiln',
+    with: 'bellows',
+    in: { copperore: 2, coal: 1 },
+    makes: 1,
+    sec: 7,
+    keep: 2,
+    text: 'Smelt the green ore.',
+  },
+  {
+    id: 'bell',
+    at: 'kiln',
+    with: 'bellows',
+    in: { copper: 4, clay: 2 },
+    makes: 1,
+    sec: 14,
+    keep: 1,
+    text: 'Pour copper into a clay mould.',
+  },
 ];
 
 /**
@@ -163,3 +215,19 @@ export const RECIPES = [
  * @type {(id: string) => Recipe}
  */
 export const recipeFor = (id) => /** @type {Recipe} */ (RECIPES.find((recipe) => recipe.id === id));
+
+/** What the village makes by itself whenever something needs it. The player hardly has to think of these. */
+export const ROUTINE = [
+  'plank',
+  'firewood',
+  'ladder',
+  'torch',
+  'mortar',
+  'coal',
+  'lime',
+  'brick',
+  'glass',
+  'bloom',
+  'iron',
+  'pick1',
+];

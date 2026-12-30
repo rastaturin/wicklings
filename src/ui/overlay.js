@@ -59,7 +59,8 @@ function buildingSigns() {
   for (const building of state.buildings) {
     const { cx, y, cz, w, d } = building;
     if (!sees(cx, y, cz, 5)) continue;
-    const [sx, sy] = toScreen(cx, y + signHeight(building), cz),
+    const [mx, sy] = toScreen(cx, y + signHeight(building), cz),
+      sx = BUILDINGS[building.type].fits ? mx - 38 : mx, // beside the sign of its host
       sign = signOf(building, orders.get(building));
     if (sign) drawSign(sx, sy, sign.content, sign);
     if (ui.picked?.o === building) {

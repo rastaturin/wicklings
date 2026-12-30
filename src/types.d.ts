@@ -37,6 +37,8 @@ interface Recipe {
   id: string;
   /** the building it is made at */
   at: string;
+  /** the add-on that building needs for it */
+  with?: string;
   in: Goods;
   /** how many it makes */
   makes: number;
@@ -65,6 +67,11 @@ interface BuildingType {
   act?: string;
   /** makes whatever is ordered from RECIPES */
   station?: boolean;
+  /** an add-on: the building it is put on, and whether that must stand by the river */
+  fits?: string;
+  river?: boolean;
+  /** how many times as fast a station works with this add-on */
+  speed?: number;
 }
 
 /* ---------- the village ---------- */
@@ -131,6 +138,8 @@ interface Building extends Site {
   left: Goods;
   full: number;
   deep?: number;
+  /** a pump has opened the second layer */
+  layer?: boolean;
   /** no pick is good enough for what is left */
   lack?: boolean;
 }
@@ -376,7 +385,7 @@ interface SavedBuilding
       'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'queue' | 'auto' | 'orders' | 'crop' | 'deep'
     >,
     // making and ordered since 4.2; the others only quarries have
-    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full'>> {
+    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full' | 'layer'>> {
   prog: number;
 }
 

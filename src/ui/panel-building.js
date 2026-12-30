@@ -1,14 +1,15 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS, PICK } from '../data/goods.js';
-import { MATERIALS } from '../data/materials.js';
+import { RECIPES } from '../data/recipes.js';
+import { addonOf, addonsFor, whyNotFit } from '../sim/addons.js';
 import { craftList } from '../sim/craft-list.js';
 import { takesOrders } from '../sim/crafting.js';
 import { crewOf } from '../sim/jobs.js';
 import { homeOf } from '../sim/needs.js';
-import { state } from '../sim/state.js';
+import { hearth, state } from '../sim/state.js';
 import { buildingStatus } from '../sim/status.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
-import { veinGood, veinTier } from '../sim/veins.js';
+import { veinGood, veinName, veinTier } from '../sim/veins.js';
 import { chips } from './chips.js';
 import { jobLine, skillAt } from './job-cards.js';
 import { orderHTML } from './making.js';
@@ -24,6 +25,7 @@ export const buildingHTML = (building, choosing) =>
   [
     heading(building),
     building.done ? production(building) : materials(building),
+    building.done ? machine(building) : '',
     building.left ? ground(building) : '',
     residents(building),
     building.type === 'hearth' ? larder() : '',
@@ -55,6 +57,37 @@ function production(building) {
   return h;
 }
 
+/* ---------- the machine on it, or those to choose from ---------- */
+
+function machine(host) {
+  const choices = addonsFor(host.type);
+  if (!choices.length) return '';
+  const addon = addonOf(host);
+  if (addon) return `<h3>Add-on</h3>${standing(addon)}`;
+  return `<h3>${choices.length > 1 ? 'Room for one add-on. Choose' : 'Room for an add-on'}</h3>${choices.map((type) => choice(host, type)).join('')}`;
+}
+
+function standing(addon) {
+  const { name, text } = BUILDINGS[addon.type],
+    status = addon.done ? null : buildingStatus(addon);
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[addon.type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${addon.done ? opens(addon.type) : `<p class="st ${status[0]}">${status[1]}</p><div class="chips">${chips(addon.need, addon.stock)}</div>`}<div class="acts"><button data-a="unfit">${addon.done ? 'Take it off, and get everything back' : 'Cancel'}</button></div></div>`;
+}
+
+function choice(host, type) {
+  const { name, text, cost } = BUILDINGS[type],
+    why = whyNotFit(host, type);
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${opens(type)}<div class="chips">${chips(cost, hearth().stock)}</div>${why ? `<small class="for">${why}</small>` : ''}<div class="acts"><button class="go" data-fit="${type}" ${why ? 'disabled' : ''}>Add ${name.toLowerCase()}</button></div></div>`;
+}
+
+/** The goods a machine makes possible */
+function opens(type) {
+  const goods = RECIPES.filter((recipe) => recipe.with === type).map((recipe) => recipe.id);
+  if (type === 'pump') goods.push('copperore');
+  return goods.length
+    ? `<small>Opens</small><div class="chips">${goods.map((good) => `<button class="chip" data-good="${good}"><img src="${goodPic[good]}" alt="">${GOODS[good]}</button>`).join('')}</div>`
+    : '';
+}
+
 /* ---------- a quarry ---------- */
 
 function ground({ veins, left }) {
@@ -69,7 +102,7 @@ function ground({ veins, left }) {
 function veinHTML(vein, left) {
   const good = veinGood(vein),
     tier = veinTier(vein),
-    name = vein === 'glow' ? 'glowstone' : MATERIALS[vein].name;
+    name = veinName(vein);
   return `<button class="vein" data-good="${good}"><img src="${goodPic[good]}" alt=""><span>${name[0].toUpperCase() + name.slice(1)}, ${tier ? PICK[tier].n : 'by hand'}</span><b>${left}</b></button>`;
 }
 

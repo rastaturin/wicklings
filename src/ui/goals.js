@@ -20,7 +20,7 @@ export function showGoal() {
         .map((good) => `${building.stock[good] || 0}/${building.need[good]} ${GOODS[good].toLowerCase()}`)
         .join(', ') +
       '.' +
-      (state.made.lens ? '' : ' The lens needs glass, melted from beach sand.');
+      (state.made.lens ? '' : ' The lens needs clear glass and copper.');
   }
   setText($('#goal b'), g.t);
   setText($('#goal small'), d);

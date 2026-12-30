@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import { hostOf } from '../sim/addons.js';
+import { ADDONS } from '../data/buildings.js';
 import { state } from '../sim/state.js';
 import { lerp } from '../util/math.js';
+import { movePart } from './addons.js';
 import { TALL } from './building-plans.js';
 import { pegs, raise, scaffold } from './buildings.js';
 import { sees } from './camera.js';
@@ -17,7 +20,7 @@ const RISING = 1; // cut off at the height it has reached
 const STANDING = 2;
 
 const FROM_THE_START = ['chest', 'lantern'];
-const NO_SCAFFOLD = ['lamp', 'field', 'farm'];
+const NO_SCAFFOLD = ['lamp', 'field', 'farm', ...ADDONS];
 const HOT = ['forge', 'kiln', 'bake'];
 
 /** Makes the models follow the buildings of the village */
@@ -68,6 +71,7 @@ function setStage(building, shown, stage) {
     if (material) mesh.material = stage === RISING ? cutMaterial(material, shown) : matOf(material);
   }
   for (const part of ['flame', 'sails', 'bulb']) if (shown[part]) shown[part].visible = stage === STANDING;
+  for (const part of shown.movings) part.group.visible = stage === STANDING;
 }
 
 /** The material of a part, but nothing shows above the plane shown.cut */
@@ -116,9 +120,21 @@ function animate(building, shown, dt) {
     flame.material.opacity = shown.heat * (0.8 + 0.2 * Math.sin(view.time * 13));
     flame.material.color.setRGB(1, 0.42 + 0.1 * Math.sin(view.time * 9), 0.12);
   }
+  if (shown.movings.length && done) {
+    const busy = howBusy(building);
+    for (const part of shown.movings) movePart(part, dt, busy);
+  }
   if (sails && done) sails.rotation.z -= dt * (busy > 0 ? 1.1 : 0.16);
   if (bulb && type === 'lantern') bulb.material.color.setRGB(...lanternLight());
   if (type === 'field' || type === 'farm') growCrop(building, shown);
+}
+
+/** A machine runs while its host works, and the river never stops. The bell rings when the barge is in. */
+function howBusy(building) {
+  if (building.type === 'belfry') return state.boat.on > 0 ? 1 : 0.12;
+  const host = hostOf(building);
+  if (host && host.busy > 0) return 1;
+  return building.type === 'hammer2' ? 0.35 : 0;
 }
 
 const lanternLight = () => (state.won ? [2.4, 1.9, 1.1] : [0.16, 0.15, 0.14]);

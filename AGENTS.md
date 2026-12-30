@@ -71,6 +71,7 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 | Building, digging trails, opening the chest | `src/sim/labour.js` to begin it, `src/sim/steps/` while it goes on                    |
 | Who carries what, and where                 | `src/sim/hauling.js`                                                                  |
 | What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                                     |
+| Add-ons (lathe, bellows, pump and others)   | `ADDONS` in `src/data/buildings.js`, `src/sim/addons.js`, `src/render/addons.js`      |
 | Eating, resting, where people live          | `src/sim/needs.js`                                                                    |
 | Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player                |
 | What happens as time passes                 | `src/sim/update.js`                                                                   |

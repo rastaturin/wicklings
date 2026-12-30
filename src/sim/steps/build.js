@@ -1,11 +1,12 @@
 import { BUILDINGS } from '../../data/buildings.js';
+import { hostOf } from '../addons.js';
 import { effectRandom, puff } from '../effects.js';
 import { emit } from '../events.js';
 import { learn, speedAt } from '../folk.js';
 import { faceToward } from '../movement.js';
 import { state } from '../state.js';
 import { recordFlow } from '../stock.js';
-import { deepenQuarry } from '../veins.js';
+import { deepenQuarry, openSecondLayer } from '../veins.js';
 
 const DUST = '#b9a58a';
 
@@ -47,6 +48,9 @@ function finishBuilding(building) {
   building.incoming = {};
   puff(building.cx, building.y + 1, building.cz, 20, DUST, building.w);
   if (building.type === 'mine') deepenQuarry(building);
+  if (building.type === 'bench') building.auto.pick1 = 1; // nobody should have to ask for a simple pick
+  const host = hostOf(building);
+  if (building.type === 'pump' && host) openSecondLayer(host);
   if (building.type === 'lantern') {
     state.won = state.age;
     emit('win');

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { hash } from '../util/math.js';
 import { nearRiver } from '../world/grid.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { movingParts } from './addons.js';
 import { OAK, OLD, PALE } from './building-parts.js';
 import { TALL, buildingPlan, variantOf } from './building-plans.js';
 import { Kit } from './kit.js';
@@ -30,8 +32,9 @@ const flameMat = new THREE.MeshBasicMaterial({ color: '#ff9a3c', transparent: tr
 export function raise(b) {
   const p = buildingPlan(b.type, variantOf(b)),
     G = new THREE.Group(),
-    /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any }} */
-    shown = { g: G };
+    /** @type {{ g: THREE.Group, flame?: any, sails?: any, bulb?: any, movings: any[] }} */
+    shown = { g: G, movings: movingParts(p.movings) };
+  for (const part of shown.movings) G.add(part.group);
   for (const k in p.geo) {
     const m = new THREE.Mesh(p.geo[k], matOf(k));
     m.castShadow = k !== 'lit' && b.type !== 'field';
@@ -61,7 +64,7 @@ export function raise(b) {
     G.add(m);
     shown.bulb = m;
   }
-  if (b.type === 'dock') G.scale.x = nearRiver(b.c, b.r - 2) || 1;
+  if (b.type === 'dock' || BUILDINGS[b.type].river) G.scale.x = nearRiver(b.c, b.r - 2) || 1;
   if (b.type === 'pile') G.rotation.y = b.id;
   if (LIVED_IN.includes(b.type)) G.rotation.y = (hash(b.c * 1.9 + b.r * 7.7) - 0.5) * 0.13; // set by eye, not by ruler
   G.position.set(b.cx, b.y, b.cz);

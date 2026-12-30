@@ -134,7 +134,66 @@ export const BUILDINGS = {
     d: 4,
     cost: { stone: 8, plank: 4 },
     station: true,
-    text: 'Turns raw iron into wrought iron, steel and lasting tools. You choose what it makes, and any helper can work at it.',
+    text: 'Turns raw iron into wrought iron and lasting tools. You choose what it makes, and any helper can work at it.',
+  },
+  /* add-ons: `fits` names the building they are put on, and there is room for one on each */
+  lathe: {
+    name: 'Lathe',
+    fits: 'bench',
+    w: 4,
+    d: 3,
+    cost: { plank: 4, iron: 2 },
+    text: 'A great wheel turns the work while a blade shapes it. It cuts gears, and grinds the great lens.',
+  },
+  bellows: {
+    name: 'Bellows',
+    fits: 'kiln',
+    w: 4,
+    d: 4,
+    cost: { plank: 3, gear: 2, iron: 1 },
+    text: 'Blows the fire white-hot, for steel, clear glass, copper and bells.',
+  },
+  chamber: {
+    name: 'Second chamber',
+    fits: 'kiln',
+    w: 4,
+    d: 4,
+    cost: { brick: 8, mortar: 2 },
+    speed: 2,
+    text: 'Two fires instead of one. This kiln works twice as fast, but never gets hotter.',
+  },
+  hammer2: {
+    name: 'Water hammer',
+    fits: 'forge',
+    river: true,
+    w: 6,
+    d: 4,
+    cost: { plank: 6, gear: 4, iron: 2 },
+    speed: 2,
+    text: 'The river lifts a hammer no smith could swing. This smithy works twice as fast and forges iron beams.',
+  },
+  pump: {
+    name: 'Pump',
+    fits: 'mine',
+    w: 7,
+    d: 6,
+    cost: { beam: 2, gear: 3, plank: 3 },
+    text: 'Drains the ground below. A second layer opens, with more of the same and copper ore.',
+  },
+  cart: {
+    name: 'Rail cart',
+    fits: 'mine',
+    w: 7,
+    d: 6,
+    cost: { beam: 1, gear: 2, plank: 4 },
+    text: 'Rails out of the pit. Carriers fetch eight loads at a time instead of two, and three times as much can wait.',
+  },
+  belfry: {
+    name: 'Bell tower',
+    w: 3,
+    d: 3,
+    cost: { beam: 2, brick: 6, mortar: 2, bell: 1 },
+    text: 'Heard far beyond the valley. Everybody who moves in from now on already knows a trade well.',
   },
   dock: {
     name: 'Trading hoist',
@@ -163,10 +222,14 @@ export const GROUPS = {
   Materials: ['wood', 'mine', 'saw', 'kiln'],
   Workshops: ['bench', 'forge', 'dock'],
   Food: ['farm', 'field', 'mill', 'bake'],
-  Homes: ['home', 'house', 'lamp'],
+  Homes: ['home', 'house', 'belfry', 'lamp'],
 };
 
 export const BUILDABLE = Object.values(GROUPS).flat();
 
+/** What can be put on another building */
+export const ADDONS = Object.keys(BUILDINGS).filter((type) => BUILDINGS[type].fits);
+
 /** @type {Record<string, number>} */
-export const openAir = { mine: 1, farm: 1, field: 1, pile: 1, chest: 1, lamp: 1 }; // people walk through these
+export const openAir = { mine: 1, farm: 1, field: 1, pile: 1, chest: 1, lamp: 1 };
+for (const type of ADDONS) openAir[type] = 1; // people walk through these

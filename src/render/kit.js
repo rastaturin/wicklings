@@ -20,6 +20,8 @@ export class Kit {
     this.lampAt = undefined;
     /** @type {number[] | undefined} */
     this.sailAt = undefined;
+    /** @type {any[]} parts that move, see addons.js */
+    this.movings = [];
   }
   push(x, y, z, ry = 0, rx = 0, rz = 0) {
     this.stack.push(this.at.clone());

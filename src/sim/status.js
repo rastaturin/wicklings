@@ -1,5 +1,7 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
+import { canMakeAt } from './crafting.js';
+import { veinsLeft } from './veins.js';
 import { recipeFor } from '../data/recipes.js';
 import { isHome } from './geometry.js';
 import { hearth, state } from './state.js';
@@ -29,8 +31,13 @@ export function buildingStatus(building) {
       return ['ok', 'Making ' + GOODS[building.making].toLowerCase() + '.'];
     if (building.making) return ['ok', `Gathering materials for ${GOODS[building.making].toLowerCase()}.`];
     if (building.queue.length) {
-      const recipe = recipeFor(building.queue[0]),
-        no = Object.keys(recipe.in).filter((good) => available(home, good) < recipe.in[good]);
+      const recipe = recipeFor(building.queue[0]);
+      if (recipe.with && !canMakeAt(building, recipe))
+        return [
+          'bad',
+          `${GOODS[recipe.id]} ordered, but it takes ${BUILDINGS[recipe.with].name.toLowerCase()}.`,
+        ];
+      const no = Object.keys(recipe.in).filter((good) => available(home, good) < recipe.in[good]);
       return [
         'bad',
         `${GOODS[recipe.id]} ordered, but short of ${no.map((k) => GOODS[k].toLowerCase()).join(' and ')}.`,
@@ -42,8 +49,13 @@ export function buildingStatus(building) {
   const crew = state.folk.filter((person) => person.job === building);
   if (building.want === 0) return ['idle', 'Closed. Add a worker to open it.'];
   if (building.type === 'mine') {
-    if (!Object.values(building.left).some((n) => n > 0))
-      return ['bad', 'Worked out. Take it down and dig elsewhere.'];
+    if (!veinsLeft(building).length)
+      return [
+        'bad',
+        building.layer
+          ? 'Worked out. Take it down and dig elsewhere.'
+          : 'Worked out, down to the water. A pump would open the layer below.',
+      ];
     if (building.lack) return ['bad', 'No pick is good enough for what is left. Craft a better one.'];
   }
   if (building.type === 'field' && building.crop > 0 && building.crop < 1)

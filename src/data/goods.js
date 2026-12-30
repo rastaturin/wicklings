@@ -16,6 +16,12 @@ export const GOODS = {
   bloom: 'Iron bloom',
   iron: 'Wrought iron',
   steel: 'Steel',
+  gear: 'Gears',
+  beam: 'Iron beams',
+  clear: 'Clear glass',
+  copperore: 'Copper ore',
+  copper: 'Copper',
+  bell: 'Bells',
   glow: 'Glowstone',
   berry: 'Berries',
   grain: 'Grain',
@@ -51,6 +57,12 @@ export const ABOUT = {
   bloom: 'Raw iron full of slag. A smith must hammer it clean.',
   iron: 'Hammered clean at the smithy. Tough, and easy to shape.',
   steel: 'Iron baked for a long time in charcoal until it turns hard.',
+  gear: 'Cut on a lathe, tooth by tooth. Every machine needs some.',
+  beam: 'Too heavy for a smith. Only a water hammer can forge one.',
+  clear: 'Glass melted again, so hot that every bubble leaves it.',
+  copperore: 'Green rock from under the water. Only a pump gets down to it.',
+  copper: 'Red, soft and lasting. It rings when you strike it.',
+  bell: 'Cast in one pour, in a mould of clay.',
   glow: 'A crystal that never goes dark. It grows only in the hollow walled in by granite.',
   berry: 'A light meal. Two of them feed one person for a day.',
   grain: 'Wheat, sown and cut in the field.',
@@ -69,7 +81,18 @@ export const ABOUT = {
 };
 
 /** @type {Goods} */
-export const HEAVY = { log: 1, stone: 1, ore: 1, clay: 1, brick: 1, bloom: 1, sand: 1 };
+export const HEAVY = {
+  log: 1,
+  stone: 1,
+  ore: 1,
+  clay: 1,
+  brick: 1,
+  bloom: 1,
+  sand: 1,
+  beam: 1,
+  copperore: 1,
+  bell: 1,
+};
 /** @type {Goods} */
 export const MEAL = { bread: 1, berry: 0.5 };
 
@@ -96,6 +119,7 @@ export const ENOUGH = {
   sand: 20,
   coal: 24,
   ore: 20,
+  copperore: 16,
 }; // work rests once the hearth is this full
 
 /* ---------- the river barge ---------- */
@@ -130,4 +154,9 @@ export const PRICE = {
   scythe: 13,
   barrow: 17,
   glow: 14,
+  gear: 9,
+  beam: 24,
+  clear: 12,
+  copperore: 4,
+  copper: 13,
 };

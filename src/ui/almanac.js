@@ -1,4 +1,4 @@
-import { stationFor } from '../sim/crafting.js';
+import { orderGood } from '../sim/commands.js';
 import { goLook } from '../render/camera.js';
 import { $ } from '../util/dom.js';
 import { foodPage, goodPage, typePage } from './almanac-pages.js';
@@ -39,7 +39,7 @@ $('#alm').onclick = (e) => {
     return;
   }
   if (make) {
-    stationFor(make).queue.push(make);
+    orderGood(make);
     ping(440, 0.12, 0.03);
   }
   if (sell) trade(sell, -1);

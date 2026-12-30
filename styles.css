@@ -1091,3 +1091,12 @@ h3 .btn {
     max-height: 37%;
   }
 }
+
+#panel .addon {
+  margin: 6px 0;
+}
+#panel .addon .rh img {
+  width: 92px;
+  height: 77px;
+  object-fit: contain;
+}

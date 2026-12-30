@@ -6,6 +6,7 @@ import { sellAt } from '../sim/barge.js';
 import { stationFor } from '../sim/crafting.js';
 import { hearth, state } from '../sim/state.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
+import { addonsFor } from '../sim/addons.js';
 import { chips, figures, rows } from './chips.js';
 import { goodPic, hatPic, toolPic } from './pictures.js';
 import { lower } from './text.js';
@@ -36,6 +37,8 @@ function craftButton(good) {
   const recipe = RECIPES.find((r) => r.id === good);
   if (!recipe) return '';
   const station = stationFor(good);
+  if (!station && recipe.with)
+    return `<button class="btn go" disabled>Needs ${lower(BUILDINGS[recipe.with].name)} on a ${lower(BUILDINGS[recipe.at].name)}</button>`;
   if (!station)
     return `<button class="btn go" data-make="${good}" disabled>Build a ${lower(BUILDINGS[recipe.at].name)} to craft this</button>`;
   const waiting = station.queue.filter((id) => id === good).length;
@@ -44,7 +47,7 @@ function craftButton(good) {
 
 /* ---------- a building ---------- */
 
-const DUG_UP = ['clay', 'stone', 'coal', 'ore', 'sand', 'glow'];
+const DUG_UP = ['clay', 'stone', 'coal', 'ore', 'sand', 'copperore', 'glow'];
 
 /** What a worker takes from the store by themselves */
 const WORKER_TOOLS = {
@@ -59,6 +62,11 @@ export function typePage(type) {
   let h = `<p>${spec.text}</p>`;
   if (spec.cost) h += `<h3>Needs to be built</h3><div class="chips">${chips(spec.cost)}</div>`;
   h += roundHTML(type);
+  const opens = RECIPES.filter((r) => r.with === type);
+  if (opens.length) h += `<h3>What it lets you make</h3>${rows(opens.map((r) => goodRow(r.id)))}`;
+  const machines = addonsFor(type);
+  if (machines.length)
+    h += `<h3>Room for one of these</h3>${rows(machines.map((m) => [toolPic[m], BUILDINGS[m].name, BUILDINGS[m].text, m]))}`;
   if (spec.job)
     h += `<h3>Who works here</h3><p>One ${lower(spec.job)}, or two for twice the output. Practice in ${lower(TRADES[spec.trade])} makes them faster.${WORKER_TOOLS[type] || ''}</p>`;
   if (spec.out) h += `<h3>What ${areFor(spec.out)} for</h3>${rows(usesOf(spec.out))}`;

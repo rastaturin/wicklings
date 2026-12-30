@@ -13,6 +13,7 @@ import {
   topOf,
 } from '../world/grid.js';
 import { inside, ix } from '../world/map.js';
+import { addonOf, whyNotFit } from './addons.js';
 import { puff } from './effects.js';
 import { distance } from './geometry.js';
 import { plot } from './plot.js';
@@ -149,14 +150,25 @@ export function placeBuilding(type, p) {
 }
 
 /**
+ * Has an add-on put on a building
+ * @param {Building} host
+ * @param {string} type
+ * @returns {Building | null} nothing when it does not fit
+ */
+export const fitAddon = (host, type) => (whyNotFit(host, type) ? null : addBuilding(type, host.c, host.r));
+
+/**
  * @param {Building} building
  */
 export function removeBuilding(building) {
+  const addon = addonOf(building);
+  if (addon) removeBuilding(addon);
   building.gone = true;
   const store = hearth().stock;
   for (const good in building.stock) add(store, good, building.stock[good]);
-  const cost = BUILDINGS[building.type].cost;
-  if (building.done) for (const good in cost) add(store, good, Math.floor(cost[good] / 2));
+  const { cost, fits } = BUILDINGS[building.type],
+    share = fits ? 1 : 0.5; // machines are taken off whole, so the player can try another
+  if (building.done) for (const good in cost) add(store, good, Math.floor(cost[good] * share));
   state.buildings = state.buildings.filter((other) => other !== building);
   for (const person of state.folk)
     if (person.job === building) {
