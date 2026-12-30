@@ -62,6 +62,23 @@ export const GOOD_SHAPES = {
     for (const y of [0.05, 0.25]) k.box('metal', '#59606b', 0, y, 0, 1.3, 0.05, 0.22);
     k.box('metal', '#59606b', 0, 0.15, 0, 1.3, 0.18, 0.06);
   },
+  nails: (k) => {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7;
+      k.rod('metal', '#9aa1aa', [Math.cos(a) * 0.05, 0.02, Math.sin(a) * 0.05], [Math.cos(a) * 0.17, 0.3, Math.sin(a) * 0.17], 0.012, 0.03, 5); // prettier-ignore
+    }
+  },
+  tile: (k) => {
+    for (let i = 0; i < 4; i++)
+      k.box('plain', '#d2553f', 0, 0.04 + i * 0.07, i * 0.02, 0.42, 0.05, 0.3, i * 0.06);
+  },
+  pipe: (k) => {
+    for (const [y, z] of [[0.1, -0.11], [0.1, 0.11], [0.29, 0]]) k.rod('plain', '#cf8157', [-0.4, y, z], [0.4, y, z], 0.1, 0.1, 9); // prettier-ignore
+  },
+  furniture: (k) => {
+    k.box('wood', '#b98a56', 0, 0.42, 0, 0.6, 0.06, 0.42);
+    for (const x of [-0.24, 0.24]) for (const z of [-0.15, 0.15]) k.beam(OAK, [x, 0, z], [x, 0.4, z], 0.06);
+  },
   clear: (k) => k.box('metal', '#e2fbff', 0, 0.26, 0, 0.44, 0.5, 0.03, 0.3, -0.2),
   copperore: (k) => k.add('wall', lumpGeo, '#4f9a83', 0, 0.12, 0, 0.4, 1),
   copper: (k) => {

@@ -5,13 +5,14 @@ import { foodPage, goodPage, typePage } from './almanac-pages.js';
 import { showHTML } from './html.js';
 import { closeAll, follow, pageBack, pickTool } from './navigate.js';
 import { ping } from './sound.js';
+import { planPage } from './way.js';
 import { trade, tradePage } from './trade-page.js';
 import { onChange, ui } from './ui-state.js';
 
 /* ---------- the almanac: what everything is, where it comes from, what it is for ---------- */
 
 /** Each gives the picture, the title and the body of a page */
-const PAGES = { good: goodPage, type: typePage, food: foodPage, trade: tradePage };
+const PAGES = { good: goodPage, type: typePage, food: foodPage, trade: tradePage, plan: planPage };
 
 function drawAlmanac() {
   if (!ui.page) return;

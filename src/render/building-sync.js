@@ -133,7 +133,7 @@ function animate(building, shown, dt) {
 function howBusy(building) {
   if (building.type === 'belfry') return state.boat.on > 0 ? 1 : 0.12;
   const host = hostOf(building);
-  if (host && host.busy > 0) return 1;
+  if (host && (host.busy > 0 || (host.type === 'dock' && state.boat.on > 0))) return 1;
   return building.type === 'hammer2' ? 0.35 : 0;
 }
 

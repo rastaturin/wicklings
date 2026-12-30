@@ -1,6 +1,7 @@
 // The plain workshops: so much in, so much out
 import { BUILDINGS } from '../../data/buildings.js';
 import { ENOUGH } from '../../data/goods.js';
+import { fitted } from '../addons.js';
 import { emit } from '../events.js';
 import { canReach, spotIn } from '../geometry.js';
 import { add, hasAll, inStore, recordFlow, release, reserve, useUp } from '../stock.js';
@@ -37,7 +38,7 @@ export function startWork(person, building) {
     steps: [
       { go: building.type === 'farm' ? spotIn(building, person) : building },
       {
-        work: sec,
+        work: sec / (BUILDINGS[fitted(building)]?.speed || 1),
         act,
         trade,
         tick(part) {

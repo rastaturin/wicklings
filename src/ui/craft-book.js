@@ -14,6 +14,7 @@ import { goodPic } from './pictures.js';
 import { ping } from './sound.js';
 import { listWords, lower } from './text.js';
 import { changed, onChange, ui } from './ui-state.js';
+import { wayLine } from './way.js';
 import { purpose } from './uses.js';
 
 /* ---------- the crafting panel ---------- */
@@ -58,21 +59,20 @@ function placeHTML([type, title], routine) {
     missing = planned
       ? '<small>Being built</small>'
       : `<button class="btn" data-build="${type}">Build one first</button>`,
-    cards = recipes.map((recipe) => recipeHTML(recipe, stationFor(recipe.id), station));
+    cards = recipes.map((recipe) => recipeHTML(recipe, stationFor(recipe.id)));
   return `<section><h3>${title}${station ? '' : missing}</h3><div class="cards">${cards.join('')}</div></section>`;
 }
 
 /**
  * @param {Recipe} recipe
  * @param {Building} [station] where it can be made, when that is built
- * @param {Building} [host] where it could be made with the right add-on
  */
-function recipeHTML(recipe, station, host) {
+function recipeHTML(recipe, station) {
   const { id, makes } = recipe,
     store = hearth().stock,
     keep = (station && station.auto[id]) || 0,
     off = station ? '' : 'disabled';
-  return `<div class="rec"><div class="rh"><img src="${goodPic[id]}" alt=""><span><b>${oneName(recipe)}</b><small>${store[id] || 0} in store. ${purpose(id)}</small></span></div><div class="chips flow">${chips(recipe.in, store)}<span>→</span>${chips({ [id]: makes })}</div>${station ? readyHTML(recipe, station) : host && recipe.with ? `<small class="for">Takes ${lower(BUILDINGS[recipe.with].name)}</small><button class="btn" data-host="${host.id}">Look at add-ons</button>` : ''}<div class="acts"><button class="go" data-make="${id}" ${off}>Make ${makes}</button><span class="keep">Always keep<button data-keep="${id}" data-by="-1" aria-label="Keep fewer" ${keep ? '' : 'disabled'}>−</button><output>${keep}</output><button data-keep="${id}" data-by="1" aria-label="Keep more" ${off}>+</button></span></div></div>`;
+  return `<div class="rec"><div class="rh"><img src="${goodPic[id]}" alt=""><span><b>${oneName(recipe)}</b><small>${store[id] || 0} in store. ${purpose(id)}</small></span></div><div class="chips flow">${chips(recipe.in, store)}<span>→</span>${chips({ [id]: makes })}</div>${station ? readyHTML(recipe, station) : ''}${wayLine('g:' + id)}<div class="acts"><button class="go" data-make="${id}" ${off}>Make ${makes}</button><span class="keep">Always keep<button data-keep="${id}" data-by="-1" aria-label="Keep fewer" ${keep ? '' : 'disabled'}>−</button><output>${keep}</output><button data-keep="${id}" data-by="1" aria-label="Keep more" ${off}>+</button></span></div></div>`;
 }
 
 /** Whether it is ordered already, and what is missing for it */
@@ -93,16 +93,13 @@ onChange(drawBook);
 $('#book').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  const { good, build, stop, make, keep: kept, by, host, routine } = button.dataset;
+  const { good, build, stop, make, keep: kept, by, routine, plan } = button.dataset;
   if (button.className === 'x') return closeAll();
   if (good) return openPage('good', good);
+  if (plan) return openPage('plan', plan);
   if (build) {
     closeAll();
     return pickTool(build);
-  }
-  if (host) {
-    closeAll();
-    return pick({ kind: 'build', o: state.buildings.find((other) => other.id === +host) });
   }
   if (routine) ui.routine = !ui.routine;
   if (stop) cancelOrder(stop);

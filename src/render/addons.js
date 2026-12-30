@@ -190,6 +190,70 @@ function belfry(k) {
   k.movings.push({ kit: bell, at: [0, 6.75, 0], move: 'rock', pace: 2.4, far: 0.5 });
 }
 
+function joiner(k) {
+  k.push(-2.6, 0, 0, Math.PI / 2);
+  k.box('wood', '#c99c66', 0, 0.85, 0, 2.3, 0.18, 0.75);
+  for (const x of [-0.95, 0.95]) for (const z of [-0.28, 0.28]) k.beam(OLD, [x, -0.2, z], [x, 0.8, z], 0.15);
+  k.box('wood', OLD, 0.95, 1.1, 0, 0.16, 0.45, 0.6);
+  k.rod('metal', IRONC, [0.95, 1.05, 0], [1.6, 1.05, 0], 0.06);
+  k.pop();
+  // a finished chair, painted blue
+  k.push(-2.6, 0, 1.75, 0.5);
+  k.box('wood', '#4f87a0', 0, 0.5, 0, 0.55, 0.08, 0.55);
+  k.box('wood', '#4f87a0', 0, 0.95, -0.25, 0.55, 0.75, 0.07);
+  for (const x of [-0.22, 0.22])
+    for (const z of [-0.22, 0.22]) k.beam('#4f87a0', [x, 0, z], [x, 0.5, z], 0.08);
+  k.pop();
+  const saw = new Kit();
+  saw.box('metal', '#c3ccd4', 0, 0, 0, 0.04, 0.3, 1.3);
+  saw.box('wood', RED, 0, 0.05, 0.75, 0.1, 0.35, 0.22);
+  k.movings.push({
+    kit: saw,
+    at: [-2.6, 1.15, -0.35],
+    to: [-2.6, 1.05, 0.25],
+    move: 'slide',
+    flat: true,
+    pace: 7,
+  });
+}
+
+function potter(k) {
+  k.beam(OLD, [-2.6, -0.2, 0.9], [-2.6, 0.6, 0.9], 0.22);
+  const wheel = new Kit();
+  wheel.rod('wood', PALE, [0, 0, 0], [0, 0.14, 0], 0.62, 0.62, 18);
+  wheel.rod('plain', '#c98360', [0, 0.14, 0], [0, 0.7, 0], 0.24, 0.32, 12);
+  wheel.rod('plain', '#a8694a', [0, 0.7, 0], [0, 0.78, 0], 0.32, 0.2, 7);
+  k.movings.push({ kit: wheel, at: [-2.6, 0.62, 0.9], move: 'turn', pace: 7 });
+  // shelves of tiles and pipes under a small red roof
+  for (const z of [-1.7, -0.1]) for (const x of [-3, -2.2]) k.beam(OAK, [x, -0.2, z], [x, 1.95, z], 0.13);
+  for (const y of [0.45, 1.15]) {
+    k.box('wood', PALE, -2.6, y, -0.9, 0.9, 0.08, 1.7);
+    for (let i = 0; i < 5; i++) k.rod('plain', i % 2 ? '#d98a62' : '#c2704a', [-2.6, y + 0.05, -1.5 + i * 0.3], [-2.6, y + 0.45, -1.5 + i * 0.3], 0.12, 0.09, 9); // prettier-ignore
+  }
+  k.box('plain', '#d2553f', -2.6, 2.1, -0.9, 1.3, 0.1, 2.1, 0, 0, 0.18);
+}
+
+function greatOven(k) {
+  k.push(3.5, 0, 0.1);
+  k.add('wall', turned([[1.05, -0.3], [1.05, 0.7]], 18), STONEC); // prettier-ignore
+  k.add('brick', turned([[1, 0.68], [1.02, 1], [0.9, 1.55], [0.5, 2]], 18), '#e0875c'); // prettier-ignore
+  k.add('brick', turned([[0.5, 1.9], [0.4, 2.4], [0.36, 5], [0.48, 5.1], [0.48, 5.3], [0.28, 5.3]], 12), '#c86a45'); // prettier-ignore
+  k.box('brick', '#8d4632', 0, 0.8, 0.95, 1, 1.2, 0.4);
+  k.box('lit', '#ff9a4a', 0, 0.8, 1.17, 0.6, 0.6, 0.04);
+  footRing(k, 1.08);
+  k.pop();
+}
+
+/** Drawn like the hoist it belongs to, for a river in the east */
+function treadwheel(k) {
+  for (const z of [-0.85, 0.85]) {
+    k.beam(OLD, [-3.3, -0.2, z], [-2.5, 2.1, z], 0.18);
+    k.beam(OLD, [-1.7, -0.2, z], [-2.5, 2.1, z], 0.18);
+  }
+  k.movings.push({ kit: bigWheel(1.75, 1.1, RED, 16), at: [-2.5, 1.95, 0], move: 'spin', pace: 1 });
+  k.rod('straw', '#e3cf9c', [-2.5, 2.1, 0], [-0.4, 4.4, -0.3], 0.04);
+}
+
 export const addonPlans = {
   lathe,
   bellows,
@@ -198,6 +262,10 @@ export const addonPlans = {
   pump,
   cart: railCart,
   belfry,
+  joiner,
+  potter,
+  oven: greatOven,
+  tread: treadwheel,
 };
 
 export const ADDON_TALL = {
@@ -208,6 +276,10 @@ export const ADDON_TALL = {
   pump: 4.6,
   cart: 2.2,
   belfry: 10.2,
+  joiner: 2,
+  potter: 2.4,
+  oven: 5.4,
+  tread: 4.6,
 };
 
 /** The groups for the moving parts of a plan */
@@ -225,11 +297,12 @@ export function movePart(part, dt, busy) {
   part.time += dt * part.speed * part.pace;
   const { group, time, move, far, at, to, phase = 1 } = part;
   if (move === 'spin') group.rotation.z = -time;
+  else if (move === 'turn') group.rotation.y = time;
   else if (move === 'rock') group.rotation.z = Math.sin(time) * far;
   else if (move === 'breathe') group.scale.y = 0.8 + 0.3 * Math.sin(time) * phase;
   else if (move === 'slide') {
     const q = 0.5 - 0.5 * Math.cos(time);
     group.position.set(...at.map((from, i) => from + (to[i] - from) * q));
-    group.rotation.x = -Math.atan2(to[1] - at[1], to[2] - at[2]);
+    if (!part.flat) group.rotation.x = -Math.atan2(to[1] - at[1], to[2] - at[2]);
   }
 }

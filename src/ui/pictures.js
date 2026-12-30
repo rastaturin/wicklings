@@ -124,6 +124,8 @@ const faces = {};
 export const facePic = (f) =>
   faces[f.look + '|' + f.hat] || (faces[f.look + '|' + f.hat] = portraitOf(f.look, f.hat));
 
+toolPic.lantern = portrait(buildingModel('lantern'), 14, 6, 186, 156);
+
 toolPic.trail = (() => {
   const k = new Kit(),
     G = new THREE.Group();

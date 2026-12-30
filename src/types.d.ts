@@ -415,3 +415,32 @@ interface OldSave {
 type OldPerson = { name: string } & Partial<
   Pick<Folk, 'skill' | 'pick' | 'axe' | 'barrow' | 'hammer' | 'scythe'>
 >;
+
+/* ---------- the way to something, see sim/way.js ---------- */
+
+interface WayStep {
+  key: string;
+  /** build a building, fit an add-on, put up one more building to fit it on, dig for a good, draw a trail, order a good */
+  kind: 'build' | 'fit' | 'host' | 'mine' | 'trail' | 'order';
+  /** the building, the add-on, or the good */
+  id: string;
+  /** now: the player can do it. later: something comes first. going: ordered or planned already */
+  state: 'done' | 'now' | 'later' | 'going';
+  /** the steps that come first */
+  after: string[];
+  cost: Goods;
+  /** the goods on this way that come from here */
+  gives: string[];
+  at?: Spot;
+  river?: boolean;
+  /** the id of the building an add-on goes on */
+  host?: number;
+}
+
+interface Way {
+  /** in the order in which they can be taken */
+  steps: WayStep[];
+  /** how many are not done */
+  left: number;
+  now: WayStep[];
+}

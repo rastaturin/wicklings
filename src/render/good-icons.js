@@ -19,6 +19,41 @@ export function drawGood(g, good, x, y, scale = 1) {
 
 /** One picture for each good, around (0, 0) */
 const ICONS = {
+  nails(g) {
+    for (const [x, a] of [
+      [-6, -0.3],
+      [0, 0.05],
+      [6, 0.35],
+    ]) {
+      // prettier-ignore
+      line(g, x, -7, x + a * 12, 9, 2.4, '#7d858f');
+      line(g, x - 3.4, -7.5, x + 3.4, -7.5, 2.8, '#c9d0d8');
+    }
+  },
+  tile(g) {
+    for (const [x, y] of [
+      [-6, -6],
+      [4, -6],
+      [-1, 1],
+    ]) {
+      // prettier-ignore
+      roundRect(g, x - 5, y - 3, 10, 11, 4, '#8f3324');
+      roundRect(g, x - 5, y - 4, 10, 10, 4, '#d2614a');
+    }
+  },
+  pipe(g) {
+    line(g, -8, 6, 7, -4, 9, '#a3583a');
+    line(g, -8, 5, 7, -5, 6, '#d98a62');
+    ellipse(g, 7, -4.5, 4, 5, '#e8a47e');
+    ellipse(g, 7, -4.5, 2.4, 3.2, '#4a2618');
+  },
+  furniture(g) {
+    line(g, -7, -9, -7, 9, 2.4, '#7c5d3e');
+    line(g, 6, 0, 6, 9, 2.4, '#7c5d3e');
+    line(g, -7, 1, 7, 1, 3.4, '#c9a878');
+    line(g, -7, -8, -7, 0, 3.6, '#c9a878');
+    line(g, -2, 2, -2, 8, 1.8, '#5a4532');
+  },
   gear(g) {
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU;

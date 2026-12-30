@@ -14,6 +14,7 @@ import { chips } from './chips.js';
 import { jobLine, skillAt } from './job-cards.js';
 import { orderHTML } from './making.js';
 import { facePic, goodPic, toolPic } from './pictures.js';
+import { wayLine } from './way.js';
 import { purpose } from './uses.js';
 
 /**
@@ -43,7 +44,9 @@ function heading(building) {
 }
 
 const materials = (building) =>
-  BUILDINGS[building.type].cost ? `<div class="chips">${chips(building.need, building.stock)}</div>` : '';
+  BUILDINGS[building.type].cost
+    ? `<div class="chips">${chips(building.need, building.stock)}</div>${building.type === 'chest' ? '' : wayLine(building.type)}`
+    : '';
 
 function production(building) {
   const { in: uses, out, makes } = BUILDINGS[building.type];
@@ -70,13 +73,13 @@ function machine(host) {
 function standing(addon) {
   const { name, text } = BUILDINGS[addon.type],
     status = addon.done ? null : buildingStatus(addon);
-  return `<div class="rec addon"><div class="rh"><img src="${toolPic[addon.type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${addon.done ? opens(addon.type) : `<p class="st ${status[0]}">${status[1]}</p><div class="chips">${chips(addon.need, addon.stock)}</div>`}<div class="acts"><button data-a="unfit">${addon.done ? 'Take it off, and get everything back' : 'Cancel'}</button></div></div>`;
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[addon.type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${addon.done ? opens(addon.type) : `<p class="st ${status[0]}">${status[1]}</p><div class="chips">${chips(addon.need, addon.stock)}</div>${wayLine(addon.type)}`}<div class="acts"><button data-a="unfit">${addon.done ? 'Take it off, and get everything back' : 'Cancel'}</button></div></div>`;
 }
 
 function choice(host, type) {
   const { name, text, cost } = BUILDINGS[type],
     why = whyNotFit(host, type);
-  return `<div class="rec addon"><div class="rh"><img src="${toolPic[type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${opens(type)}<div class="chips">${chips(cost, hearth().stock)}</div>${why ? `<small class="for">${why}</small>` : ''}<div class="acts"><button class="go" data-fit="${type}" ${why ? 'disabled' : ''}>Add ${name.toLowerCase()}</button></div></div>`;
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${opens(type)}<div class="chips">${chips(cost, hearth().stock)}</div>${why ? '' : wayLine(type)}${why ? `<small class="for">${why}</small>` : ''}<div class="acts"><button class="go" data-fit="${type}" ${why ? 'disabled' : ''}>Add ${name.toLowerCase()}</button></div></div>`;
 }
 
 /** The goods a machine makes possible */

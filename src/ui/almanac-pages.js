@@ -10,6 +10,7 @@ import { addonsFor } from '../sim/addons.js';
 import { chips, figures, rows } from './chips.js';
 import { goodPic, hatPic, toolPic } from './pictures.js';
 import { lower } from './text.js';
+import { wayLine } from './way.js';
 import { purpose, sourcesOf, usesOf } from './uses.js';
 
 const goodRow = (good, text = purpose(good)) => [goodPic[good], GOODS[good], text, 'g:' + good];
@@ -19,7 +20,7 @@ const goodRow = (good, text = purpose(good)) => [goodPic[good], GOODS[good], tex
 export const goodPage = (good) => ({
   picture: goodPic[good],
   title: GOODS[good],
-  body: `<p>${ABOUT[good]}</p>${flowFigures(good)}${craftButton(good)}<div class="two"><section><h3>What it is used for</h3>${rows(usesOf(good))}</section><section><h3>Where it comes from</h3>${rows(sourcesOf(good))}</section></div>`,
+  body: `<p>${ABOUT[good]}</p>${flowFigures(good)}${craftButton(good)}${RECIPES.some((r) => r.id === good) ? wayLine('g:' + good) : ''}<div class="two"><section><h3>What it is used for</h3>${rows(usesOf(good))}</section><section><h3>Where it comes from</h3>${rows(sourcesOf(good))}</section></div>`,
 });
 
 function flowFigures(good) {
@@ -61,6 +62,7 @@ export function typePage(type) {
     makesTitle = type === 'hearth' ? 'Made by hand here' : 'What it can make';
   let h = `<p>${spec.text}</p>`;
   if (spec.cost) h += `<h3>Needs to be built</h3><div class="chips">${chips(spec.cost)}</div>`;
+  if (spec.cost) h += wayLine(type);
   h += roundHTML(type);
   const opens = RECIPES.filter((r) => r.with === type);
   if (opens.length) h += `<h3>What it lets you make</h3>${rows(opens.map((r) => goodRow(r.id)))}`;

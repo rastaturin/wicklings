@@ -13,6 +13,7 @@ import { personHTML } from './panel-person.js';
 import { ping } from './sound.js';
 import { lower } from './text.js';
 import { changed, onChange, ui } from './ui-state.js';
+import { wayLine } from './way.js';
 import { purpose } from './uses.js';
 
 /* ---------- the panel about one person, one building, or what is about to be placed ---------- */
@@ -44,7 +45,7 @@ const pickedHTML = ({ kind, o }) => (kind === 'folk' ? personHTML(o, choosing) :
 /** What is about to be placed */
 function planHTML(type) {
   const spec = BUILDINGS[type];
-  let h = `<h2>${spec.name}</h2><p>${spec.text}</p><div class="chips">${chips(spec.cost, hearth().stock)}</div>`;
+  let h = `<h2>${spec.name}</h2><p>${spec.text}</p><div class="chips">${chips(spec.cost, hearth().stock)}</div>${wayLine(type)}`;
   if (spec.in || spec.out)
     h += `<div class="chips flow">${spec.in ? chips(spec.in) : ''}<span>→</span>${chips({ [spec.out]: spec.makes || 2 })}</div>`;
   if (spec.out) h += `<p>${GOODS[spec.out]}: ${lower(purpose(spec.out))}</p>`;

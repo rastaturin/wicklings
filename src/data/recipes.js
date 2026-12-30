@@ -208,6 +208,45 @@ export const RECIPES = [
     keep: 1,
     text: 'Pour copper into a clay mould.',
   },
+  {
+    id: 'nails',
+    at: 'forge',
+    in: { iron: 1 },
+    makes: 8,
+    sec: 5,
+    keep: 8,
+    text: 'Draw, cut and head them.',
+  },
+  {
+    id: 'tile',
+    at: 'kiln',
+    with: 'potter',
+    in: { clay: 2, firewood: 1 },
+    makes: 4,
+    sec: 6,
+    keep: 8,
+    text: 'Shape, dry and fire.',
+  },
+  {
+    id: 'pipe',
+    at: 'kiln',
+    with: 'potter',
+    in: { clay: 2, firewood: 1 },
+    makes: 2,
+    sec: 7,
+    keep: 4,
+    text: 'Turn on the wheel and fire.',
+  },
+  {
+    id: 'furniture',
+    at: 'bench',
+    with: 'joiner',
+    in: { plank: 3, nails: 2 },
+    makes: 1,
+    sec: 9,
+    keep: 2,
+    text: 'Saw, join and polish.',
+  },
 ];
 
 /**
@@ -230,4 +269,5 @@ export const ROUTINE = [
   'bloom',
   'iron',
   'pick1',
+  'nails',
 ];

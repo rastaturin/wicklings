@@ -1,6 +1,7 @@
 import { BARGE_EVERY, BARGE_STAY } from '../data/balance.js';
 import { PRICE } from '../data/goods.js';
 import { clamp } from '../util/math.js';
+import { fitted } from './addons.js';
 import { emit } from './events.js';
 import { random } from './random.js';
 import { state } from './state.js';
@@ -42,7 +43,7 @@ export function updateBarge(dt) {
     return;
   }
   if (state.boat.t > 0) return;
-  state.boat.t = BARGE_EVERY;
+  state.boat.t = BARGE_EVERY / (building && fitted(building) === 'tread' ? 2 : 1);
   for (const good in PRICE)
     state.market[good] = clamp(
       marketRate(good) + (1 - marketRate(good)) * 0.45 + (random() - 0.5) * 0.3,

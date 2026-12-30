@@ -46,7 +46,7 @@ export const GOALS = [
   },
   {
     t: 'Make iron',
-    d: 'The rusty ground across the river is ore. A kiln smelts it, and a smithy hammers it clean.',
+    d: 'The rusty ground across the river is ore. A kiln smelts it and fires bricks for a smithy, which hammers it clean.',
     ok: () => state.made.iron && hasBuilding('forge'),
     at: [117, 80],
   },

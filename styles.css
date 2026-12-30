@@ -1100,3 +1100,100 @@ h3 .btn {
   height: 77px;
   object-fit: contain;
 }
+
+.wayline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 7px 0;
+  padding: 7px 10px;
+  border-left: 3px solid var(--red);
+  border-radius: 4px;
+  background: #00000026;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.wayline span {
+  flex: 1;
+}
+.wayline.ok {
+  border-color: #8fae5f;
+}
+.wayline .btn {
+  flex: none;
+}
+.way {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.way li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 5px 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #302b25;
+  border-left: 4px solid transparent;
+}
+.way li > i {
+  flex: none;
+  width: 24px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+.way li > img {
+  flex: none;
+  width: 58px;
+  height: 48px;
+  object-fit: contain;
+}
+.way li > span {
+  flex: 1;
+  min-width: 0;
+}
+.way li b {
+  display: block;
+}
+.way li small {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.way li .chips {
+  margin: 5px 0 0;
+}
+.way .now {
+  border-left-color: var(--sun);
+  background: #453a28;
+}
+.way .going {
+  border-left-color: #8fae5f;
+}
+.way .later {
+  opacity: 0.78;
+}
+.way .done {
+  padding: 3px 10px;
+  opacity: 0.6;
+}
+.way .done img {
+  height: 28px;
+}
+#tools button {
+  position: relative;
+}
+#tools .lock:not(:empty) {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: #8c3a29;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}

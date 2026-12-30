@@ -1,12 +1,15 @@
-import { BUILDINGS, GROUPS } from '../data/buildings.js';
+import { ADDONS, BUILDINGS, GROUPS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { emit } from '../sim/events.js';
 import { hearth, state } from '../sim/state.js';
 import { $, setText } from '../util/dom.js';
 import { showHTML } from './html.js';
-import { closeAll, dropTool, openBook, openPeople, pickTool } from './navigate.js';
+import { closeAll, dropTool, openBook, openPage, openPeople, pickTool } from './navigate.js';
 import { goodPic, hatPic, toolPic } from './pictures.js';
 import { ui } from './ui-state.js';
+import { stepsBefore } from './way.js';
+
+const TABS = { ...GROUPS, 'Add-ons': ADDONS };
 
 /* ---------- the bar along the bottom: what to build ---------- */
 
@@ -23,23 +26,25 @@ const tabHTML = (group) =>
   `<button data-g="${group}" class="${group === ui.group ? 'on' : ''}" aria-pressed="${group === ui.group}">${group}</button>`;
 
 const toolHTML = (type) =>
-  `<button data-t="${type}"><img src="${toolPic[type]}" alt="">${BUILDINGS[type].name}<span class="cost" id="cost-${type}">${costHTML(BUILDINGS[type].cost)}</span></button>`;
+  `<button data-t="${type}"><img src="${toolPic[type]}" alt=""><em class="lock" id="lock-${type}"></em>${BUILDINGS[type].name}<span class="cost" id="cost-${type}">${costHTML(BUILDINGS[type].cost)}</span></button>`;
 
 const ALWAYS = `<button data-t="trail"><img src="${toolPic.trail}" alt="">Trail<span class="cost">Dig, bridge</span></button><button data-t="craft"><img src="${toolPic.craft}" alt="">Craft<span class="cost" id="busy">Tools, parts</span></button><button data-t="people"><span class="trio"><img src="${hatPic.carrier}" alt=""><img src="${hatPic.mine}" alt=""><img src="${hatPic.builder}" alt=""></span>People<span class="cost">Jobs</span></button><i></i>`;
 
 function drawBar() {
-  $('#tabs').innerHTML = Object.keys(GROUPS).map(tabHTML).join('');
-  $('#tools').innerHTML = ALWAYS + GROUPS[ui.group].map(toolHTML).join('');
+  $('#tabs').innerHTML = Object.keys(TABS).map(tabHTML).join('');
+  $('#tools').innerHTML = ALWAYS + TABS[ui.group].map(toolHTML).join('');
 }
 
 /** Marks what the village cannot pay for yet, and counts the orders */
 export function drawCosts() {
   const { stock } = hearth();
-  for (const type of GROUPS[ui.group]) {
+  for (const type of TABS[ui.group]) {
     const { cost } = BUILDINGS[type],
       poor = Object.keys(cost).some((good) => (stock[good] || 0) < cost[good]);
     $(`#tools [data-t="${type}"]`).classList.toggle('poor', poor);
     showHTML($('#cost-' + type), costHTML(cost, stock));
+    const before = stepsBefore(type);
+    showHTML($('#lock-' + type), before ? `${before} ${before > 1 ? 'steps' : 'step'} first` : '');
   }
   const orders = state.buildings.reduce((sum, b) => sum + b.queue.length + (b.making ? 1 : 0), 0);
   setText($('#busy'), orders ? orders + ' going' : 'Tools, parts');
@@ -55,7 +60,7 @@ $('#tabs').onclick = (e) => {
   drawBar();
   if (ui.tool) $('#tools [data-t="trail"]').classList.add('on');
   emit('tick');
-  $(`#tabs [data-g=${ui.group}]`).focus();
+  $(`#tabs [data-g="${ui.group}"]`).focus();
 };
 
 $('#tools').onclick = (e) => {
@@ -68,5 +73,6 @@ $('#tools').onclick = (e) => {
   if (wasOpen) return;
   if (tool === 'craft') openBook();
   else if (tool === 'people') openPeople();
+  else if (ADDONS.includes(tool)) openPage('plan', tool);
   else pickTool(tool);
 };
