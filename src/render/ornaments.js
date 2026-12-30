@@ -11,7 +11,7 @@ const ball = (k, tint, x, y, z, r, sx = 1, sy = 1, sz = 1, material = 'plain') =
   k.add(material, g, tint, x, y, z);
 };
 
-/** What hangs under the arm of a trade sign, drawn round (0, 0) and seen from both sides */
+/** The signs of trades, drawn round (0, 0) and seen from both sides */
 const EMBLEMS = {
   pretzel(k) {
     for (const s of [1, -1]) {
@@ -32,9 +32,9 @@ const EMBLEMS = {
   },
   horseshoe(k) {
     k.add(
-      'metal',
+      'plain',
       new THREE.TorusGeometry(0.19, 0.05, 5, 16, Math.PI * 1.45),
-      '#8f959d',
+      '#d5dade',
       0,
       0,
       0,
@@ -43,30 +43,79 @@ const EMBLEMS = {
       -0.7,
     );
   },
-  sheaf(k) {
-    for (let i = -3; i <= 3; i++)
-      k.rod('straw', '#e3bf6d', [i * 0.02, -0.24, 0], [i * 0.075, 0.24, 0], 0.02, 0.045, 5);
-    k.rod('straw', '#a9824a', [0, -0.05, 0], [0, 0.0, 0], 0.09, 0.09, 8);
-  },
-  mug(k) {
-    k.rod('wood', PALE, [0, -0.18, 0], [0, 0.14, 0], 0.14, 0.12, 10);
-    k.rod('plain', '#f6efdf', [0, 0.14, 0], [0, 0.21, 0], 0.14, 0.1, 10);
-    k.add('wood', new THREE.TorusGeometry(0.09, 0.025, 5, 10), OLD, 0.16, -0.02, 0);
-  },
 };
 
-/** A sign on an iron arm, standing out from the front wall at (x, z) */
-export function sign(k, x, y, z, emblem) {
-  k.rod('metal', IRONC, [x, y + 0.36, z], [x, y + 0.36, z + 0.85], 0.025);
-  k.rod('metal', IRONC, [x, y - 0.02, z], [x, y + 0.36, z + 0.5], 0.018);
-  k.push(x, y, z + 0.52, Math.PI / 4); // half towards whoever looks from the south-east
-  k.add('wood', new THREE.CylinderGeometry(0.33, 0.33, 0.05, 18), '#e9dcc0', 0, 0, 0, 0, Math.PI / 2);
-  k.add('wood', new THREE.TorusGeometry(0.33, 0.03, 5, 20), OLD, 0, 0, 0);
-  for (const s of [1, -1]) {
-    k.push(0, 0, s * 0.06);
-    EMBLEMS[emblem](k);
-    k.pop();
+/** The sign of a trade made large, to be read from the other side of the valley. (x, y, z) is its middle. */
+export function landmark(k, x, y, z, emblem, size, turn = Math.PI / 4) {
+  k.push(x, y, z, turn).scale(size);
+  EMBLEMS[emblem](k);
+  k.pop();
+}
+
+/** Striped cloth over a stall, falling from (x, y, z) at the wall to the front */
+export function awning(k, x, y, z, w, deep, colours) {
+  const n = Math.round(w / 0.32),
+    wide = w / n,
+    drop = 0.42;
+  for (let i = 0; i < n; i++) {
+    const at = x - w / 2 + (i + 0.5) * wide,
+      tint = colours[i % colours.length];
+    k.box(
+      'plain',
+      tint,
+      at,
+      y - drop / 2,
+      z + deep / 2,
+      wide,
+      0.05,
+      Math.hypot(deep, drop),
+      0,
+      Math.atan2(drop, deep),
+    );
+    k.box('plain', tint, at, y - drop - 0.1, z + deep, wide, 0.24, 0.04);
   }
+  for (const s of [1, -1])
+    k.rod(
+      'wood',
+      OAK,
+      [x + (s * w) / 2, 0, z + deep - 0.05],
+      [x + (s * w) / 2, y - drop, z + deep - 0.05],
+      0.05,
+    );
+}
+
+/** A long banner down a wall, ending in two points */
+export function banner(k, x, y, z, w, h, tint, trim = '#ecc667') {
+  const cloth = new THREE.Shape(
+    [[-w / 2, 0], [w / 2, 0], [w / 2, -h], [0, -h + w * 0.45], [-w / 2, -h]].map((q) => new THREE.Vector2(...q)), // prettier-ignore
+  );
+  k.add('plain', new THREE.ExtrudeGeometry(cloth, { depth: 0.03, bevelEnabled: false }), tint, x, y, z);
+  k.add('plain', new THREE.CylinderGeometry(w * 0.24, w * 0.24, 0.03, 12), trim, x, y - h * 0.38, z + 0.04, 0, Math.PI / 2); // prettier-ignore
+  k.rod('wood', OLD, [x - w * 0.65, y + 0.02, z + 0.02], [x + w * 0.65, y + 0.02, z + 0.02], 0.035);
+}
+
+/** A pennant on a pole that stands on (x, y, z) */
+export function pennant(k, x, y, z, h, tint, long = 1) {
+  k.rod('wood', OLD, [x, y, z], [x, y + h, z], 0.035, 0.025);
+  const cloth = new THREE.Shape(
+    [[0, 0], [0, -0.46], [long, -0.3]].map((q) => new THREE.Vector2(...q)), // prettier-ignore
+  );
+  k.add('plain', new THREE.ExtrudeGeometry(cloth, { depth: 0.02, bevelEnabled: false }), tint, x, y + h, z, Math.PI / 4 - 0.4); // prettier-ignore
+}
+
+/** Somebody made of straw, with arms spread to keep the birds off */
+export function scarecrow(k, x, z, turn = 0.5) {
+  k.push(x, 0, z, turn);
+  k.beam(OLD, [0, -0.3, 0], [0, 1.9, 0], 0.08);
+  k.beam(OLD, [-0.8, 1.42, 0], [0.8, 1.46, 0], 0.07);
+  k.rod('plain', '#4f7f96', [0, 0.72, 0], [0, 1.52, 0], 0.32, 0.18, 8);
+  for (const s of [1, -1]) {
+    k.rod('plain', '#4f7f96', [s * 0.12, 1.42, 0], [s * 0.68, 1.42, 0], 0.13, 0.15, 7);
+    k.rod('straw', '#e8c878', [s * 0.66, 1.43, 0], [s * 0.92, 1.38, 0], 0.05, 0.12, 6);
+  }
+  ball(k, '#ecd29a', 0, 1.74, 0, 0.19);
+  k.rod('straw', '#d9a94e', [0, 1.84, 0], [0, 1.88, 0], 0.42, 0.4, 12);
+  k.rod('straw', '#d9a94e', [0, 1.87, 0], [0, 2.2, 0], 0.22, 0.05, 10);
   k.pop();
 }
 

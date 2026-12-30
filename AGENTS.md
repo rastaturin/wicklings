@@ -35,6 +35,7 @@ A living miniature of an old European village: warm, a little crooked, and easy 
 - **Light** is honey, and shadows are soft and lean to violet, never black. `src/render/lens.js` adds the shade where things meet, the glow and the slight blur at the top and bottom of the view.
 - **Colours** are those of lime wash, clay, straw and meadow. Nothing in the land is brighter than the people and the goods, which have to stand out.
 - **Nothing is ruled.** Roofs sag, walls stand a little askew, and cottages and houses differ in shape, wash and roof. A building's look comes from its place (`variantOf()`), so it stays the same in a saved game.
+- **Each trade can be told from far away.** Players look from high up, so every kind of building has an outline and a roof colour of its own, and one big thing that says what is done there: a pretzel, a saw blade, a glowing chimney. Check new buildings zoomed all the way out, next to the others.
 - **Buildings belong to the ground.** The earth round them is trodden bare (`src/render/footings.js`), and stones and weeds lie where walls meet it.
 - **Places fill up as they are used.** Flowers, firewood and climbers gather where the way to the door is worn (`src/render/yards.js`). They keep to the building's own plot, so nobody walks through them.
 - **What the player needs to see comes first.** Trees in front of people lose their leaves, and blur stays at the edge.
@@ -63,23 +64,23 @@ Files never import one another in a circle, which the same test checks.
 
 Start with `src/types.d.ts` for the shape of everything. Then read only the files the task needs:
 
-| To change                                   | Read                                                                         |
-| ------------------------------------------- | ---------------------------------------------------------------------------- |
-| What somebody does next                     | `src/sim/behaviour.js`, `chooseTask()`                                       |
-| The work at a workplace                     | `src/sim/work/`, one file for each kind                                      |
-| Building, digging trails, opening the chest | `src/sim/labour.js` to begin it, `src/sim/steps/` while it goes on           |
-| Who carries what, and where                 | `src/sim/hauling.js`                                                         |
-| What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                            |
-| Eating, resting, where people live          | `src/sim/needs.js`                                                           |
-| Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player       |
-| What happens as time passes                 | `src/sim/update.js`                                                          |
-| What the player can do                      | `src/sim/commands.js` lists it all                                           |
-| The saved game                              | `src/sim/save.js`, and `src/ui/storage.js` for keeping it in the browser     |
-| A panel on screen                           | `src/ui/`, one file for each; `src/ui/navigate.js` opens and closes them     |
-| How buildings look                          | `src/render/building-plans.js`, and `home-plans.js` for cottages and houses  |
-| What buildings are put together from        | `src/render/walls.js`, `openings.js`, `roofs.js`, `ornaments.js`, `yards.js` |
-| Light, soft shadows and focus               | `src/render/daylight.js`, `lens.js`                                          |
-| How people move and hold themselves         | `src/render/people/`: `walk.js`, `posture.js`, `hands.js`, then `pose.js`    |
+| To change                                   | Read                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| What somebody does next                     | `src/sim/behaviour.js`, `chooseTask()`                                                |
+| The work at a workplace                     | `src/sim/work/`, one file for each kind                                               |
+| Building, digging trails, opening the chest | `src/sim/labour.js` to begin it, `src/sim/steps/` while it goes on                    |
+| Who carries what, and where                 | `src/sim/hauling.js`                                                                  |
+| What is made, and in which order            | `src/sim/crafting.js`, `src/sim/missing-parts.js`                                     |
+| Eating, resting, where people live          | `src/sim/needs.js`                                                                    |
+| Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player                |
+| What happens as time passes                 | `src/sim/update.js`                                                                   |
+| What the player can do                      | `src/sim/commands.js` lists it all                                                    |
+| The saved game                              | `src/sim/save.js`, and `src/ui/storage.js` for keeping it in the browser              |
+| A panel on screen                           | `src/ui/`, one file for each; `src/ui/navigate.js` opens and closes them              |
+| How buildings look                          | `src/render/workshop-plans.js`, `home-plans.js`, and `building-plans.js` for the rest |
+| What buildings are put together from        | `src/render/walls.js`, `openings.js`, `roofs.js`, `ornaments.js`, `yards.js`          |
+| Light, soft shadows and focus               | `src/render/daylight.js`, `lens.js`                                                   |
+| How people move and hold themselves         | `src/render/people/`: `walk.js`, `posture.js`, `hands.js`, then `pose.js`             |
 
 ## Rules for the code
 

@@ -9,12 +9,41 @@ import { color } from './three-helpers.js';
 const TILES = ['#cf8460', '#d9966c', '#c17558', '#dda981', '#c98d6d', '#b96f58'];
 const SLATES = ['#8b9097', '#999a9b', '#7f858e', '#979d95', '#a39d97'];
 const SHINGLES = ['#a08b70', '#b09b7f', '#8f7b62', '#a69880'];
+const CRIMSON = ['#b8573f', '#c4634a', '#a94e3a', '#bd6a50'];
+const APRICOT = ['#efb07c', '#f3bd8c', '#e6a36f', '#f0b888'];
+const SOOT = ['#5b5e66', '#666870', '#52555e', '#6b6a6e'];
+const SKY = ['#6f95ab', '#7ea3b6', '#64899f', '#86a9b8'];
+const BARK = ['#7d5f47', '#8a6a4f', '#705440', '#94745a'];
+const FRESH = ['#ecd0a0', '#f3dbb0', '#e2c491', '#efd6a8'];
 const MOSS = color('#8a9468');
+// The colour of its roof tells from far away what a building is for, so each trade keeps to its own.
 // tip is how round the lower end of each tile is, from 0 for a board to 1 for a beaver's tail
 const COVERS = {
   tile: { colours: TILES, texture: 'plain', wide: 0.25, long: 0.27, tip: 1, moss: 0.06, ridge: '#b9694e' },
   slate: { colours: SLATES, texture: 'plain', wide: 0.27, long: 0.27, tip: 0.55, moss: 0.08, ridge: SLATE },
   wood: { colours: SHINGLES, texture: 'wood', wide: 0.24, long: 0.38, tip: 0, moss: 0.05, ridge: OAK },
+  crimson: {
+    colours: CRIMSON,
+    texture: 'plain',
+    wide: 0.29,
+    long: 0.32,
+    tip: 1,
+    moss: 0.03,
+    ridge: '#e0a078',
+  },
+  apricot: {
+    colours: APRICOT,
+    texture: 'plain',
+    wide: 0.29,
+    long: 0.32,
+    tip: 1,
+    moss: 0.03,
+    ridge: '#d98a5c',
+  },
+  soot: { colours: SOOT, texture: 'plain', wide: 0.36, long: 0.36, tip: 0.4, moss: 0.03, ridge: '#43464d' },
+  sky: { colours: SKY, texture: 'plain', wide: 0.29, long: 0.32, tip: 0.8, moss: 0.03, ridge: '#4f7185' },
+  bark: { colours: BARK, texture: 'wood', wide: 0.34, long: 0.5, tip: 0, moss: 0.22, ridge: OLD },
+  fresh: { colours: FRESH, texture: 'wood', wide: 0.3, long: 1.1, tip: 0, moss: 0, ridge: '#c9a26c' },
 };
 const HIP_DOWN = 0.4; // how much of the slope a hip takes, from the ridge
 
@@ -403,4 +432,39 @@ export function cone(k, r, y, h, rows = 9, kind = 'wood') {
     }
   }
   k.add('wood', new THREE.ConeGeometry(r * 0.94, h, 16), color(OLD), 0, y + h / 2 - 0.1, 0);
+}
+
+/** A round roof of thatch with a tuft on top, r wide at the eave */
+export function thatchedCone(k, r, y, h, straw) {
+  const seed = rand(50);
+  // from the tip down over the rounded eave and back in under it
+  const profile = [[0.02, 1.02], [0.16, 0.9], [0.42, 0.62], [0.7, 0.32], [0.93, 0.08], [1, -0.03], [0.96, -0.12], [0.8, -0.1]]; // prettier-ignore
+  const sheet = surface(
+    48,
+    14,
+    (u, v) => {
+      const at = v * (profile.length - 1),
+        i = Math.min(profile.length - 2, at | 0),
+        [r0, y0] = profile[i],
+        [r1, y1] = profile[i + 1],
+        a = u * TAU,
+        lump = 1 + (valueNoise(Math.sin(a) * 3 + seed, Math.cos(a) * 3 + v * 4) - 0.5) * 0.07,
+        out = lerp(r0, r1, at - i) * r * lump;
+      return [Math.sin(a) * out, y + lerp(y0, y1, at - i) * h, Math.cos(a) * out];
+    },
+    (u, v) => {
+      const l = 0.8 + 0.28 * valueNoise(u * 60 + seed, v * 2) - 0.3 * smooth(0.72, 0.95, v);
+      return [l, l, l * 0.98];
+    },
+    r * TAU,
+    Math.hypot(r, h),
+  );
+  k.add('straw', sheet, straw);
+  for (const [at, wide] of [
+    [0.8, 0.3],
+    [0.66, 0.45],
+  ])
+    // prettier-ignore
+    k.add('wood', new THREE.TorusGeometry(r * wide * 0.93, 0.035, 5, 28), OAK, 0, y + h * at, 0, 0, Math.PI / 2);
+  k.rod('straw', straw, [0, y + h * 0.9, 0], [0, y + h * 1.14, 0], 0.17, 0.26, 10);
 }

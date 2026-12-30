@@ -65,7 +65,7 @@ const COTTAGE_YARDS = [
     wood: [-1.98, -0.2, 0],
     barrel: [2.1, -1.4],
     washing: [-2.32, -1.6, -2.32, 1.2],
-    climber: [1.6, 1.4, 0.3, 1.6],
+    climber: [-0.72, 1.45, 0.35, 1.7],
     bed: [2.16, 0, 0.44, 1.8],
     hives: [0, -1.8],
   },
@@ -74,11 +74,11 @@ const COTTAGE_YARDS = [
 /** @type {HomeYard[]} */
 const HOUSE_YARDS = [
   {
-    bushes: [[-1.9, 1.85, 0.27], [-1.3, 1.95, 0.22], [1.3, 1.9, 0.24]],
+    bushes: [[-1.75, 2.05, 0.27], [-1.25, 2.1, 0.22], [1.3, 2.1, 0.24]],
     wood: [-0.4, -2.05, 2.2],
     barrel: [2.28, 1.5],
     washing: [2.36, -1.9, 2.36, 0.9],
-    climber: [-1.9, 1.34, 0.4, 2.4],
+    climber: [-1.75, 1.72, 0.35, 2.4],
     bed: [-2.3, -0.2, 0.32, 2.6],
   },
   {
@@ -94,7 +94,7 @@ const HOUSE_YARDS = [
     wood: [-0.4, -2.05, 2.2],
     barrel: [2.28, 1.6],
     washing: [2.36, -1.8, 2.36, 1.1],
-    climber: [-1.9, 1.68, 0.35, 2.4],
+    climber: [-1.75, 1.72, 0.3, 2.4],
     bed: [-2.3, 0, 0.32, 2.6],
   },
   {
@@ -130,23 +130,23 @@ function homeYard(k, level, look, yard) {
 
 /** Things stand here from the first day (0), once there is a path to the door (1), and after a long time (2) */
 const YARDS = {
-  home: (k, level, look) => homeYard(k, level, look, COTTAGE_YARDS[look]),
-  house: (k, level, look) => homeYard(k, level, look, HOUSE_YARDS[look]),
+  home: (k, level, look) => homeYard(k, level, look, COTTAGE_YARDS[look % COTTAGE_YARDS.length]),
+  house: (k, level, look) => homeYard(k, level, look, HOUSE_YARDS[look % HOUSE_YARDS.length]),
   hearth(k, level) {
     bush(k, -1.35, 1.95, 0.27, 0);
     if (level < 1) return;
-    woodpile(k, 0.6, -2.2, 3.4);
-    bush(k, 1.25, 2.2, 0.22, 3);
+    woodpile(k, 1.2, -2.3, 3.4);
+    bush(k, 1.2, 2.1, 0.22, 3);
     if (level < 2) return;
     bush(k, -3.25, -1.2, 0.34, 1);
     bush(k, -3.22, -0.5, 0.28, 3);
     kitchenBed(k, -3.25, 0.7, 0.42, 1.6);
   },
   bake(k, level) {
-    bush(k, -2.3, 1.78, 0.24, 1);
+    bush(k, 0.42, 1.75, 0.24, 1);
     if (level < 1) return;
-    woodpile(k, -0.6, -1.76, 2.6);
-    barrel(k, 0.02, 1.75);
+    woodpile(k, -1.1, -1.86, 2.6);
+    barrel(k, 2.7, 1.5);
     if (level > 1) sacks(k, -2.75, 0.4);
   },
   mill(k, level) {
@@ -157,12 +157,12 @@ const YARDS = {
     }
   },
   forge(k, level) {
-    if (level > 0) barrel(k, -2.72, 1.7);
-    if (level > 1) woodpile(k, 0.4, -1.76, 2.4);
+    if (level > 0) barrel(k, 2.75, 1.65);
+    if (level > 1) woodpile(k, 0.8, -1.82, 2.4);
   },
   wood(k, level) {
-    if (level > 0) woodpile(k, -0.1, -1.76, 2.8);
-    if (level > 1) bush(k, -2.2, 1.7, 0.28);
+    if (level > 0) barrel(k, -2.2, 1.6);
+    if (level > 1) bush(k, -2.25, 0.9, 0.28);
   },
 };
 

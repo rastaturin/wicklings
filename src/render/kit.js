@@ -26,6 +26,11 @@ export class Kit {
     this.at.multiply(new M4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')).setPosition(x, y, z));
     return this;
   }
+  /** Draws what follows larger or smaller, until the next pop() */
+  scale(s) {
+    this.at.multiply(new M4().makeScale(s, s, s));
+    return this;
+  }
   pop() {
     this.at = this.stack.pop();
     return this;

@@ -30,6 +30,18 @@ export function turned(points, round = 18) {
   return g;
 }
 
+/** The same with n flat sides, one of them to the front: spires and steep little roofs */
+export function facets(points, n = 4) {
+  const across = 1 / Math.cos(Math.PI / n); // points give the middle of a side, the wall goes round by its corners
+  const g = new THREE.LatheGeometry(
+    points.map(([r, y]) => new THREE.Vector2(r * across, y)),
+    n,
+    Math.PI / n,
+  ).toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+}
+
 export function base(k, w, d, h) {
   k.box('wall', STONEC, 0, h / 2 - 0.3, 0, w + 0.16, h + 0.6, d + 0.16);
   k.box('wall', '#a89d8b', 0, -0.2, 0, w + 0.36, 0.62, d + 0.36); // the foot of the wall steps out
@@ -39,11 +51,11 @@ export function base(k, w, d, h) {
 const FOOT = ['#b0a796', '#c0b7a3', '#9d9688', '#cabda6'];
 const FLAGS = ['#d0c6b0', '#c4bba7', '#dbd0b8'];
 
-/** A stone half sunk in the ground */
-export function stone(k, x, z, r, tint = FOOT[(rand() * FOOT.length) | 0]) {
+/** A stone, half sunk in the ground unless it lies on something */
+export function stone(k, x, z, r, tint = FOOT[(rand() * FOOT.length) | 0], y = r * 0.15) {
   const g = new THREE.IcosahedronGeometry(r, 0);
   g.scale(1 + rand(0.5), 0.55, 1 + rand(0.3));
-  k.add('wall', g, tint, x, r * 0.15, z, rand(6));
+  k.add('wall', g, tint, x, y, z, rand(6));
 }
 
 /** Loose stones and weeds along the foot of four walls, w by d, but not before the door */

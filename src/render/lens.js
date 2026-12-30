@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { lerp, smooth } from '../util/math.js';
 import { AIR } from './air.js';
 import { renderer } from './renderer.js';
 import { camera, scene } from './scene.js';
-import { view } from './view.js';
+import { cam, view } from './view.js';
 
 /* ---------- the lens: what makes the valley look like a small thing on a table, in warm light ---------- */
 // The valley is drawn to a picture first. From its depths come the soft shadows where things meet, and from its
@@ -68,11 +69,11 @@ const glowPass = pass(
 );
 
 const lastPass = pass(
-  `varying vec2 vUv; uniform sampler2D tPicture, tShade, tGlow; uniform vec2 uTexel; uniform float uShade; uniform vec3 uHaze; ${NOISE}
+  `varying vec2 vUv; uniform sampler2D tPicture, tShade, tGlow; uniform vec2 uTexel; uniform float uShade, uBlur; uniform vec3 uHaze; ${NOISE}
   float open(){ float s = 0.; for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) s += texture2D(tShade, vUv + (vec2(x, y) - 1.5) * uTexel * 2.).r; return s / 16.; }
   void main(){
     float off = smoothstep(.4, .56, abs(vUv.y - .5)); vec3 c = texture2D(tPicture, vUv).rgb;
-    if (off > .02) { float turn = grain(gl_FragCoord.xy) * 6.2832; float reach = off * .0052;
+    if (off > .02) { float turn = grain(gl_FragCoord.xy) * 6.2832; float reach = off * uBlur;
       for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996 + turn, r = sqrt((float(i) + .5) / 12.) * reach;
         c += min(texture2D(tPicture, vUv + vec2(cos(a) * uTexel.x / uTexel.y, sin(a)) * r).rgb, 4.); }
       c /= 13.; }
@@ -95,6 +96,7 @@ const lastPass = pass(
     tGlow: { value: glow[1].texture },
     uTexel: { value: new THREE.Vector2() },
     uShade: { value: 1 },
+    uBlur: { value: 0 },
     ...AIR,
   },
 );
@@ -145,6 +147,8 @@ export function takePicture() {
   draw(glowPass, glow[1]);
 
   lastPass.uniforms.uTexel.value.set(1 / size.x, 1 / size.y);
+  // seen from far away everything is small, and has to stay sharp
+  lastPass.uniforms.uBlur.value = lerp(0.0052, 0.0016, smooth(24, 50, cam.h));
   lastPass.uniforms.uShade.value = shaded ? 1 : 0;
   draw(lastPass, null);
 }

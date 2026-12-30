@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { BRICKC, OAK, OLD, STONEC, base, chimney, turned } from './building-parts.js';
+import { BRICKC, IRONC, OAK, OLD, base, chimney, footRing, turned } from './building-parts.js';
 import { blossom, climber } from './greenery.js';
 import { door, farWindows, peephole, win } from './openings.js';
 import { cat, doorLight, dove, vane } from './ornaments.js';
-import { brow, cone, roof } from './roofs.js';
+import { brow, cone, roof, thatchedCone } from './roofs.js';
 import { bare, frame, gable, gabledRoof, leanTo } from './walls.js';
 
 /* ---------- homes: no two neighbours build alike ---------- */
@@ -13,9 +13,9 @@ const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 
 /** Thatch that comes low over the ends, and two windows looking out from under it */
-function browCottage(k) {
-  const wash = '#f8f0dd',
-    straw = '#e6cb92';
+function browCottage(k, paint) {
+  const wash = ['#f8f0dd', '#e9a58c'][paint],
+    straw = '#f7da92';
   base(k, 3.9, 2.8, 0.5);
   frame(k, 3.9, 2.8, 1.75, 0.5, wash, 1);
   gabledRoof(k, 3.9, 2.8, 2.2, 2.1, { cover: 'straw', wash, hip: 1.05, straw });
@@ -45,9 +45,9 @@ function browCottage(k) {
 }
 
 /** A wing with the door in it comes forward from the middle of the house */
-function wingCottage(k) {
-  const wash = '#f2d9a6',
-    straw = '#cdbb95';
+function wingCottage(k, paint) {
+  const wash = ['#f0bf62', '#fbf4e4'][paint],
+    straw = '#d0a470';
   base(k, 3.9, 2.4, 0.45);
   k.push(0, 0, -0.25);
   frame(k, 3.9, 2.4, 1.65, 0.45, wash);
@@ -77,47 +77,49 @@ function wingCottage(k) {
   );
 }
 
-/** A narrow house with its gable to the street, tiled, with a low room at its side */
-function gableCottage(k) {
-  const wash = '#f0cdb6';
-  k.push(0.35, 0, 0, WEST);
-  base(k, 3.1, 2.9, 0.45);
-  frame(k, 3.1, 2.9, 1.8, 0.45, wash, 1);
-  gabledRoof(k, 3.1, 2.9, 2.2, 2.25, { cover: 'tile', wash, hip: 0.85, over: 0.36 });
+/** Tall and narrow, its steep gable to the street and a low room at its side */
+function gableCottage(k, paint) {
+  const wash = ['#e59a7c', '#b9cf9a'][paint],
+    straw = '#ecca84',
+    shutters = '#fbf4e4';
+  k.push(0.4, 0, 0, WEST);
+  base(k, 3.1, 2.7, 0.45);
+  frame(k, 3.1, 2.7, 2.1, 0.45, wash, 1);
+  gabledRoof(k, 3.1, 2.7, 2.5, 3.0, { cover: 'straw', wash, over: 0.34, straw });
   k.pop();
-  leanTo(k, 'tile', -1.12, -0.15, WEST, 2.5, 0.95, 1.35, 0.85, { material: 'wall', tint: '#d6cbb5' });
-  door(k, 0.1, 1.6, 1.9, 0.95, '#8aa06a');
-  win(k, 1.12, 1.38, 1.6, 0, 0.6, 0.68, '');
-  win(k, 0.35, 2.95, 1.6, 0, 0.62, 0.66, '#9db0bb');
-  win(k, 1.83, 1.4, 0.1, 1, 0.75, 0.72, '#9db0bb');
-  windowBox(k, 0.35, 1.76, 2, 2.5);
+  leanTo(k, 'straw', -0.95, -0.15, WEST, 2.4, 1.0, 1.35, 0.85, { material: 'plaster', tint: wash, straw });
+  door(k, 0.05, 1.6, 1.9, 0.95, '#4f87a0');
+  win(k, 1.12, 1.45, 1.6, 0, 0.6, 0.72, '');
+  win(k, 0.4, 3.25, 1.6, 0, 0.66, 0.8, shutters);
+  win(k, 1.78, 1.5, 0.1, 1, 0.75, 0.78, shutters);
+  windowBox(k, 0.4, 1.76, 2, 2.76);
   windowBox(k, 1.12, 1.76, 2);
-  chimney(k, 0.95, -0.7, 2.6, 4.95, 'brick', BRICKC);
-  doorLight(k, -0.6, 1.6, 1.6);
-  cat(k, -1.7, 1.68, 0.5, -0.6);
+  chimney(k, 0.95, -0.75, 3.2, 5.7);
+  doorLight(k, -0.65, 1.6, 1.6);
+  cat(k, -1.55, 1.95, 0.5, -0.6);
   farWindows(
     k,
     [
-      [-0.95, 1.38, 1.6],
-      [0.3, 1.38, 1.6],
+      [-0.95, 1.45, 1.6],
+      [0.2, 1.45, 1.6],
     ],
     [],
-    '#9db0bb',
+    shutters,
   );
 }
 
 /** Old and long, its thatch sweeping down over a bread oven at one end */
-function sweepCottage(k) {
-  const wash = '#f8f1e2',
-    straw = '#dcc394';
+function sweepCottage(k, paint) {
+  const wash = ['#9cc3d3', '#f3cf80'][paint],
+    straw = '#d8d0ba';
   k.push(-0.35, 0, 0);
   base(k, 3.2, 2.9, 0.45);
   frame(k, 3.2, 2.9, 1.7, 0.45, wash, 2);
   gabledRoof(k, 3.2, 2.9, 2.1, 2.15, { cover: 'straw', wash, hip: 0.95, straw });
   k.pop();
-  leanTo(k, 'straw', 1.22, 0, EAST, 2.4, 0.95, 1.25, 0.75, { material: 'wall', tint: '#d9ceb8', straw });
+  leanTo(k, 'straw', 1.22, 0, EAST, 2.4, 0.95, 1.25, 0.75, { tint: wash, straw });
   door(k, 0.35, 1.49, 1.85, 0.95, '#d79a6c');
-  win(k, -1.05, 1.34, 1.47, 0, 0.75, 0.72, '#d79a78');
+  win(k, -1.05, 1.34, 1.47, 0, 0.75, 0.72, '#fbf4e4');
   k.box('plaster', wash, -0.55, 2.66, 1.05, 0.9, 0.75, 0.95);
   win(k, -0.55, 2.72, 1.54, 0, 0.6, 0.46, '');
   brow(k, -0.55, 2.5, 1.52, 1.25, 0.62, 1.6, straw);
@@ -125,45 +127,31 @@ function sweepCottage(k) {
   chimney(k, 0.75, -0.45, 2.3, 4.8, 'brick', BRICKC);
   climber(k, 0.98, 1.49, 0.45, 2.1, 3);
   bare(k, -1.75, 0.72, 1.45);
-  farWindows(k, [[0.35, 1.34, 1.47]], [[1.97, 1.34, 0]], '#d79a78');
+  farWindows(k, [[0.35, 1.34, 1.47]], [[1.97, 1.34, 0]], '#fbf4e4');
 }
 
-/** Stone below and boards above, with a balcony full of flowers under the gable */
-function balconyCottage(k) {
-  k.push(0, 0, -0.15, WEST);
-  base(k, 3, 3.5, 0.3);
-  k.box('plaster', '#f3ecdc', 0, 1.15, 0, 2.95, 1.9, 3.4);
-  k.box('wood', '#b08a62', 0, 2.4, 0, 3.05, 0.75, 3.5);
-  gabledRoof(k, 3.1, 3.5, 2.75, 1.7, { cover: 'wood', boards: true, over: 0.5 });
-  k.pop();
-  const front = 1.4;
-  for (const x of [-1.3, 1.3]) k.beam(OAK, [x, 1.85, front], [x, 2.15, front + 0.45], 0.1);
-  k.box('wood', OAK, 0, 2.2, front + 0.26, 3.1, 0.08, 0.56);
-  for (let x = -1.5; x <= 1.51; x += 0.2)
-    k.beam('#c9a57c', [x, 2.22, front + 0.5], [x, 2.7, front + 0.5], 0.06);
-  k.beam(OAK, [-1.55, 2.72, front + 0.5], [1.55, 2.72, front + 0.5], 0.08);
-  for (const x of [-1, 0, 1]) windowBox(k, x, front + 0.62, x + 1, 2.62);
-  win(k, 0, 3, front + 0.08, 0, 0.6, 0.7, '#7fa39c');
-  door(k, -0.4, 1.4, 1.75, 0.95, '#7fa39c');
-  win(k, 0.95, 1.25, 1.39, 0, 0.66, 0.66, '#d9bd7c');
-  for (const z of [-0.8, 0.5]) win(k, 1.74, 1.25, z, 1, 0.6, 0.66, '#d9bd7c');
-  chimney(k, -0.85, -0.75, 2.8, 4.8);
-  // stones keep the shingles down
-  for (const s of [1, -1])
-    for (const z of [-1.2, -0.3, 0.6])
-      k.add('wall', new THREE.IcosahedronGeometry(0.13, 0), STONEC, s * 1.25, 3.42, z, z * 3);
-  farWindows(
-    k,
-    [
-      [-0.6, 1.25, 1.65],
-      [0.6, 1.25, 1.65],
-    ],
-    [[1.74, 1.25, 0.6]],
-    '#d9bd7c',
-  );
+/** As round as a loaf, under a pointed hat of thatch */
+function roundCottage(k, paint) {
+  const wash = ['#fdf6e6', '#a9cbd6'][paint],
+    straw = '#fbdf98',
+    r = 1.62;
+  k.add('wall', turned([[r + 0.12, -0.3], [r + 0.08, 0.5]], 26), '#d6cbb5'); // prettier-ignore
+  k.add('plaster', turned([[r, 0.45], [r + 0.03, 1.2], [r - 0.04, 2.65]], 26), wash); // prettier-ignore
+  thatchedCone(k, 2.12, 2.5, 2.9, straw);
+  footRing(k, r + 0.12);
+  door(k, 0, r - 0.02, 1.9, 0.95, '#d2553f');
+  for (const a of [0.85, 1.65, -0.85, 3.1]) {
+    k.push(0, 0, 0, a);
+    win(k, 0, 1.5, r + 0.02, 0, 0.64, 0.8, '#d2553f');
+    windowBox(k, 0, r + 0.14, 1, 1.04);
+    k.pop();
+  }
+  chimney(k, -0.8, -0.6, 2.9, 5.2);
+  doorLight(k, 0.68, 1.6, r - 0.18);
 }
 
-const COTTAGES = [browCottage, wingCottage, gableCottage, sweepCottage, balconyCottage];
+const PAINTS = 2; // each shape comes in two colours, so that neighbours of one shape can still differ
+const COTTAGES = [browCottage, wingCottage, gableCottage, sweepCottage, roundCottage];
 
 /* ---------- brick houses ---------- */
 
@@ -191,7 +179,7 @@ const joists = (k, w, y, z) => {
 };
 
 /** A window with a roof of its own standing out of a slope. z is where its front stands. */
-function dormer(k, x, y, z, cover, wash, shutters) {
+export function dormer(k, x, y, z, cover, wash, shutters) {
   k.box('plaster', wash, x, y, z - 0.55, 0.86, 0.95, 1.1);
   win(k, x, y + 0.02, z + 0.01, 0, 0.5, 0.56, shutters);
   k.push(x, 0, z - 0.5, WEST);
@@ -200,55 +188,61 @@ function dormer(k, x, y, z, cover, wash, shutters) {
   k.pop();
 }
 
-/** Slate, with a tall bay over the door */
-function bayHouse(k) {
-  const wash = '#f8f0dd',
-    shutters = '#7fa2ab';
-  k.push(0, 0, -0.2);
-  brickFloor(k, 4, 3);
-  frame(k, 4.2, 3.2, 1.75, 2.3, wash);
-  gabledRoof(k, 4.2, 3.2, 4.0, 2.35, { cover: 'slate', wash, over: 0.34 });
-  k.pop();
-  k.push(0, 0, 1.0, WEST);
-  frame(k, 1.6, 1.9, 2.1, 2.3, wash, 1);
-  gabledRoof(k, 1.6, 1.9, 4.35, 1.4, { cover: 'slate', wash, over: 0.26 });
-  k.pop();
-  for (const s of [1, -1]) k.beam(OAK, [s * 0.8, 1.7, 1.35], [s * 0.8, 2.3, 1.75], 0.14);
-  door(k, 0, 1.34, 2, 1.05, '#5f8f98');
-  win(k, 0, 3.3, 1.82, 0, 0.9, 0.85, shutters);
-  peephole(k, 0, 4.95, 1.8, 0, 0.38, 0.55);
-  for (const x of [-1.4, 1.4]) {
-    win(k, x, 1.35, 1.32, 0, 0.6, 0.75, '');
-    win(k, x, 3.2, 1.42, 0, 0.55, 0.72, '');
-    windowBox(k, x, 1.56, 0, 2.8);
+/** A front that ends in slabs, w wide on the ground, h high from y, at z */
+function stepGable(k, tint, trim, x, y, z, w, h) {
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const wide = w * (1 - i / n) + 0.1,
+      up = y + ((i + 0.5) * h) / n;
+    k.box('brick', tint, x, up, z, wide, h / n + 0.02, 0.36);
+    for (const s of [1, -1]) k.box('plain', trim, x + s * (wide / 2 - w / n / 4), up + h / n / 2 + 0.05, z, w / n / 2 + 0.16, 0.12, 0.48); // prettier-ignore
   }
-  windowBox(k, 0, 1.98, 1, 2.86);
-  for (const z of [-0.95, 0.5]) {
-    win(k, 2.02, 1.35, z, 1, 0.6, 0.72, shutters);
-    win(k, 2.12, 3.2, z, 1, 0.6, 0.72, shutters);
+  k.box('plain', trim, x, y + h + 0.3, z, 0.3, 0.5, 0.34);
+}
+
+/** Brick to the top, with a gable like a stair */
+function stepHouse(k, paint) {
+  const brick = ['#dd7d5c', '#f0cf9c'][paint],
+    trim = '#fbf4e4',
+    shutters = '#4d7d6b';
+  base(k, 3.8, 3.5, 0.4);
+  k.box('brick', brick, 0, 2.35, 0, 3.8, 4.1, 3.4);
+  k.push(0, 0, 0, WEST);
+  gable(k, 'brick', brick, 3.3, 3.8, 4.4, 2.6);
+  roof(k, 'slate', 3.0, 3.6, 4.4, 2.5, { over: 0.12 });
+  k.pop();
+  for (const z of [1.56, -1.56]) stepGable(k, brick, trim, 0, 4.35, z, 3.8, 3.0);
+  for (const y of [2.42, 4.38]) k.box('plain', trim, 0, y, 0, 3.94, 0.14, 3.58);
+  door(k, 0, 1.7, 2, 1.1, shutters);
+  for (const x of [-1.25, 1.25]) win(k, x, 1.4, 1.72, 0, 0.6, 0.85, '');
+  for (const x of [-1.2, 0, 1.2]) win(k, x, 3.35, 1.72, 0, 0.62, 0.95, '');
+  for (const x of [-1.2, 1.2]) windowBox(k, x, 1.9, 0, 2.82);
+  win(k, 0, 5.1, 1.76, 0, 0.8, 0.8, shutters);
+  peephole(k, 0, 6.4, 1.76, 0, 0.36, 0.55);
+  for (const z of [-0.85, 0.75]) {
+    win(k, 1.92, 1.4, z, 1, 0.6, 0.8, shutters);
+    win(k, 1.92, 3.35, z, 1, 0.6, 0.9, shutters);
   }
-  peephole(k, 2.09, 4.75, -0.5, 1);
-  chimney(k, -1.25, -0.85, 4.6, 7.0, 'brick', BRICKC);
-  climber(k, 1.92, 1.34, 0.6, 2.6, 0);
-  doorLight(k, -0.75, 1.7, 1.32);
+  chimney(k, 1.0, -0.6, 5, 7.4, 'brick', BRICKC);
+  doorLight(k, -0.78, 1.75, 1.7);
   farWindows(
     k,
-    [-1.2, 0, 1.2].flatMap((x) => [
-      [x, 1.35, 1.72],
-      [x, 3.2, 1.83],
+    [-1.1, 1.1].flatMap((x) => [
+      [x, 1.4, 1.72],
+      [x, 3.35, 1.72],
     ]),
     [
-      [2.02, 1.35, 0.3],
-      [2.12, 3.2, 0.3],
+      [1.92, 1.4, 0.2],
+      [1.92, 3.35, 0.2],
     ],
     shutters,
   );
 }
 
 /** Each floor reaches a little further out over the street, with a loft for the merchant's goods */
-function merchantHouse(k) {
-  const wash = '#f4d79f',
-    shutters = '#93a56f';
+function merchantHouse(k, paint) {
+  const wash = ['#fdf6e6', '#f0c878'][paint],
+    shutters = '#5f8f6a';
   k.push(-0.2, 0, 0, WEST);
   brickFloor(k, 3.3, 3.4);
   frame(k, 3.6, 3.6, 1.7, 2.3, wash, 1);
@@ -294,60 +288,89 @@ function merchantHouse(k) {
   );
 }
 
-/** Broad and quiet, with two windows in the roof and roses by the door */
-function broadHouse(k) {
-  const wash = '#f1cfbd',
-    shutters = '#93ab9f';
-  brickFloor(k, 4, 3.3);
-  frame(k, 4.2, 3.5, 1.7, 2.3, wash, 2);
-  joists(k, 4.1, 2.26, 1.72);
-  gabledRoof(k, 4.2, 3.5, 3.95, 2.45, { cover: 'slate', wash, hip: 1.05, over: 0.34 });
-  for (const x of [-0.95, 0.95]) dormer(k, x, 4.85, 1.5, 'slate', wash, '');
-  door(k, 0, 1.68, 2, 1.05, '#7f9a5f');
-  for (const x of [-1.35, 1.35]) {
-    win(k, x, 1.35, 1.67, 0, 0.62, 0.75, shutters);
-    win(k, x, 3.15, 1.77, 0, 0.62, 0.72, shutters);
-    windowBox(k, x, 1.94, 2, 2.75);
+/** The outline of a gable that swings in and out like a bell, w wide and h high */
+function bellShape(w, h) {
+  const s = new THREE.Shape(),
+    side = (x) => (w / 2) * x;
+  s.moveTo(side(-1), 0);
+  s.lineTo(side(1), 0);
+  s.lineTo(side(1), h * 0.1);
+  s.quadraticCurveTo(side(0.62), h * 0.16, side(0.56), h * 0.42);
+  s.quadraticCurveTo(side(0.52), h * 0.62, side(0.34), h * 0.7);
+  s.lineTo(side(0.34), h * 0.8);
+  s.absellipse(0, h * 0.8, side(0.34), h * 0.2, 0, Math.PI, false, 0);
+  s.lineTo(side(-0.34), h * 0.7);
+  s.quadraticCurveTo(side(-0.52), h * 0.62, side(-0.56), h * 0.42);
+  s.quadraticCurveTo(side(-0.62), h * 0.16, side(-1), h * 0.1);
+  return s;
+}
+
+/** Painted yellow, with a front that curls up like a bell */
+function bellHouse(k, paint) {
+  const wash = ['#f3c257', '#8dbccb'][paint],
+    trim = '#fdf8ec',
+    shutters = '#4f87a0';
+  base(k, 3.9, 3.5, 0.4);
+  k.box('plaster', wash, 0, 2.3, 0, 3.8, 4.0, 3.4);
+  k.push(0, 0, 0, WEST);
+  gable(k, 'plaster', wash, 3.3, 3.8, 4.3, 2.1);
+  roof(k, 'crimson', 3.0, 3.6, 4.3, 2.0, { over: 0.14 });
+  k.pop();
+  for (const z of [1.5, -1.74]) {
+    const flat = (w, h, deep) => new THREE.ExtrudeGeometry(bellShape(w, h), { depth: deep, bevelEnabled: false, curveSegments: 10 }); // prettier-ignore
+    k.add('plain', flat(4.1, 3.35, 0.2), trim, 0, 4.25, z);
+    k.add('plaster', flat(3.7, 3.1, 0.28), wash, 0, 4.25, z - 0.04);
   }
-  win(k, 0, 3.15, 1.77, 0, 0.62, 0.72, shutters);
-  for (const z of [-0.85, 0.85]) {
-    win(k, 2.02, 1.35, z, 1, 0.62, 0.75, shutters);
-    win(k, 2.12, 3.15, z, 1, 0.62, 0.72, shutters);
+  for (const s of [1, -1])
+    for (const t of [1, -1]) k.box('plain', trim, s * 1.86, 2.35, t * 1.66, 0.3, 3.95, 0.24);
+  for (const y of [2.35, 4.3]) k.box('plain', trim, 0, y, 0, 3.96, 0.15, 3.58);
+  door(k, 0, 1.7, 2, 1.1, '#c8553d');
+  for (const x of [-1.15, 1.15]) {
+    win(k, x, 1.4, 1.72, 0, 0.6, 0.85, '');
+    win(k, x, 3.3, 1.72, 0, 0.62, 0.9, shutters);
   }
-  chimney(k, -1.3, -0.75, 4.5, 6.9, 'brick', BRICKC);
-  chimney(k, 1.4, -0.75, 4.5, 6.6, 'brick', BRICKC);
-  climber(k, 0.78, 1.68, 0.5, 2.5, 2);
-  climber(k, -0.78, 1.68, 0.4, 2.2, 2);
+  win(k, 0, 5.15, 1.76, 0, 0.7, 0.85, shutters);
+  k.box('wall', '#d6cbb5', 0, 2.6, 1.95, 1.3, 0.14, 0.6); // a balcony over the door
+  for (let x = -0.6; x <= 0.61; x += 0.2) k.rod('metal', IRONC, [x, 2.65, 2.2], [x, 3.1, 2.2], 0.025);
+  k.rod('metal', IRONC, [-0.62, 3.1, 2.2], [0.62, 3.1, 2.2], 0.035);
+  win(k, 0, 3.35, 1.72, 0, 0.66, 1.1, '');
+  windowBox(k, 0, 2.3, 0, 2.95);
+  for (const z of [-0.85, 0.75]) {
+    win(k, 1.92, 1.4, z, 1, 0.6, 0.8, shutters);
+    win(k, 1.92, 3.3, z, 1, 0.6, 0.85, shutters);
+  }
+  chimney(k, 1.05, -0.6, 4.8, 7.0, 'brick', BRICKC);
+  climber(k, 0.78, 1.7, 0.45, 2.3, 3);
   farWindows(
     k,
-    [-1.2, 0, 1.2].flatMap((x) => [
-      [x, 1.35, 1.67],
-      [x, 3.15, 1.77],
+    [-1.1, 1.1].flatMap((x) => [
+      [x, 1.4, 1.72],
+      [x, 3.3, 1.72],
     ]),
     [
-      [2.02, 1.35, 0],
-      [2.12, 3.15, 0],
+      [1.92, 1.4, 0],
+      [1.92, 3.3, 0],
     ],
     shutters,
   );
 }
 
 /** A round stair tower stands at its corner */
-function towerHouse(k) {
-  const wash = '#faf3e4',
-    shutters = '#8fb0b8';
+function towerHouse(k, paint) {
+  const wash = ['#f2b9a2', '#fbf4e4'][paint],
+    shutters = '#5b8296';
   k.push(0.2, 0, -0.2);
   brickFloor(k, 3.6, 3.1);
   frame(k, 3.8, 3.3, 1.75, 2.3, wash);
-  gabledRoof(k, 3.8, 3.3, 4.0, 2.35, { cover: 'tile', wash, over: 0.34 });
+  gabledRoof(k, 3.8, 3.3, 4.0, 2.35, { cover: 'slate', wash, over: 0.34 });
   k.pop();
   k.add('wall', turned([[0.92, -0.3], [0.88, 1], [0.84, 2.35]], 18), '#d9ceb8', -1.45, 0, 1.15); // prettier-ignore
   k.add('plaster', turned([[0.84, 2.3], [0.86, 4.9]], 18), wash, -1.45, 0, 1.15); // prettier-ignore
   k.add('wood', new THREE.TorusGeometry(0.87, 0.07, 5, 20), OLD, -1.45, 2.34, 1.15, 0, EAST);
   k.add('wood', new THREE.TorusGeometry(0.88, 0.07, 5, 20), OLD, -1.45, 4.85, 1.15, 0, EAST);
   k.push(-1.45, 0, 1.15);
-  cone(k, 1.12, 4.85, 2.1, 9, 'tile');
-  vane(k, 0, 6.95, 0);
+  cone(k, 1.2, 4.85, 2.9, 11, 'slate');
+  vane(k, 0, 7.75, 0);
   for (const [y, a] of [
     [1.5, 0.35],
     [3.5, 0.9],
@@ -364,7 +387,7 @@ function towerHouse(k) {
     win(k, x, 3.2, 1.47, 0, 0.6, 0.74, shutters);
     windowBox(k, x, 1.64, 3, 2.78);
   }
-  dormer(k, 0.85, 4.92, 1.2, 'tile', wash, '');
+  dormer(k, 0.85, 4.92, 1.2, 'slate', wash, '');
   for (const z of [-1, 0.5]) {
     win(k, 2.02, 1.35, z, 1, 0.6, 0.75, shutters);
     win(k, 2.12, 3.2, z, 1, 0.6, 0.74, shutters);
@@ -386,7 +409,7 @@ function towerHouse(k) {
   );
 }
 
-const HOUSES = [bayHouse, merchantHouse, broadHouse, towerHouse];
+const HOUSES = [stepHouse, merchantHouse, bellHouse, towerHouse];
 
 function windowBox(k, x, z, look, y = 0.95) {
   k.box('wood', '#a9835c', x, y - 0.08, z, 0.8, 0.17, 0.2);
@@ -394,7 +417,7 @@ function windowBox(k, x, z, look, y = 0.95) {
 }
 
 export const homePlans = {
-  home: (k, variant) => COTTAGES[variant](k),
-  house: (k, variant) => HOUSES[variant](k),
+  home: (k, variant) => COTTAGES[variant % COTTAGES.length](k, Math.floor(variant / COTTAGES.length)),
+  house: (k, variant) => HOUSES[variant % HOUSES.length](k, Math.floor(variant / HOUSES.length)),
 };
-export const HOME_VARIANTS = { home: COTTAGES.length, house: HOUSES.length };
+export const HOME_VARIANTS = { home: COTTAGES.length * PAINTS, house: HOUSES.length * PAINTS };
