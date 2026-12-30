@@ -2,7 +2,6 @@
 // it they only read. test/architecture.test.js checks that.
 export { orderTrade } from './barge.js';
 export { fitAddon, placeBuilding, removeBuilding } from './buildings.js';
-export { cancelCraft, keepInStore, orderGood } from './crafting.js';
 export { chooseFind } from './finds.js';
 export { greet } from './folk.js';
 export { assign, closeWorkplace, openWorkplace } from './jobs.js';

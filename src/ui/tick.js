@@ -1,6 +1,5 @@
 import { on } from '../sim/events.js';
 import './almanac.js';
-import { drawBook } from './craft-book.js';
 import { showGoal } from './goals.js';
 import { drawGoods } from './goods-bar.js';
 import { makeList } from './making.js';
@@ -24,7 +23,6 @@ on('tick', () => {
   makeList();
   drawPeople();
   drawCosts();
-  drawBook();
   if (++ticks % SAVE_EVERY === 0) store();
 });
 

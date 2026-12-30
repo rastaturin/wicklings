@@ -45,7 +45,7 @@ export const skillAt = (person, trade) =>
 
 const ROLES = [
   { key: 'any', name: 'Helper', text: 'Does whatever is needed: building, carrying, crafting' },
-  { key: 'carrier', name: 'Carrier', text: 'Only moves goods, and uses a barrow if there is one' },
+  { key: 'carrier', name: 'Carrier', text: 'Only moves goods' },
   { key: 'builder', name: 'Builder', text: 'Only builds, digs trails and crafts', trade: 'building' },
 ];
 

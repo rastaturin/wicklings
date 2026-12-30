@@ -174,12 +174,3 @@ toolPic.scout = picture(186, 156, (g) => {
     g.fill();
   }
 });
-
-toolPic.craft = picture(186, 156, (g) => {
-  g.save();
-  g.translate(78, 84);
-  drawGood(g, 'pick3', 0, 0, 6.4);
-  g.restore();
-  g.translate(128, 98);
-  drawGood(g, 'axe', 0, 0, 4.6);
-});

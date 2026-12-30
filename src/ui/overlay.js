@@ -5,6 +5,7 @@ import { sees, toScreen } from '../render/camera.js';
 import { cam, view } from '../render/view.js';
 import { pen } from '../render/screen.js';
 import { craftList } from '../sim/craft-list.js';
+import { requirementsOfTrail } from '../sim/requirements.js';
 import { isHome } from '../sim/geometry.js';
 import { jobName } from '../sim/jobs.js';
 import { hearth, state } from '../sim/state.js';
@@ -16,6 +17,7 @@ import { topOf } from '../world/grid.js';
 import { ix } from '../world/map.js';
 import { keepSaying } from './messages.js';
 import { drawArrow, drawNameTag, drawSign, drawTrail, outline, words } from './signs.js';
+import { requiresText } from './requires.js';
 import { trailNeeds } from './text.js';
 import { ui } from './ui-state.js';
 
@@ -25,8 +27,9 @@ export function overlay() {
   pen.clearRect(0, 0, view.width, view.height);
   for (const trail of state.trails) drawTrail(trail.cells.slice(trail.i), true);
   if (ui.plan) {
-    drawTrail(ui.plan.cells, !ui.plan.error);
-    keepSaying(ui.plan.error || trailNeeds(ui.plan));
+    const first = ui.plan.error ? [] : requirementsOfTrail(ui.plan);
+    drawTrail(ui.plan.cells, !ui.plan.error && !first.length);
+    keepSaying(ui.plan.error || (first.length ? requiresText(first) : trailNeeds(ui.plan)));
   }
   if (ui.ghost && BUILDINGS[ui.tool]) outlineGhost(BUILDINGS[ui.tool], ui.ghost);
   buildingSigns();
@@ -56,14 +59,13 @@ function outlineGhost({ w, d }, { x, y, r, error }) {
 /* ---------- buildings ---------- */
 
 function buildingSigns() {
-  const orders = new Map(); // the first order of each building
-  for (const entry of craftList()) if (!orders.has(entry.building)) orders.set(entry.building, entry);
+  const makes = new Map(craftList().map((entry) => [entry.building, entry]));
   for (const building of state.buildings) {
     const { cx, y, cz, w, d } = building;
     if (!sees(cx, y, cz, 5) || !isSeen(building.c, building.r)) continue;
     const [mx, sy] = toScreen(cx, y + signHeight(building), cz),
       sx = BUILDINGS[building.type].fits ? mx - 38 : mx, // beside the sign of its host
-      sign = signOf(building, orders.get(building));
+      sign = signOf(building, makes.get(building));
     if (sign) drawSign(sx, sy, sign.content, sign);
     if (ui.picked?.o === building) {
       const half = w / 2 + 0.1,
@@ -81,12 +83,12 @@ function signHeight({ type, done, progress }) {
 /**
  * What is being made here, or what holds the building up
  * @param {Building} building
- * @param {CraftEntry} [order]
+ * @param {CraftEntry} [entry]
  */
-function signOf(building, order) {
+function signOf(building, entry) {
   if (isFind(building)) return building.choice === undefined ? { content: words('?', '#f3d28a', 24) } : null;
-  if (order && (building.type !== 'hearth' || order.state === 'work'))
-    return { content: order.id, part: order.part, alarm: order.state === 'short' };
+  if (entry && (building.type !== 'hearth' || entry.state === 'work'))
+    return { content: entry.id, part: entry.part };
   if (building.done) return building.lack ? { content: 'pick' + pickNeeded(building), alarm: true } : null;
   if (building.type === 'chest' || building.type === 'lantern') return null;
   if (!isHome(building)) return { content: words('?', '#ef8f74', 22), alarm: true };

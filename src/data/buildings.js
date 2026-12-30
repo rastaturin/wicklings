@@ -48,7 +48,7 @@ export const BUILDINGS = {
     d: 4,
     cost: { stone: 8, clay: 3 },
     station: true,
-    text: 'A furnace for charcoal, lime, brick, glass and raw iron. You choose what it makes, and any helper can tend it.',
+    text: 'A furnace for charcoal, lime, brick, glass and raw iron. Any helper can tend it.',
   },
   farm: {
     name: 'Berry garden',
@@ -129,7 +129,7 @@ export const BUILDINGS = {
     d: 3,
     cost: { plank: 4 },
     station: true,
-    text: 'Stone tools, ladders, mortar and gear. You choose what it makes, and any helper can work at it.',
+    text: 'Stone picks, ladders, mortar and torches. Any helper can work at it.',
   },
   forge: {
     name: 'Smithy',
@@ -137,7 +137,7 @@ export const BUILDINGS = {
     d: 4,
     cost: { stone: 8, plank: 4, brick: 4 },
     station: true,
-    text: 'Turns raw iron into wrought iron and lasting tools. You choose what it makes, and any helper can work at it.',
+    text: 'Turns raw iron into wrought iron, nails and steel picks. Any helper can work at it.',
   },
   /* add-ons: `fits` names the building they are put on, and there is room for one on each */
   lathe: {

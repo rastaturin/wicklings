@@ -1,18 +1,15 @@
-import { orderGood } from '../sim/commands.js';
 import { goLook } from '../render/camera.js';
 import { $ } from '../util/dom.js';
 import { foodPage, goodPage, typePage } from './almanac-pages.js';
 import { showHTML } from './html.js';
 import { closeAll, follow, pageBack, pickTool } from './navigate.js';
-import { ping } from './sound.js';
-import { planPage } from './way.js';
 import { trade, tradePage } from './trade-page.js';
 import { onChange, ui } from './ui-state.js';
 
 /* ---------- the almanac: what everything is, where it comes from, what it is for ---------- */
 
 /** Each gives the picture, the title and the body of a page */
-const PAGES = { good: goodPage, type: typePage, food: foodPage, trade: tradePage, plan: planPage };
+const PAGES = { good: goodPage, type: typePage, food: foodPage, trade: tradePage };
 
 function drawAlmanac() {
   if (!ui.page) return;
@@ -29,7 +26,7 @@ onChange(drawAlmanac);
 $('#alm').onclick = (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  const { a: action, make, place, sell, buy } = button.dataset;
+  const { a: action, place, sell, buy } = button.dataset;
   if (button.className === 'x') return closeAll();
   if (action === 'back') return pageBack();
   if (follow(button)) return;
@@ -38,10 +35,6 @@ $('#alm').onclick = (e) => {
     if (ui.tool !== place) pickTool(place);
     goLook(86, 84, 24);
     return;
-  }
-  if (make) {
-    orderGood(make);
-    ping(440, 0.12, 0.03);
   }
   if (sell) trade(sell, -1);
   if (buy) trade(buy, 1);

@@ -13,6 +13,6 @@ export function trailNeeds({ need, tier }) {
   const list = Object.entries(need).map(
     ([good, n]) => `${n} ${n > 1 ? lower(GOODS[good]) : lower(GOODS[good]).replace(/s$/, '')}`,
   );
-  if (tier) list.push(`${tier === 3 ? 'an' : 'a'} ${PICK[tier].n}`);
+  if (tier) list.push(`${tier === 2 ? 'an' : 'a'} ${PICK[tier].n}`);
   return list.length ? 'Needs ' + list.join(', ') : 'Hands are enough';
 }

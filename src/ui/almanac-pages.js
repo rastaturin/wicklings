@@ -3,14 +3,14 @@ import { ABOUT, GOODS, PRICE } from '../data/goods.js';
 import { TRADES } from '../data/people.js';
 import { RECIPES } from '../data/recipes.js';
 import { sellAt } from '../sim/barge.js';
-import { stationFor } from '../sim/crafting.js';
+import { requirementsFor, requirementsOf } from '../sim/requirements.js';
 import { hearth, state } from '../sim/state.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
 import { addonsFor } from '../sim/addons.js';
 import { chips, figures, rows } from './chips.js';
 import { goodPic, hatPic, toolPic } from './pictures.js';
+import { requiresHTML } from './requires.js';
 import { lower } from './text.js';
-import { wayLine } from './way.js';
 import { purpose, sourcesOf, usesOf } from './uses.js';
 
 const goodRow = (good, text = purpose(good)) => [goodPic[good], GOODS[good], text, 'g:' + good];
@@ -20,7 +20,7 @@ const goodRow = (good, text = purpose(good)) => [goodPic[good], GOODS[good], tex
 export const goodPage = (good) => ({
   picture: goodPic[good],
   title: GOODS[good],
-  body: `<p>${ABOUT[good]}</p>${flowFigures(good)}${craftButton(good)}${RECIPES.some((r) => r.id === good) ? wayLine('g:' + good) : ''}<div class="two"><section><h3>What it is used for</h3>${rows(usesOf(good))}</section><section><h3>Where it comes from</h3>${rows(sourcesOf(good))}</section></div>`,
+  body: `<p>${ABOUT[good]}</p>${flowFigures(good)}${requiresHTML(requirementsFor({ [good]: 1 }))}<div class="two"><section><h3>What it is used for</h3>${rows(usesOf(good))}</section><section><h3>Where it comes from</h3>${rows(sourcesOf(good))}</section></div>`,
 });
 
 function flowFigures(good) {
@@ -34,27 +34,13 @@ function flowFigures(good) {
   return figures(...list);
 }
 
-function craftButton(good) {
-  const recipe = RECIPES.find((r) => r.id === good);
-  if (!recipe) return '';
-  const station = stationFor(good);
-  if (!station && recipe.with)
-    return `<button class="btn go" disabled>Needs ${lower(BUILDINGS[recipe.with].name)} on a ${lower(BUILDINGS[recipe.at].name)}</button>`;
-  if (!station)
-    return `<button class="btn go" data-make="${good}" disabled>Build a ${lower(BUILDINGS[recipe.at].name)} to craft this</button>`;
-  const waiting = station.queue.filter((id) => id === good).length;
-  return `<button class="btn go" data-make="${good}">Craft ${recipe.makes > 1 ? recipe.makes : 'one'}</button>${waiting ? ` ${waiting} waiting` : ''}`;
-}
-
 /* ---------- a building ---------- */
 
 const DUG_UP = ['clay', 'stone', 'coal', 'ore', 'sand', 'copperore', 'glow'];
 
 /** What a worker takes from the store by themselves */
 const WORKER_TOOLS = {
-  wood: ' They pick up an axe if there is one in store.',
-  mine: ' They pick up the best pick in store. A stone pick reaches limestone, coal and ore; iron reaches glowstone; steel reaches granite.',
-  field: ' They pick up a scythe if there is one in store.',
+  mine: ' They pick up the best pick in store. A stone pick reaches limestone, coal and ore; steel reaches glowstone and granite.',
 };
 
 export function typePage(type) {
@@ -62,7 +48,9 @@ export function typePage(type) {
     makesTitle = type === 'hearth' ? 'Made by hand here' : 'What it can make';
   let h = `<p>${spec.text}</p>`;
   if (spec.cost) h += `<h3>Needs to be built</h3><div class="chips">${chips(spec.cost)}</div>`;
-  if (spec.cost) h += wayLine(type);
+  if (spec.cost) h += requiresHTML(requirementsOf(type));
+  if (spec.fits)
+    h += `<h3>Where it goes</h3>${rows([[toolPic[spec.fits], BUILDINGS[spec.fits].name, `Tap ${spec.river ? 'one by the river' : 'one'} that stands, and add it there`, spec.fits]])}`;
   h += roundHTML(type);
   const opens = RECIPES.filter((r) => r.with === type);
   if (opens.length) h += `<h3>What it lets you make</h3>${rows(opens.map((r) => goodRow(r.id)))}`;

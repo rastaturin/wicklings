@@ -2,18 +2,19 @@ import { BUILDABLE, BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
 import { chooseFind, closeWorkplace, fitAddon, openWorkplace, removeBuilding } from '../sim/commands.js';
 import { addonOf } from '../sim/addons.js';
+import { requirementsOf } from '../sim/requirements.js';
 import { hearth, state } from '../sim/state.js';
 import { $ } from '../util/dom.js';
 import { chips } from './chips.js';
 import { showHTML } from './html.js';
 import { giveJob } from './job-cards.js';
-import { dropTool, follow, openBook, pick } from './navigate.js';
+import { dropTool, follow, pick } from './navigate.js';
 import { buildingHTML } from './panel-building.js';
 import { personHTML } from './panel-person.js';
+import { requiresHTML } from './requires.js';
 import { ping } from './sound.js';
 import { lower } from './text.js';
 import { changed, onChange, ui } from './ui-state.js';
-import { wayLine } from './way.js';
 import { purpose } from './uses.js';
 
 /* ---------- the panel about one person, one building, or what is about to be placed ---------- */
@@ -45,7 +46,7 @@ const pickedHTML = ({ kind, o }) => (kind === 'folk' ? personHTML(o, choosing) :
 /** What is about to be placed */
 function planHTML(type) {
   const spec = BUILDINGS[type];
-  let h = `<h2>${spec.name}</h2><p>${spec.text}</p><div class="chips">${chips(spec.cost, hearth().stock)}</div>${wayLine(type)}`;
+  let h = `<h2>${spec.name}</h2><p>${spec.text}</p><div class="chips">${chips(spec.cost, hearth().stock)}</div>${requiresHTML(requirementsOf(type))}`;
   if (spec.in || spec.out)
     h += `<div class="chips flow">${spec.in ? chips(spec.in) : ''}<span>→</span>${chips({ [spec.out]: spec.makes || 2 })}</div>`;
   if (spec.out) h += `<p>${GOODS[spec.out]}: ${lower(purpose(spec.out))}</p>`;
@@ -57,7 +58,6 @@ onChange(drawPanel);
 /** What the buttons with data-a do to the picked person or building */
 const ACTIONS = {
   close: () => pick(null),
-  book: openBook,
   change: () => choose(true),
   nochange: () => choose(false),
   hire: () => choose(true),

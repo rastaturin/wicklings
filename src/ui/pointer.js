@@ -5,6 +5,7 @@ import { canvas } from '../render/screen.js';
 import { canBuild } from '../sim/buildings.js';
 import { addTrail, cancelTrail, greet, placeBuilding, removeBuilding, sendScout } from '../sim/commands.js';
 import { isHome } from '../sim/geometry.js';
+import { requirementsOf, requirementsOfTrail } from '../sim/requirements.js';
 import { hearth } from '../sim/state.js';
 import { clamp } from '../util/math.js';
 import { distancesFrom } from '../world/paths.js';
@@ -12,6 +13,7 @@ import { planTrail } from '../world/trail-plan.js';
 import { keepSaying, say } from './messages.js';
 import { dropTool, pick } from './navigate.js';
 import { buildingAt, personAt } from './pick.js';
+import { requiresText } from './requires.js';
 import { chirp, ping, startAudio } from './sound.js';
 import { trailNeeds } from './text.js';
 import { ui } from './ui-state.js';
@@ -24,7 +26,9 @@ let pinch = null;
 function aimAt(x, y) {
   if (!BUILDABLE.includes(ui.tool)) return;
   const w = toLand(x, y);
+  const first = requirementsOf(ui.tool);
   ui.ghost = canBuild(ui.tool, w.x, w.z);
+  if (first.length) ui.ghost = { ...ui.ghost, error: requiresText(first) };
   keepSaying(ui.ghost.error || ui.ghost.note || 'Good spot');
 }
 
@@ -112,6 +116,8 @@ function placeTrail(plan) {
   if (!plan) return;
   ui.plan = null;
   if (plan.error) return keepSaying(plan.error);
+  const first = requirementsOfTrail(plan);
+  if (first.length) return keepSaying(requiresText(first));
   const trail = addTrail(plan);
   dropTool();
   say('Trail planned. ' + trailNeeds(plan), () => cancelTrail(trail));

@@ -87,7 +87,7 @@ export const CHOICES = {
   ],
   shaft: [
     { name: 'Clear the entrance', text: 'A quarry with a deep vein of iron ore.', cost: { plank: 6 } },
-    { name: 'Take the supports', text: 'It falls in for good.', gives: { beam: 2, pick2: 1, iron: 2 } },
+    { name: 'Take the supports', text: 'It falls in for good.', gives: { beam: 2, steel: 1, iron: 2 } },
   ],
   bell: [
     { name: 'Dig it out whole', text: 'A bell for a tower of your own.', gives: { bell: 1 } },

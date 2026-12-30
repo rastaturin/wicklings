@@ -32,7 +32,7 @@ export const GOALS = [
   },
   {
     t: 'Set up a workbench',
-    d: 'It is under Workshops. Somebody will make a stone pick there for the first miner.',
+    d: 'It is under Workshops. Your folk make a stone pick there for the first miner.',
     ok: () => hasBuilding('bench'),
     at: () => home(),
   },
@@ -92,7 +92,7 @@ export const GOALS = [
   },
   {
     t: 'Break into the crystal hollow',
-    d: 'Only a steel pick breaks its granite wall. Steel takes bellows. Order the pick in Craft, then drag a trail through on the level.',
+    d: 'Drag a trail through its granite wall, on the level. It takes a steel pick, and steel takes bellows on a kiln.',
     ok: () => reaches('glow'),
     at: () => siteOf('glow'),
   },

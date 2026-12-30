@@ -1,13 +1,12 @@
 /** @type {Recipe[]} */
 export const RECIPES = [
-  { id: 'plank', at: 'hearth', in: { log: 1 }, makes: 2, sec: 3, keep: 12, text: 'Split a log with wedges.' },
+  { id: 'plank', at: 'hearth', in: { log: 1 }, makes: 2, sec: 3, text: 'Split a log with wedges.' },
   {
     id: 'firewood',
     at: 'hearth',
     in: { log: 1 },
     makes: 4,
     sec: 3,
-    keep: 8,
     text: 'Chop a log for the fire.',
   },
   {
@@ -16,26 +15,15 @@ export const RECIPES = [
     in: { stone: 2, plank: 1 },
     makes: 1,
     sec: 5,
-    keep: 1,
     text: 'Chip a head and tie it on.',
   },
-  {
-    id: 'axe',
-    at: 'bench',
-    in: { stone: 2, plank: 1 },
-    makes: 1,
-    sec: 5,
-    keep: 1,
-    text: 'A ground stone edge.',
-  },
-  { id: 'ladder', at: 'bench', in: { plank: 2 }, makes: 3, sec: 4, keep: 6, text: 'Rungs and rails.' },
+  { id: 'ladder', at: 'bench', in: { plank: 2 }, makes: 3, sec: 4, text: 'Rungs and rails.' },
   {
     id: 'torch',
     at: 'bench',
     in: { coal: 1, firewood: 1 },
     makes: 3,
     sec: 4,
-    keep: 3,
     text: 'For lamp posts.',
   },
   {
@@ -44,17 +32,7 @@ export const RECIPES = [
     in: { lime: 1, sand: 1 },
     makes: 3,
     sec: 4,
-    keep: 4,
     text: 'Mix lime and sand.',
-  },
-  {
-    id: 'barrow',
-    at: 'bench',
-    in: { iron: 1, plank: 3 },
-    makes: 1,
-    sec: 8,
-    keep: 1,
-    text: 'One wheel and two handles.',
   },
   {
     id: 'lens',
@@ -63,7 +41,6 @@ export const RECIPES = [
     in: { clear: 4, copper: 2 },
     makes: 1,
     sec: 14,
-    keep: 1,
     text: 'Grind and polish, slowly.',
   },
   {
@@ -72,7 +49,6 @@ export const RECIPES = [
     in: { log: 2 },
     makes: 2,
     sec: 7,
-    keep: 8,
     text: 'Char logs under a cover of earth.',
   },
   {
@@ -81,7 +57,6 @@ export const RECIPES = [
     in: { stone: 2, firewood: 1 },
     makes: 2,
     sec: 6,
-    keep: 4,
     text: 'Burn limestone.',
   },
   {
@@ -90,7 +65,6 @@ export const RECIPES = [
     in: { clay: 2, firewood: 1 },
     makes: 3,
     sec: 7,
-    keep: 8,
     text: 'Mould, dry and fire clay.',
   },
   {
@@ -99,7 +73,6 @@ export const RECIPES = [
     in: { sand: 2, lime: 1, coal: 1 },
     makes: 2,
     sec: 7,
-    keep: 4,
     text: 'Melt sand with lime.',
   },
   {
@@ -108,7 +81,6 @@ export const RECIPES = [
     in: { ore: 2, coal: 1 },
     makes: 1,
     sec: 8,
-    keep: 3,
     text: 'Smelt ore into raw iron.',
   },
   {
@@ -117,7 +89,6 @@ export const RECIPES = [
     in: { bloom: 1, coal: 1 },
     makes: 2,
     sec: 7,
-    keep: 4,
     text: 'Hammer the slag out.',
   },
   {
@@ -127,17 +98,7 @@ export const RECIPES = [
     in: { iron: 1, coal: 2 },
     makes: 1,
     sec: 10,
-    keep: 2,
     text: 'Bake iron in charcoal.',
-  },
-  {
-    id: 'pick2',
-    at: 'forge',
-    in: { iron: 1, plank: 1 },
-    makes: 1,
-    sec: 7,
-    keep: 1,
-    text: 'Forge a pick head.',
   },
   {
     id: 'pick3',
@@ -145,18 +106,7 @@ export const RECIPES = [
     in: { steel: 2, plank: 1 },
     makes: 1,
     sec: 9,
-    keep: 1,
     text: 'Forge and harden the points.',
-  },
-  { id: 'hammer', at: 'forge', in: { iron: 1, plank: 1 }, makes: 1, sec: 6, keep: 1, text: 'For builders.' },
-  {
-    id: 'scythe',
-    at: 'forge',
-    in: { iron: 1, plank: 1 },
-    makes: 1,
-    sec: 6,
-    keep: 1,
-    text: 'For the wheat field.',
   },
   {
     id: 'gear',
@@ -165,7 +115,6 @@ export const RECIPES = [
     in: { iron: 1, plank: 1 },
     makes: 2,
     sec: 6,
-    keep: 4,
     text: 'Turn a disc and cut its teeth.',
   },
   {
@@ -175,7 +124,6 @@ export const RECIPES = [
     in: { iron: 2, coal: 1 },
     makes: 1,
     sec: 10,
-    keep: 2,
     text: 'Weld bars under the great hammer.',
   },
   {
@@ -185,7 +133,6 @@ export const RECIPES = [
     in: { glass: 2, coal: 1 },
     makes: 2,
     sec: 8,
-    keep: 4,
     text: 'Melt glass once more, white-hot.',
   },
   {
@@ -195,7 +142,6 @@ export const RECIPES = [
     in: { copperore: 2, coal: 1 },
     makes: 1,
     sec: 7,
-    keep: 2,
     text: 'Smelt the green ore.',
   },
   {
@@ -205,7 +151,6 @@ export const RECIPES = [
     in: { copper: 4, clay: 2 },
     makes: 1,
     sec: 14,
-    keep: 1,
     text: 'Pour copper into a clay mould.',
   },
   {
@@ -214,7 +159,6 @@ export const RECIPES = [
     in: { iron: 1 },
     makes: 8,
     sec: 5,
-    keep: 8,
     text: 'Draw, cut and head them.',
   },
   {
@@ -224,7 +168,6 @@ export const RECIPES = [
     in: { clay: 2, firewood: 1 },
     makes: 4,
     sec: 6,
-    keep: 8,
     text: 'Shape, dry and fire.',
   },
   {
@@ -234,7 +177,6 @@ export const RECIPES = [
     in: { clay: 2, firewood: 1 },
     makes: 2,
     sec: 7,
-    keep: 4,
     text: 'Turn on the wheel and fire.',
   },
   {
@@ -244,7 +186,6 @@ export const RECIPES = [
     in: { plank: 3, nails: 2 },
     makes: 1,
     sec: 9,
-    keep: 2,
     text: 'Saw, join and polish.',
   },
 ];
@@ -255,19 +196,6 @@ export const RECIPES = [
  */
 export const recipeFor = (id) => /** @type {Recipe} */ (RECIPES.find((recipe) => recipe.id === id));
 
-/** What the village makes by itself whenever something needs it. The player hardly has to think of these. */
-export const ROUTINE = [
-  'plank',
-  'firewood',
-  'ladder',
-  'torch',
-  'mortar',
-  'coal',
-  'lime',
-  'brick',
-  'glass',
-  'bloom',
-  'iron',
-  'pick1',
-  'nails',
-];
+/** What the village always has some of, and where it is made
+ * @type {Record<string, Goods>} */
+export const ALWAYS_KEPT = { hearth: { plank: 12, firewood: 8 }, bench: { pick1: 1 } };

@@ -54,10 +54,7 @@ export function addBuilding(type, c, r, done) {
     crew: 0,
     busy: 0,
     grow: 1,
-    queue: [],
-    auto: {},
     making: null,
-    ordered: false,
     orders: {},
     crop: 0,
   };

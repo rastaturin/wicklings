@@ -75,7 +75,7 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 | The valley, new in every game               | `src/world/shape.js`, `src/sim/good-valley.js`                                        |
 | The fog and scouts                          | `src/world/fog.js`, `src/sim/scouting.js`, `src/render/air.js`                        |
 | Finds and their two choices                 | `src/data/finds.js`, `src/sim/finds.js`, `src/render/find-plans.js`                   |
-| The steps to anything out of reach          | `src/sim/way.js`, shown by `src/ui/way.js`                                            |
+| What is missing right now for something     | `src/sim/requirements.js`, shown by `src/ui/requires.js`                              |
 | Eating, resting, where people live          | `src/sim/needs.js`                                                                    |
 | Who works where                             | `src/sim/hiring.js` for free helpers, `src/sim/jobs.js` for the player                |
 | What happens as time passes                 | `src/sim/update.js`                                                                   |
@@ -92,7 +92,7 @@ Start with `src/types.d.ts` for the shape of everything. Then read only the file
 - **Random numbers.** In `world` and `sim`, use `random()` from `src/sim/random.js`, never `Math.random()` or the clock. The same seed and the same orders must give the same game. Dust and other looks use `effectRandom()`.
 - **Saves.** Games live in the player's browser under `wicklings-4`, with a copy of the last one that opened well under `wicklings-4-backup`, see `src/ui/storage.js`. They must keep loading. The names in a save are fixed, even where the code uses longer ones. When you add a field to the save in `src/sim/save.js`, add it to `SavedGame` in `src/types.d.ts` too, and give it a default for saves that lack it. Never edit `test/fixtures/save-v4.json`.
 - **Tasks.** A person's work is a list of steps (see `Task` in `src/types.d.ts`). `reserve()`, `release()` and `useUp()` in `src/sim/stock.js` promise goods to a task, give them back and use them. A task that reserves goods must give them back in `undo()`, because it can be dropped at any moment.
-- **Orders.** What the player orders is made or cancelled by the player, never lost. It waits in `queue`, moves to `making`, and goes back in line when its materials run out: see `chooseRecipe()` in `src/sim/crafting.js`.
+- **One way to do each thing.** The player plans buildings, add-ons and trails; nobody orders goods. `planMissingParts()` in `src/sim/missing-parts.js` works out what those plans need, and the stations make it. Whatever cannot be begun says only what is missing next, see `src/sim/requirements.js`.
 - **Ways.** After any change to the ground, bridges, ladders or what blocks the way, call `groundChanged()`. To ask whether somebody can get somewhere use `canReach()`, which is much cheaper than `distancesFrom()`.
 - **Types.** Write JSDoc on functions. Shapes that are shared go in `src/types.d.ts`, which needs no import. `data`, `util`, `world` and `sim` are checked strictly.
 - **Names.** Write whole words: `person`, `building`, `trail`, `good`. In the rules, `spec` is an entry of `BUILDINGS`, and `building` is one that stands in the village. Short names are for coordinates and for a line or two of arithmetic.

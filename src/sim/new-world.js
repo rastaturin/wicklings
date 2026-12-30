@@ -37,7 +37,6 @@ export function newWorld(seed = 1, valley = seed) {
   state.valley = valley;
   const home = addLevelled('hearth', 62, 78);
   home.stock = { log: 14, plank: 6, stone: 6, berry: 14, firewood: 4 };
-  home.auto = { plank: 12, firewood: 8 };
   addLevelled('lantern', LANTERN.c, LANTERN.r);
   addBuilding('chest', MESA.c, MESA.r);
   if (valley !== null) {

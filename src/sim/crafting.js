@@ -1,10 +1,9 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { GOODS } from '../data/goods.js';
-import { RECIPES, recipeFor } from '../data/recipes.js';
+import { ALWAYS_KEPT, RECIPES, recipeFor } from '../data/recipes.js';
 import { fitted } from './addons.js';
 import { emit } from './events.js';
 import { canReach, isHome } from './geometry.js';
-import { planMissingParts } from './missing-parts.js';
 import { hearth, state } from './state.js';
 import {
   add,
@@ -18,59 +17,19 @@ import {
   totalOf,
   useUp,
 } from './stock.js';
-import { dropTask } from './tasks.js';
-
-/** @type {(id: string) => Building | undefined} */
-export const stationFor = (id) => stationsFor(id)[0];
-
-/** @type {(id: string) => Building[]} */
-const stationsFor = (id) =>
-  state.buildings.filter((building) => building.done && canMakeAt(building, recipeFor(id)));
 
 /** Whether this kind of building makes it, and has the add-on for it
  * @type {(building: Building, recipe: Recipe) => boolean} */
 export const canMakeAt = (building, recipe) =>
   building.type === recipe.at && (!recipe.with || fitted(building) === recipe.with);
 
-/** Whether things are made here to order: at a station, or by hand at the hearth
+/** Whether things are made here from recipes: at a station, or by hand at the hearth
  * @type {(building: Building) => boolean} */
-export const takesOrders = (building) =>
+export const makesThings = (building) =>
   building.done && (building.type === 'hearth' || !!BUILDINGS[building.type].station);
 
-/* ---------- what the player orders ---------- */
-
-/**
- * Orders one round of a good
- * @param {string} id
- * @returns {boolean} false when there is nowhere to make it yet
- */
-export function orderGood(id) {
-  // the station with the shortest line
-  const [station] = stationsFor(id).sort((a, b) => a.queue.length - b.queue.length);
-  if (!station) return false;
-  station.queue.push(id);
-  planMissingParts();
-  return true;
-}
-
-/**
- * Changes how many of a good the village always keeps in store
- * @param {string} id
- * @param {number} rounds how many rounds more, or fewer when below 0
- * @returns {boolean} false when there is nowhere to make it yet
- */
-export function keepInStore(id, rounds) {
-  const station = stationFor(id);
-  if (!station) return false;
-  const n = Math.max(0, (station.auto[id] || 0) + rounds * recipeFor(id).makes);
-  if (n) station.auto[id] = n;
-  else delete station.auto[id];
-  return true;
-}
-
 /* ---------- what to make next ----------
- * An order of the player waits in `queue`. When its turn comes it moves to `making`, with `ordered` set, and it is
- * done only once the good is made or the player cancels it. Until then it can always go back in line: see putOff().
+ * Nobody orders anything. What the player plans needs goods, see missing-parts.js, and the stations make them.
  */
 
 /**
@@ -103,31 +62,10 @@ export function chooseRecipe(building) {
   if (building.making) {
     const recipe = recipeFor(building.making);
     if (!isStuck(building, recipe)) return recipe;
-    putOff(building);
+    building.making = null;
   }
-  const order = building.queue.findIndex(
-    (id) => canMakeAt(building, recipeFor(id)) && canPay(building, recipeFor(id)),
-  );
-  if (order >= 0) {
-    [building.making] = building.queue.splice(order, 1);
-    building.ordered = true;
-  } else building.making = (neededRecipe(building) || recipeToKeep(building))?.id || null;
+  building.making = (neededRecipe(building) || recipeToKeep(building))?.id || null;
   return building.making ? recipeFor(building.making) : null;
-}
-
-/**
- * Stops making something for now. An order of the player goes back to the front of the line.
- * @param {Building} building
- */
-function putOff(building) {
-  if (building.making && building.ordered) building.queue.unshift(building.making);
-  nothingToMake(building);
-}
-
-/** @param {Building} building */
-function nothingToMake(building) {
-  building.making = null;
-  building.ordered = false;
 }
 
 /**
@@ -171,15 +109,14 @@ const laddersShort = () =>
   );
 
 /**
- * Something the player always wants in store. It must not use up the logs for a woodcutter.
+ * Something the village always keeps in store. It must not use up the logs for a woodcutter.
  * @param {Building} building
  */
 const recipeToKeep = (building) =>
   RECIPES.find(
     (recipe) =>
       canMakeAt(building, recipe) &&
-      building.auto[recipe.id] &&
-      totalOf(recipe.id) < building.auto[recipe.id] &&
+      totalOf(recipe.id) < (ALWAYS_KEPT[building.type]?.[recipe.id] || 0) &&
       canPay(building, recipe) &&
       !spendsLastLogs(recipe.in),
   ) || null;
@@ -193,14 +130,14 @@ const recipeToKeep = (building) =>
  */
 export function startCraft(person) {
   for (const building of state.buildings) {
-    if (!takesOrders(building) || building.crafting || !canReach(person, building)) continue;
+    if (!makesThings(building) || building.crafting || !canReach(person, building)) continue;
     const recipe = chooseRecipe(building);
     if (!recipe) continue;
     if (hasAll(building, recipe.in)) {
       craft(person, building, recipe);
       return true;
     }
-    if (building.type === 'hearth') putOff(building);
+    if (building.type === 'hearth') building.making = null;
   }
   return false;
 }
@@ -243,30 +180,14 @@ function craft(person, building, recipe) {
         do() {
           used = true;
           leave();
-          nothingToMake(building);
+          building.making = null;
           useUp(building, recipe.in);
+          if (!state.made[recipe.id]) emit('say', `The first ${GOODS[recipe.id].toLowerCase()}!`);
           add(building.stock, recipe.id, recipe.makes);
           recordFlow(recipe.id, recipe.makes);
           emit('sound', 'make');
-          if (!building.auto[recipe.id]) emit('say', `Made ${GOODS[recipe.id].toLowerCase()}`);
         },
       },
     ],
   };
-}
-
-/**
- * Cancels an order by its place in the queue, or what is being made now
- * @param {Building} building
- * @param {number | 'now'} [i]
- */
-export function cancelCraft(building, i) {
-  if (i !== undefined && i !== 'now') {
-    building.queue.splice(i, 1);
-    return;
-  }
-  const person = building.maker;
-  if (person && person.task && person.task.craft === building) dropTask(person);
-  nothingToMake(building);
-  building.crafting = false;
 }

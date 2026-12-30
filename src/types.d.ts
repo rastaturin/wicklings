@@ -43,8 +43,6 @@ interface Recipe {
   /** how many it makes */
   makes: number;
   sec: number;
-  /** a sensible number to keep in store */
-  keep: number;
   text: string;
 }
 
@@ -74,7 +72,7 @@ interface BuildingType {
   job?: string;
   trade?: string;
   act?: string;
-  /** makes whatever is ordered from RECIPES */
+  /** makes things from RECIPES */
   station?: boolean;
   /** an add-on: the building it is put on, and whether that must stand by the river */
   fits?: string;
@@ -122,14 +120,8 @@ interface Building extends Site {
   idle?: boolean;
 
   /* stations: see chooseRecipe() in sim/crafting.js */
-  /** goods the player ordered that nobody has begun to make */
-  queue: string[];
-  /** what to always keep in store */
-  auto: Goods;
   /** what is being made, or what materials are being brought for */
   making: string | null;
-  /** the player ordered what is in `making` */
-  ordered: boolean;
   crafting?: boolean;
   maker?: Folk | null;
   part?: number;
@@ -236,16 +228,14 @@ interface Work {
   hasPlenty(building: Building, share: number): boolean;
 }
 
-/** Something ordered or being made, for the lists on screen */
+/** Something being made, for the lists on screen */
 interface CraftEntry {
   building: Building;
   /** the good */
   id: string;
-  /** the place in the queue, or 'now' */
-  place: number | 'now';
   /** how far it is, 0 to 1 */
   part: number;
-  state: 'work' | 'wait' | 'next' | 'short';
+  state: 'work' | 'wait';
   /** what is going on, for the player */
   text: string;
 }
@@ -362,7 +352,7 @@ interface State {
   /** what was made and used, in ten slices of a day */
   flow: Record<string, { up: number[]; down: number[] }>;
   sliced: number;
-  /** parts to make because something that was ordered needs them */
+  /** parts to make because something that is planned needs them */
   wanted: Set<string>;
 }
 
@@ -410,13 +400,14 @@ interface SavedGame extends Pick<State, 'age' | 'won' | 'made' | 'coins' | 'mark
 
 interface SavedBuilding
   extends
-    Pick<
-      Building,
-      'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'queue' | 'auto' | 'orders' | 'crop' | 'deep'
-    >,
-    // making and ordered since 4.2; the others only quarries have
-    Partial<Pick<Building, 'making' | 'ordered' | 'left' | 'veins' | 'full' | 'layer' | 'found' | 'choice'>> {
+    Pick<Building, 'type' | 'c' | 'r' | 'y' | 'stock' | 'done' | 'want' | 'orders' | 'crop' | 'deep'>,
+    // making since 4.2; the others only quarries have
+    Partial<Pick<Building, 'making' | 'left' | 'veins' | 'full' | 'layer' | 'found' | 'choice'>> {
   prog: number;
+  /** what the player had ordered, in games from before version 5 */
+  queue?: string[];
+  auto?: Goods;
+  ordered?: boolean;
 }
 
 type SavedTrail = Pick<
@@ -448,29 +439,16 @@ type OldPerson = { name: string } & Partial<
 
 /* ---------- the way to something, see sim/way.js ---------- */
 
-interface WayStep {
-  key: string;
-  /** build a building, fit an add-on, put up one more building to fit it on, dig for a good, draw a trail, order a good */
-  kind: 'build' | 'fit' | 'host' | 'mine' | 'trail' | 'order' | 'scout';
-  /** the building, the add-on, or the good */
-  id: string;
-  /** now: the player can do it. later: something comes first. going: ordered or planned already */
-  state: 'done' | 'now' | 'later' | 'going';
-  /** the steps that come first */
-  after: string[];
-  cost: Goods;
-  /** the goods on this way that come from here */
-  gives: string[];
-  at?: Spot;
-  river?: boolean;
-  /** the id of the building an add-on goes on */
-  host?: number;
-}
-
-interface Way {
-  /** in the order in which they can be taken */
-  steps: WayStep[];
-  /** how many are not done */
-  left: number;
-  now: WayStep[];
+/** Something that has to be there first, see sim/requirements.js */
+interface Requirement {
+  /** a building, an add-on, or 'scout' when nobody has seen where to dig */
+  type: string;
+  /** what a quarry has to dig up */
+  dig?: string;
+  /** it is planned or being built already */
+  going?: boolean;
+  /** an add-on, and every building that takes it has another one */
+  another?: boolean;
+  /** what it is needed for */
+  goods: string[];
 }

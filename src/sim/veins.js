@@ -31,7 +31,7 @@ export function deposits(c, r) {
 }
 
 /** @type {(k: string) => number} */
-export const veinTier = (k) => (k === 'glow' ? 2 : k === 'copper' ? 1 : MATERIALS[+k].tier);
+export const veinTier = (k) => (k === 'glow' ? 3 : k === 'copper' ? 1 : MATERIALS[+k].tier);
 /** @type {(k: string) => string} */
 export const veinGood = (k) =>
   k === 'glow' ? 'glow' : k === 'copper' ? 'copperore' : /** @type {string} */ (MATERIALS[+k].gives);

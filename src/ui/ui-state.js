@@ -21,10 +21,6 @@ export const ui = {
   trail: [],
   /** the id of the person whose jobs are listed */
   open: null,
-  /** what the player has set out for: a building, an add-on, or 'g:' and a good */
-  target: null,
-  /** whether Craft also lists what the village makes by itself */
-  routine: false,
   /** when starting over was last asked for, in seconds of view.time */
   sure: -Infinity,
   /** the tab of the toolbar */

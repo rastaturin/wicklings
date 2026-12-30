@@ -16,13 +16,6 @@ export function usesOf(r) {
       r === 'bread' ? 'One loaf feeds one person for a day' : 'Two feed one person for a day',
       'food',
     ]);
-  for (const [g, k, t] of [
-    ['axe', 'wood', 'Trees fall in half the time'],
-    ['scythe', 'field', 'The harvest takes half the time'],
-  ])
-    if (r === g) o.push([toolPic[k], BUILDINGS[k].name, t, k]);
-  if (r === 'hammer') o.push([hatPic.builder, 'Builders', 'Building goes half again as fast', 'folk']);
-  if (r === 'barrow') o.push([hatPic.carrier, 'Carriers', 'Anyone with the Carrier job takes it', 'folk']);
   if (r === 'ladder') o.push([toolPic.trail, 'Steep trails', 'One for every step up of a metre and a half']);
   if (r === 'plank') o.push([toolPic.trail, 'Bridges', 'Two for every three metres']);
   if (r.startsWith('pick')) {
@@ -30,7 +23,12 @@ export function usesOf(r) {
     o.push([
       toolPic.mine,
       'Quarries and cuttings',
-      ['', 'Breaks limestone, coal and iron ore', 'Also breaks glowstone', 'Also breaks granite'][t],
+      [
+        '',
+        'Breaks limestone, coal and iron ore',
+        'The same, and faster',
+        'Also breaks glowstone and granite',
+      ][t],
       'mine',
     ]);
   }

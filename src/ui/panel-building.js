@@ -7,18 +7,19 @@ import { addonOf, addonsFor, whyNotFit } from '../sim/addons.js';
 import { isFind, lacksFor, tradeAt } from '../sim/finds.js';
 import { isHome } from '../sim/geometry.js';
 import { craftList } from '../sim/craft-list.js';
-import { takesOrders } from '../sim/crafting.js';
+import { makesThings } from '../sim/crafting.js';
 import { crewOf } from '../sim/jobs.js';
 import { homeOf } from '../sim/needs.js';
+import { requirementsLeft, requirementsOf } from '../sim/requirements.js';
 import { hearth, state } from '../sim/state.js';
 import { buildingStatus } from '../sim/status.js';
 import { flowPerDay, mealsInStore } from '../sim/stock.js';
 import { veinGood, veinName, veinTier } from '../sim/veins.js';
 import { chips } from './chips.js';
 import { jobLine, skillAt } from './job-cards.js';
-import { orderHTML } from './making.js';
+import { makingHTML } from './making.js';
 import { facePic, goodPic, toolPic } from './pictures.js';
-import { wayLine } from './way.js';
+import { requiresHTML } from './requires.js';
 import { purpose } from './uses.js';
 
 /**
@@ -35,7 +36,7 @@ export const buildingHTML = (building, choosing) =>
     building.left ? ground(building) : '',
     residents(building),
     building.type === 'hearth' ? larder() : '',
-    building.done ? orders(building) : '',
+    building.done ? madeHere(building) : '',
     building.done && building.type === 'dock' ? trade() : '',
     building.done && BUILDINGS[building.type].job ? workers(building, choosing) : '',
     building.type === 'pile' ? heap(building) : '',
@@ -50,7 +51,7 @@ function heading(building) {
 
 const materials = (building) =>
   BUILDINGS[building.type].cost
-    ? `<div class="chips">${chips(building.need, building.stock)}</div>${building.type === 'chest' ? '' : wayLine(building.type)}`
+    ? `<div class="chips">${chips(building.need, building.stock)}</div>${requiresHTML(requirementsLeft(building))}`
     : '';
 
 function production(building) {
@@ -78,13 +79,14 @@ function machine(host) {
 function standing(addon) {
   const { name, text } = BUILDINGS[addon.type],
     status = addon.done ? null : buildingStatus(addon);
-  return `<div class="rec addon"><div class="rh"><img src="${toolPic[addon.type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${addon.done ? opens(addon.type) : `<p class="st ${status[0]}">${status[1]}</p><div class="chips">${chips(addon.need, addon.stock)}</div>${wayLine(addon.type)}`}<div class="acts"><button data-a="unfit">${addon.done ? 'Take it off, and get everything back' : 'Cancel'}</button></div></div>`;
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[addon.type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${addon.done ? opens(addon.type) : `<p class="st ${status[0]}">${status[1]}</p><div class="chips">${chips(addon.need, addon.stock)}</div>${requiresHTML(requirementsLeft(addon))}`}<div class="acts"><button data-a="unfit">${addon.done ? 'Take it off, and get everything back' : 'Cancel'}</button></div></div>`;
 }
 
 function choice(host, type) {
   const { name, text, cost } = BUILDINGS[type],
-    why = whyNotFit(host, type);
-  return `<div class="rec addon"><div class="rh"><img src="${toolPic[type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${opens(type)}<div class="chips">${chips(cost, hearth().stock)}</div>${why ? '' : wayLine(type)}${why ? `<small class="for">${why}</small>` : ''}<div class="acts"><button class="go" data-fit="${type}" ${why ? 'disabled' : ''}>Add ${name.toLowerCase()}</button></div></div>`;
+    why = whyNotFit(host, type),
+    first = why ? [] : requirementsOf(type);
+  return `<div class="rec addon"><div class="rh"><img src="${toolPic[type]}" alt=""><span><b>${name}</b><small>${text}</small></span></div>${opens(type)}<div class="chips">${chips(cost, hearth().stock)}</div>${requiresHTML(first)}${why ? `<small class="for">${why}</small>` : ''}<div class="acts"><button class="go" data-fit="${type}" ${why || first.length ? 'disabled' : ''}>Add ${name.toLowerCase()}</button></div></div>`;
 }
 
 /** The goods a machine makes possible */
@@ -148,10 +150,10 @@ const larder = () => `<p>Food for ${(mealsInStore() / state.folk.length).toFixed
 
 /* ---------- where things are made or traded ---------- */
 
-function orders(building) {
-  if (!takesOrders(building)) return '';
+function madeHere(building) {
+  if (!makesThings(building)) return '';
   const here = craftList().filter((entry) => entry.building === building);
-  return `<button class="btn go" data-a="book">Order something</button> <h3>Being made here</h3>${here.map((entry) => orderHTML(entry)).join('') || '<p>Nothing at the moment.</p>'}`;
+  return `<h3>Being made here</h3>${here.map((entry) => makingHTML(entry)).join('') || '<p>Nothing at the moment. Your folk make here whatever your buildings need.</p>'}`;
 }
 
 function trade() {

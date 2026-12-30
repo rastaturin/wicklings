@@ -50,7 +50,6 @@ function finishBuilding(building) {
   building.incoming = {};
   puff(building.cx, building.y + 1, building.cz, 20, DUST, building.w);
   if (building.type === 'mine') deepenQuarry(building);
-  if (building.type === 'bench') building.auto.pick1 = 1; // nobody should have to ask for a simple pick
   const host = hostOf(building);
   if (building.type === 'pump' && host) openSecondLayer(host);
   if (building.type === 'lantern') {

@@ -1,4 +1,5 @@
 import { DAY } from '../data/balance.js';
+import { recipeFor } from '../data/recipes.js';
 import {
   block,
   deck,
@@ -80,8 +81,8 @@ const round = (n) => Math.round(n * 100) / 100;
 
 /** @type {(building: Building) => SavedBuilding} */
 function saveBuilding(building) {
-  const { type, c, r, y, stock, progress, done, want, queue, auto, orders, crop } = building,
-    { making, ordered } = building,
+  const { type, c, r, y, stock, progress, done, want, orders, crop } = building,
+    { making } = building,
     { left, deep, veins, full, layer, found, choice } = building;
   return {
     type,
@@ -92,10 +93,7 @@ function saveBuilding(building) {
     prog: progress,
     done,
     want,
-    queue,
     making,
-    ordered,
-    auto,
     orders,
     crop,
     left,
@@ -108,9 +106,15 @@ function saveBuilding(building) {
   };
 }
 
-/** @param {SavedBuilding} saved */
-function loadBuilding({ type, c, r, done, prog, ...rest }) {
-  Object.assign(addBuilding(type, c, r, done), structuredClone(rest), { progress: prog });
+/**
+ * Before version 5 the player could order things, some of which are no longer made. Those orders are left out.
+ * @param {SavedBuilding} saved
+ */
+function loadBuilding({ type, c, r, done, prog, making, queue: _, auto: _auto, ordered: _ordered, ...rest }) {
+  Object.assign(addBuilding(type, c, r, done), structuredClone(rest), {
+    progress: prog,
+    making: making && recipeFor(making) ? making : null,
+  });
 }
 
 /** @type {(trail: Trail) => SavedTrail} */
